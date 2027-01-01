@@ -19,6 +19,10 @@
          "strength": {"value": 55, "source": "Evaporated film of 1 µm: H. D. Espinosa et al., J. Mech. Phys. Solids 51, 47 (2003). A film of 0.5 µm reached 170 MPa."}},
   "Pt": {"E_gpa": 168, "nu": 0.38, "density": 21450, "cte": 8.8e-6, "eps_r": 1, "color": "#9aa7b5",
          "source": "Typical textbook values of bulk platinum."},
+  "Cu": {"E_gpa": 120, "nu": 0.34, "density": 8935, "cte": 1.66e-05, "eps_r": 1, "color": "#c46a3c", "strength": {"value": 360, "source": "0.2 % yield strength of a freestanding film of 1 µm: X. Wei et al., Scripta Materialia 57, 541 (2007). Thinner films reached 425 MPa; an electroplated film of 6 µm 275 MPa (A. A. Volinsky et al., MRS Symp. Proc. 649, Q5.3, 2001)."},
+         "source": "Young's modulus: film of 1 µm, 120 ± 5 GPa, X. Wei et al., Scripta Materialia 57, 541 (2007); films span 110 to 133 GPa. Poisson ratio, density, expansion: bulk copper, Wikipedia."},
+  "Ti": {"E_gpa": 123, "nu": 0.34, "density": 4510, "cte": 8.4e-06, "eps_r": 1, "color": "#66788c",
+         "source": "MIT 6.777 material property database: Young's modulus 123 ± 21 GPa of films (O'Mahony et al. 2002), Poisson ratio 0.32 to 0.34, density and expansion of bulk titanium. Sputtered films of 0.5 to 1 µm gave only 90 GPa and broke at 650 to 800 MPa (T. Tsuchiya et al., Thin Solid Films 484, 245, 2005). That is a tensile strength, not a yield strength, so none is listed."},
   "AlN": {"hexagonal_gpa": [345, 125, 120, 395, 118], "density": 3260, "cte": 4.2e-6, "eps_r": 11, "color": "#00b894",
           "e31_e33_e15": [-0.45, 1.55, -0.48], "eps": [9, 9, 11],
           "source": "Stiffness, piezoelectric constants, permittivity, density: Table 2 of Acta Acustica, article aacus210072 (2022). They give d31 = -2.3 pm/V; films of 0.1 µm reached -1.9 pm/V (Sinha et al., Transducers 2009). Expansion: typical textbook value.",
@@ -41,5 +45,19 @@
       1000
     ],
     "source": "Assumptions in the usual range of films near Zr/Ti = 52/48; e33 and e15 are textbook values of soft bulk ceramic. e31 is chosen so that e31,f = -15 C/m². Mazzalai et al. (EPFL, J. Microelectromech. Syst.) measured -18.3 C/m² at 100 kV/cm on 1 µm of PZT 53/47. Linear: no hysteresis, no depolarization."
-  }
+  },
+  "AlScN": {"hexagonal_gpa": [307, 144, 123, 230, 110], "density": 3320, "cte": 4.84e-06, "eps_r": 19, "color": "#0a7f6b", "e31_e33_e15": [-0.69, 2.8, -0.23], "eps": [19, 19, 19],
+         "source": "Al0.68Sc0.32N film. Stiffness, piezoelectric constants, permittivity, density: measured with surface acoustic waves, N. Kurz et al., J. Appl. Phys. 126, 075106 (2019). c12 was not measured: calculated value of arXiv:2002.08143, equation 9. Permittivity across the axis: taken equal, as in the paper. Expansion: Y. Lu et al., APL Mater. 6, 076105 (2018). Depends strongly on the scandium content."},
+  "ZnO": {"hexagonal_gpa": [157, 89, 83, 208, 38], "density": 5720, "cte": 6.5e-06, "eps_r": 8.59, "color": "#3aa0c9", "e31_e33_e15": [-0.51, 1.22, -0.45], "eps": [7.46, 7.46, 8.59],
+         "source": "Film with the c axis upright: Table 2 of Sensors 13, 2164 (2013). Single crystals are stiffer in the plane (c11 = 210 GPa). Expansion along the plane: bulk, Table 1 of Nanomaterials 10, 1086 (2020)."},
+  "KNN": {"hexagonal_gpa": [146, 56, 47, 129, 46], "density": 4400, "cte": 5e-06, "eps_r": 310, "color": "#d46fb0", "e31_e33_e15": [-2.2, 8.4, 5.7], "eps": [190, 190, 310],
+         "source": "Lead-free bulk ceramic K0.45Na0.55NbO3 with 0.5 mol% K4CuNb8O23: S. Zhang et al., IEEE Trans. UFFC 56, 1523 (2009). Good films are stronger: e31,f = -8.5 to -14.4 C/m² at a permittivity of 445 (Table I of arXiv:2301.05814). Expansion: assumption."},
+  "BaTiO3": {"hexagonal_gpa": [150, 65.3, 66.2, 146, 43.9], "density": 5700, "cte": 6e-06, "eps_r": 1260, "color": "#e08a2e", "e31_e33_e15": [-4.3, 17.5, 11.4], "eps": [1115, 1115, 1260],
+         "source": "Lead-free bulk ceramic: J. Yang, Analysis of Piezoelectric Devices, appendix 2. Density: B. D. Wedlock, Properties of Piezoelectric Materials (1964), AD0611212. Loses its polarization near 120 °C. Expansion: assumption."},
+  "PZT-4": {"hexagonal_gpa": [139, 77.8, 74, 115, 25.6], "density": 7500, "cte": 3.8e-06, "eps_r": 635, "color": "#b3a1f2", "e31_e33_e15": [-5.2, 15.1, 12.7], "eps": [730, 730, 635],
+         "source": "Hard bulk ceramic for drives at resonance: J. Yang, Analysis of Piezoelectric Devices, appendix 2. Expansion across the poling direction, after the first heating: D. Berlincourt et al., Morgan technical publication TP-226."},
+  "PZT-5A": {"hexagonal_gpa": [121, 75.9, 75.4, 111, 21.1], "density": 7750, "cte": 1.4e-06, "eps_r": 830, "color": "#8d74ea", "e31_e33_e15": [-5.4, 15.8, 12.3], "eps": [916, 916, 830],
+         "source": "Soft bulk ceramic for sensors: J. Yang, Analysis of Piezoelectric Devices, appendix 2. Expansion across the poling direction, after the first heating: D. Berlincourt et al., Morgan technical publication TP-226; data sheets give 3 to 3.5 ppm/K."},
+  "PZT-5H": {"hexagonal_gpa": [126, 79.1, 83.9, 117, 23], "density": 7500, "cte": 3.5e-06, "eps_r": 1470, "color": "#4a2fb0", "e31_e33_e15": [-6.5, 23.3, 17.0], "eps": [1700, 1700, 1470],
+         "source": "Soft bulk ceramic with the largest strain: J. Yang, Analysis of Piezoelectric Devices, appendix 2. Expansion: data sheet of Piezo.com, 3 to 3.5 ppm/K across the poling direction."}
 }

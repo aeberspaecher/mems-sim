@@ -115,7 +115,7 @@ Die Frage lautet: Wie weit ist ein Bauteil vom Versagen entfernt, und an welcher
 | Vergleichsspannung nach von Mises | vorhanden (`fem.von_mises`) |
 | Knicken unter Eigenspannung | vorhanden (`ElasticModel.buckling`), geprüft gegen Euler und CalculiX |
 | Hauptspannungen mit Richtung, als Karte und als Pfeile | gebaut (`strength.principal`) |
-| Festigkeit in den Materialdaten: Streckgrenze für Metalle, Bruchfestigkeit für Silizium, Oxid, Nitrid und AlN, jeweils mit Quelle und Streuung | gebaut (`Material.strength`), sieben Werkstoffe |
+| Festigkeit in den Materialdaten: Streckgrenze für Metalle, Bruchfestigkeit für Silizium, Oxid, Nitrid und AlN, jeweils mit Quelle und Streuung | gebaut (`Material.strength`), acht Werkstoffe |
 | Sicherheitsabstand je Schicht, mit dem passenden Kriterium | gebaut (`strength.check`) |
 | Bruchwahrscheinlichkeit nach Weibull, als Größe für `yields` | gebaut (`strength.failure_probability`) |
 | Durchschlagen und Knicken unter Last, mit großer Auslenkung | für Platten gebaut (`Plate.large`), für beliebige Körper seit Stufe 7 (`nonlinear`) |

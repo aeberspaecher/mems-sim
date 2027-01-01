@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- `materials`: copper and titanium; the piezoelectric films AlScN (32 % scandium) and ZnO; the bulk ceramics KNN, BaTiO3,
+  PZT-4, PZT-5A and PZT-5H. `"PZT"` stays the film it was
+- notebook 330 (piezoelectric films) compares the piezoelectric materials as actuators and sensors
 - notebook 102 (reduced-order models) and chapter 13 of the book explain the reduction as a projection on a basis, in bras and kets, with a
   bar as the example: eigenmodes give the partial fractions of its exact response, Krylov's shapes its continued fraction
 

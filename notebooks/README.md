@@ -90,7 +90,7 @@ last digit the place in the chapter. The parts and chapters are listed in
 | [301 comb drive](301_comb_drive.ipynb) | `electrostatics`, `devices` | field between fingers, linear drive, sideways stability |
 | [310 damping and thermal noise](310_damping_and_thermal_noise.ipynb) | `damping` | squeeze and slide films, six measured plates, pressure, noise |
 | [320 piezoresistors and bridge](320_piezoresistors_and_bridge.ipynb) | `piezoresistive`, `plates` | directions, doping, bridge, the element of the MPX100 against data sheet and COMSOL |
-| [330 piezoelectric films](330_piezoelectric_films.ipynb) | `piezo`, `plates` | a measured bimorph, best thickness and electrode, coupling against beam theory |
+| [330 piezoelectric films](330_piezoelectric_films.ipynb) | `piezo`, `plates` | a measured bimorph, best thickness and electrode, coupling against beam theory, nine materials compared |
 | [340 parasitics from the layout](340_parasitics_from_the_layout.ipynb) | `circuit`, `electrostatics` | conductors of a layout, plates, edges and squares by hand, a check in three dimensions, where the capacitance of a sensor goes |
 | [341 equivalent circuits in SPICE](341_equivalent_circuits_in_spice.ipynb) | `circuit`, `devices` | schematics and netlists from the masks, motional R, L, C by hand, ngspice, what parasitics do to an accelerometer |
 | [342 reduced models with parasitics](342_reduced_models_with_parasitics.ipynb) | `circuit`, `reduction`, `rom` | a filter of two joined plates: one R, L, C per mode by hand, one netlist of modes and layout, current past the plates through a badly grounded wafer; a mirror that tilts and sinks |
