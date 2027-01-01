@@ -282,6 +282,10 @@ def test_finite_elements():
     says("ch13", r"one element gives \SI{@10@}{\percent}", error(1))
     says("ch13", r"two give \SI{@2.6@}{\percent}", error(2))
     says("ch13", r"and four \SI{@0.6@}{\percent}", error(4))
+    # two elements reduced to the shape of a force at the end, E = rho = A = L = 1
+    V, K2, M2 = np.array([.5, 1]), 2*np.array([[2., -1], [-1, 1]]), np.array([[4., 1], [1, 2]])/12
+    assert abs(V @ K2 @ V - 1) < 1e-12 and abs(V @ M2 @ V - 1/3) < 1e-12
+    says("ch13", r"Its frequency is \SI{@10.3@}{\percent}", 100*(sqrt((V @ K2 @ V)/(V @ M2 @ V))/(pi/2) - 1))
 
 
 def test_scatter():

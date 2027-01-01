@@ -52,12 +52,13 @@ notebooks/016_piezoelectric_mirror_with_torsion_bars
 
 Springs, modes, residual stress, plates, strength, large deflection and contact, with fast models and three-dimensional finite elements side by side.
 
-### Springs and modes (100–101)
+### Springs and modes (100–102)
 
-From a single cantilever to a complete resonator.
+From a single cantilever to a complete resonator, and from a large model to a small one.
 
 - {doc}`100 Beams and springs <notebooks/100_beams_and_springs>`
 - {doc}`101 Folded-beam resonator <notebooks/101_folded_beam_resonator>`
+- {doc}`102 Reduced-order models <notebooks/102_reduced_order_models>`
 
 ### Residual stress (110)
 
@@ -92,6 +93,7 @@ What happens when a part turns, stretches, snaps or touches.
 
 notebooks/100_beams_and_springs
 notebooks/101_folded_beam_resonator
+notebooks/102_reduced_order_models
 notebooks/110_residual_stress_buckling
 notebooks/120_plates_and_membranes
 notebooks/130_stress_and_strength

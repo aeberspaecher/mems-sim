@@ -119,7 +119,7 @@ and [541 (electrostatic switch)](notebooks/541_electrostatic_switch.ipynb).
 | Design | `layout`, `elements`, `devices`, `recipe`, `study` | polygons on named layers, GDSII and OASIS; springs, combs, plates, anchors, marks; complete devices and test structures; devices of your own from named parts in Python or YAML; the best arrangement and sizes, also for the best yield |
 | Making | `process`, `drc`, `masks` | deposit, etch, release, tolerances; design rules; wafer, alignment marks, one file per mask |
 | Mechanics | `geometry`, `mesh`, `fem`, `nonlinear`, `frames`, `plates`, `strength`, `materials` | solids and STEP; bricks and tetrahedra; deflection, stress, residual stress, modes, buckling; large deflection, snap-through, contact, pull-in of flexible parts; fast beam model; plates and stacks of films, also with large deflection; principal stress, safety margin, probability of fracture |
-| Transducers | `electrostatics`, `piezoresistive`, `piezo`, `damping`, `rom`, `gyro`, `circuit` | capacitance and force, field solution, pull-in; resistors and bridge; coupled finite elements for piezoelectric films; gas films and noise; reduced model in time and frequency; Coriolis force, quadrature and noise of rate sensors; conductors, parasitics and equivalent circuits from the masks |
+| Transducers | `electrostatics`, `piezoresistive`, `piezo`, `damping`, `rom`, `reduction`, `gyro`, `circuit` | capacitance and force, field solution, pull-in; resistors and bridge; coupled finite elements for piezoelectric films; gas films and noise; reduced models with one or several modes in time and frequency; automatic reduction of finite element models with a check of the error; Coriolis force, quadrature and noise of rate sensors; conductors, parasitics and equivalent circuits from the masks |
 | Yield | `scatter`, `variation`, `surrogate`, `yields` | quick Monte Carlo; lots, wafers and correlations; fast models from a few runs; influences with interactions; yield with confidence limits |
 | Exchange | `calculix`, `plot` | CalculiX as a second solver; figures |
 
@@ -146,7 +146,7 @@ Start with the notebook
 or pick one from the [list of 47 notebooks](notebooks/README.md). They are
 stored with their figures.
 
-The book [*A Guided Tour of MEMS and MEMS Design*](docs/_static/mems-book.pdf) (125 pages, with
+The book [*A Guided Tour of MEMS and MEMS Design*](docs/_static/mems-book.pdf) (126 pages, with
 [solutions](docs/_static/mems-book-solutions.pdf)) teaches the subject from the beginning: materials, fabrication,
 mechanics, transducers, design, yield and devices. It needs neither a computer nor the notebooks. Its source is in
 [`book/`](book/README.md). For a first read of a quarter of an hour there is

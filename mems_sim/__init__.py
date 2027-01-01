@@ -8,15 +8,16 @@ types (`layout.Layout`, `geometry.Solid`, `mesh.Mesh`,
 Units everywhere: µm, µN, MPa, kg, s, V, pF (see `units`).
 """
 
-__version__ = "0.11.0"
+__version__ = "0.12.0"
 
 from . import units, materials, layout, elements, geometry, mesh, fem, nonlinear, frames  # noqa: E402
-from . import process, drc, masks, electrostatics, damping, rom, scatter, calculix, devices  # noqa: E402
+from . import process, drc, masks, electrostatics, damping, rom, reduction, scatter, calculix, devices  # noqa: E402
 from . import variation, surrogate, yields, plates, piezo, piezoresistive, strength, gyro, circuit, recipe, study  # noqa: E402
 from .layout import Layout
 from .geometry import Solid
 from .mesh import Mesh
 from .fem import ElasticModel
 from .process import Process
-from .rom import ReducedModel
+from .rom import ReducedModel, CoupledModel
+from .reduction import FullModel
 from .recipe import Recipe

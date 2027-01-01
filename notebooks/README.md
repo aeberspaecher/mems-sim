@@ -15,7 +15,7 @@ last digit the place in the chapter. The parts and chapters are listed in
   - Orientation: [000 from parameters to a device](000_from_parameters_to_a_device.ipynb), [001 units, scaling and materials](001_units_scaling_materials.ipynb), [002 files for other tools](002_files_for_other_tools.ipynb)
   - Build your own device: [010 build your own device](010_build_your_own_device.ipynb), [011 accelerometer from parts](011_accelerometer_from_parts.ipynb), [012 gyroscope from parts](012_gyroscope_from_parts.ipynb), [013 pressure sensor from parts](013_pressure_sensor_from_parts.ipynb), [014 micromirror from parts](014_micromirror_from_parts.ipynb), [015 design study](015_design_study.ipynb), [016 piezoelectric mirror with torsion bars](016_piezoelectric_mirror_with_torsion_bars.ipynb)
 - **1xx Mechanics** (100–199)
-  - Springs and modes: [100 beams and springs](100_beams_and_springs.ipynb), [101 folded-beam resonator](101_folded_beam_resonator.ipynb)
+  - Springs and modes: [100 beams and springs](100_beams_and_springs.ipynb), [101 folded-beam resonator](101_folded_beam_resonator.ipynb), [102 reduced-order models](102_reduced_order_models.ipynb)
   - Residual stress: [110 residual stress and buckling](110_residual_stress_buckling.ipynb)
   - Plates: [120 plates and membranes](120_plates_and_membranes.ipynb)
   - Strength and stability: [130 stress and strength](130_stress_and_strength.ipynb), [131 fracture probability](131_fracture_probability.ipynb), [132 buckling and large deflection](132_buckling_and_large_deflection.ipynb)
@@ -64,6 +64,7 @@ last digit the place in the chapter. The parts and chapters are listed in
 |---|---|---|
 | [100 beams and springs](100_beams_and_springs.ipynb) | `elements`, `frames`, `fem` | cantilever against theory; crab legs, folded flexures and serpentines compared |
 | [101 folded-beam resonator](101_folded_beam_resonator.ipynb) | `devices`, `fem`, `calculix` | design for 30 kHz, modes, convergence, second solver |
+| [102 reduced-order models](102_reduced_order_models.ipynb) | `reduction`, `rom` | two joined plates: masses on springs, full and reduced model; error against size; modes that avoid each other; beating; a mirror that tilts and sinks |
 | [110 residual stress and buckling](110_residual_stress_buckling.ipynb) | `fem`, `frames` | frequency under stress, buckling, folded springs |
 | [120 plates and membranes](120_plates_and_membranes.ipynb) | `plates`, `fem` | square membranes against plate theory, tension, stacks of films |
 | [130 stress and strength](130_stress_and_strength.ipynb) | `strength`, `fem`, `layout` | principal stresses against Mohr's circle, safety margin per film, corners, stress at holes |

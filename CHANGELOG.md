@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.12.0
+
+Reduced models with several coupled modes.
+
+- `rom.CoupledModel`: any number of coupled coordinates with outputs and electrodes that read several of them. Modes,
+  frequency response, noise, rest position, pull-in, linearization at a voltage, motion in time, rotation (Coriolis force),
+  state space and SPICE. Also for masses on springs written down by hand
+- `reduction.FullModel`: reduces a `fem.ElasticModel` or a `frames.Frame` by Krylov's method, Craig-Bampton or modes;
+  finds the smallest model for a band and a tolerance, and `check()` compares it with the full model
+- `gyro.System` also holds the forces of an acceleration (`load`)
+- notebook 102 (reduced-order models), and a section in chapter 13 of the book
+
 ## 0.11.0
 
 - the book *A Guided Tour of MEMS and MEMS Design* in `book/`: a textbook for self-study in LaTeX with 19 chapters, worked

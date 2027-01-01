@@ -36,10 +36,11 @@
    "chapters": [
     {
      "title": "Springs and modes",
-     "intro": "From a single cantilever to a complete resonator.",
+     "intro": "From a single cantilever to a complete resonator, and from a large model to a small one.",
      "notebooks": [
       "100_beams_and_springs",
-      "101_folded_beam_resonator"
+      "101_folded_beam_resonator",
+      "102_reduced_order_models"
      ]
     },
     {

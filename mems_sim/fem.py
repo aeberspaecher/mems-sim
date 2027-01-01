@@ -496,7 +496,8 @@ class ElasticModel:
         turn = sparse.csc_matrix(([-1.0, 1.0], ([0, 1], [1, 0])), (3, 3))           # z × displacement
         C = self.M @ sparse.kron(sparse.identity(self.n_nodes), turn, format="csc")
         T = sparse.identity(n, format="csc")[:, I]
-        return System(K[I][:, I], self.M[I][:, I], C[I][:, I], T)
+        load = (self.M @ np.tile(np.eye(3), (self.n_nodes, 1)))[I]
+        return System(K[I][:, I], self.M[I][:, I], C[I][:, I], T, load)
 
     def _pack(self, lam, V):
         """Sort, sign and expand eigenvectors."""
