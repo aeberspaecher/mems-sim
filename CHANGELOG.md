@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- notebook 102 (reduced-order models) and chapter 13 of the book explain the reduction as a projection on a basis, in bras and kets, with a
+  bar as the example: eigenmodes give the partial fractions of its exact response, Krylov's shapes its continued fraction
+
 ## 0.13.0
 
 Reduced models with several modes in the circuit of the layout.

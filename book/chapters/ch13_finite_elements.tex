@@ -83,25 +83,108 @@ At the top of the hierarchy stands the \emph{reduced model}: after the modes are
 \subsection{From many unknowns to a few}\label{sec:reduction}
 
 A reduced model can be taken from the large one without looking at it. The idea is the one of \cref{sec:fem_idea} once more: search among a limited family of shapes. This time the family is not made of small pieces but of
-a few shapes of the whole structure. Write them as the columns of a matrix $V$, and the displacements of all nodes as $u = Vq$. The large matrices turn into small ones,
+a few shapes of the whole structure.
+
+The bras and kets of quantum mechanics are made for this, and they need no quantum mechanics. A \emph{ket} $\ket u$ is the column of all nodal displacements, a \emph{bra} $\bra u$ the same numbers as a row, and $\braket fu$ is their product, a number: the work of the
+forces $f$ on the displacements $u$. A matrix between two of them, $\mel uKu$, is a number too, here twice the elastic energy. The reduced model assumes that the displacements are a mixture of $n$ shapes $\ket{v_j}$, the \emph{basis}:
 \begin{equation}
-  K_\mathrm{r} = V^\mathsf{T} K V ,\qquad M_\mathrm{r} = V^\mathsf{T} M V ,
+  \ket u \approx \sum_{j=1}^{n} q_j\ket{v_j} .
+\end{equation}
+The coordinates $q_j$ tell how much of each shape is present.
+
+Put this into the equation of the large model, $M\ket{\ddot u} + K\ket u = \ket f$. There are now far more equations than unknowns, and in general no $q_j$ satisfy them all. Forces remain that nothing balances, the residual $\ket r$.
+The best one can ask is that they do no work on any of the allowed shapes, $\braket{v_i}{r} = 0$. This is \emph{Galerkin's condition}. It multiplies the equation by each $\bra{v_i}$ and leaves one equation for each shape:
+\begin{equation}
+  \sum_j \mel{v_i}{M}{v_j}\,\ddot q_j + \sum_j \mel{v_i}{K}{v_j}\,q_j = \braket{v_i}{f} .
+  \label{eq:galerkin}
+\end{equation}
+The large matrices have shrunk to their matrix elements between the shapes. With the kets as the columns of a matrix $V$ the same reads
+\begin{equation}
+  M_\mathrm{r}\ddot q + K_\mathrm{r}q = V^\mathsf{T}f ,\qquad
+  K_\mathrm{r} = V^\mathsf{T} K V ,\qquad M_\mathrm{r} = V^\mathsf{T} M V .
   \label{eq:projection}
 \end{equation}
-with one row for each shape. All depends on the choice of the shapes.
+So the shapes appear twice for two reasons: the kets build the displacement, the bras ask how much work the forces do on each shape.
 
-Take the bar with two elements. Its mass matrix is $\frac{\rho Ah}{6}\begin{bmatrix}4 & 1\\ 1 & 2\end{bmatrix}$. A force at the end stretches it evenly, which gives the shape $V = (\frac12, 1)^\mathsf{T}$. With \eqref{eq:projection}
-it has the stiffness $K_\mathrm{r} = c/2 = EA/L$ and the mass $M_\mathrm{r} = \rho AL/3$: one mass on one spring, without guessing. Its frequency is \SI{10.3}{\percent} above the exact one, while both unknowns together are
+\subsection{A shadow in the space of shapes}\label{sec:shadow}
+
+Why is this called a projection? Take the bar with two elements under its own weight, and allow only the even stretching that a force at the end causes, $\ket v = (\frac12, 1)^\mathsf{T}$. Draw each state of the bar as a point whose coordinates are the
+elongations $e_1 = u_1$ and $e_2 = u_2 - u_1$ of the two springs (\cref{fig:projection}a). The elastic energy is $\frac12c\,(e_1^2 + e_2^2)$, so distances in this picture measure energy. The allowed states lie on a
+line. The true state $(\frac38, \frac18)\,qL^2/EA$ does not, and \eqref{eq:projection} finds the point $(\frac14, \frac14)\,qL^2/EA$ on the line that is nearest to it. The error stands at a right angle to the line. The
+reduced answer is the shadow of the true one, and no other state on the line has a smaller error.
+
+The shadow is cast by the operator
+\begin{equation}
+  P = \frac{\ket v\bra v\,K}{\mel vKv} ,\qquad\text{for several shapes}\quad P = \sum_{i,j}\ket{v_i}\,\bigl(K_\mathrm{r}^{-1}\bigr)_{ij}\,\bra{v_j}\,K .
+  \label{eq:projector}
+\end{equation}
+Since $K\ket u = \ket f$, the static solution of \eqref{eq:galerkin} is $P\ket u$. Applied twice, $P$ changes nothing more, $P^2 = P$, which is what makes it a projection. It is the $\ket v\bra v$ of quantum mechanics with one difference:
+angles are measured with the energy, $\mel aKb$ instead of $\braket ab$.
+
+Three things can be read from the picture. Only the line counts, not the length of the vector that draws it: another basis of the same space gives the same answer in other coordinates. If the true state lies on the line,
+the answer is exact. And the end of the bar, $u_2 = e_1 + e_2$, is exact here although the state is not. This is no accident. Let $\bra e$ read the end. The basis contains the shape of a force there, $K\ket v \propto \ket e$. So $\braket eu \propto \mel vKu$, and since the error is at a right angle to $\ket v$, the end does not see it. A basis that contains this shape gives the right static displacement of the end
+under every load.
+
+With $M_\mathrm{r}$ the line also gives a frequency. The mass matrix of the bar is $\frac{\rho Ah}{6}\begin{bmatrix}4 & 1\\ 1 & 2\end{bmatrix}$, so
+the stiffness is $K_\mathrm{r} = c/2 = EA/L$ and the mass $M_\mathrm{r} = \rho AL/3$: one mass on one spring, without guessing. Its frequency is \SI{10.3}{\percent} above the exact one, while both unknowns together are
 \SI{2.6}{\percent} above. A frequency from fewer shapes is never lower, as with Rayleigh's shortcut in \cref{sec:beam_modes}.
 
-What should the next shape be? The eigenmodes come to mind, but the answer to a force needs a little of all of them. A better choice is to ask what the inertia of the first shape does: load the structure with the forces $MV$ and take the shape that
-results, then repeat. This is \emph{Krylov's method}. That of Craig and Bampton \parencite{CraigBampton1968} holds the places where forces act, moves one at a time, and adds the vibrations of what lies between. Its coordinates are the displacements of these places, so
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch13_projection}
+  \caption{Projection for a bar that is fixed at the left. (a) The bar with two elements under its own weight, in units of $qL^2/EA$. Circles join states of the same distance in energy; the line holds all states that the basis allows. (b) Two bases of two shapes each
+    for the continuous bar. (c) Error of the displacement of the end under an oscillating force there. The dotted line marks the first resonance.}
+  \label{fig:projection}
+\end{figure}
+
+\subsection{Which basis?}\label{sec:basis}
+
+All depends on the choice of the shapes. The continuous bar shows it, because everything about it is known. An oscillating force $F$ at its end moves the end by
+\begin{equation}
+  \frac{u(L)}{F} = \frac{L}{EA}\,\frac{\tan z}{z} ,\qquad z = \omega L\sqrt{\rho/E} .
+  \label{eq:tan}
+\end{equation}
+
+With the ket $\ket e$ of a unit force at the end this is the matrix element $\mel{e}{(K - \omega^2M)^{-1}}{e}$.
+
+\emph{Eigenmodes} $\ket{\varphi_i}$ come to mind first. Scaled to $\mel{\varphi_i}{M}{\varphi_j} = \delta_{ij}$ they make both small matrices diagonal, and all of them together are complete, $\sum_i\ket{\varphi_i}\bra{\varphi_i}M = 1$. Put into the matrix
+element, this turns it into a sum of oscillators,
+\begin{equation}
+  \mel{e}{(K - \omega^2M)^{-1}}{e} = \sum_{i}\frac{\braket{e}{\varphi_i}\braket{\varphi_i}{e}}{\omega_i^2 - \omega^2} .
+  \label{eq:modal_sum}
+\end{equation}
+For the bar it reads
+\begin{equation}
+  \frac{\tan z}{z} = \sum_{i=1}^{\infty}\frac{2}{z_i^2 - z^2} ,\qquad z_i = (i - \tfrac12)\,\pi .
+\end{equation}
+A model with $n$ modes keeps the first $n$ terms. The frequencies are exact. But a static force needs a little of all modes: the first gives \SI{81}{\percent} of the static displacement, the first two \SI{90}{\percent}.
+
+\emph{Krylov's method} asks what the forces do. It starts with the static shape under the force, $\ket{v_1} = K^{-1}\ket e$, here $x$. Then it loads the structure with the inertia of this shape and takes the shape that results,
+$\ket{v_2} = K^{-1}M\ket{v_1}$, here a mixture of $x$ and $x^3$, and repeats. For the bar this gives the continued fraction
+\begin{equation}
+  \frac{\tan z}{z} = \cfrac{1}{1 - \cfrac{z^2}{3 - \cfrac{z^2}{5 - \cfrac{z^2}{7 - \cdots}}}} ,
+  \label{eq:lambert}
+\end{equation}
+which Lambert found in the eighteenth century. One shape keeps the numbers up to 3 and is the mass on a spring from above; each further shape keeps two numbers more. Two shapes are exact at rest and give the first frequency to \SI{0.03}{\percent} (\cref{fig:projection}c).
+They pay for it higher up: the second frequency is \SI{38}{\percent} too high.
+
+The method of \emph{Craig and Bampton} \parencite{CraigBampton1968} holds the places where forces act, moves one at a time, and adds the vibrations of what lies between. Its coordinates are the displacements of these places, so
 for two plates joined by a beam it returns the two masses and three springs of \cref{sec:coupled}.
+
+\begin{asidebox}{For readers who know quantum mechanics}
+$K\ket\varphi = \omega^2M\ket\varphi$ is a stationary Schrödinger equation with $K$ as the Hamiltonian and $\omega^2$ as the energy. Reducing it is the variational method of Ritz, which is why the lowest frequency comes out too high and never too low. \eqref{eq:modal_sum} is the spectral
+representation of a Green's function, \eqref{eq:lambert} the continued fraction of the recursion method. Craig and Bampton's shapes are like atomic orbitals, each belonging to one plate. They overlap, so $M_\mathrm{r}$ is not diagonal, and $k_\mathrm c$ splits the two frequencies as
+tunnelling splits the levels of a double well. Three things differ: the kets are real, the mass stands in the scalar product, and the equation in time is of second order.
+\end{asidebox}
+
+A suitable basis, then, contains the static shapes of the forces that will act, and enough further shapes for the highest frequency of interest. What it does not contain, the model cannot do.
+
+\subsection{What it is good for}
 
 A mirror on torsion bars shows what this is good for. Forty thousand unknowns shrink to five, with the frequencies up to \SI{150}{\kilo\hertz} right to five digits. A model that only tilts snaps down at \SI{14.8}{\volt}. The one with five coordinates knows that the electrode also pulls the mirror down, and
 snaps at \SI{13.5}{\volt}.
 
-Two warnings. The reduced model can only be as good as the large one, and it repeats the errors of its mesh faithfully. And its shapes are those of small motion: a beam that stretches or buckles needs more.
+Two warnings. The reduced model can only be as good as the large one, and it repeats the errors of its mesh faithfully: the shadow falls from the large model, not from the device. And its shapes are those of small motion: a beam that stretches or buckles needs more.
 
 \section{When to believe it}\label{sec:trust}
 
@@ -152,7 +235,7 @@ where it is easy.
 
 \begin{computebox}
 \Notebook{101} refines a mesh and asks a second program. \Notebook{130} shows a sharp and a rounded corner. \Notebook{120} finds out how thick a plate may be before plate theory fails.
-\Notebook{102} reduces a finite element model and measures the error. \Notebook{530} compares three levels of a model for a gyroscope.
+\Notebook{102} draws the shadow of \cref{fig:projection}, reduces a finite element model and measures the error. \Notebook{530} compares three levels of a model for a gyroscope.
 \end{computebox}
 
 \section*{Further reading}
@@ -171,4 +254,7 @@ where it is easy.
 \item \emph{A detective story.} A program reports \SI{840}{\hertz} for a beam for which \eqref{eq:beam_f} gives \SI{26.6}{\kilo\hertz}. What has happened? (Hint: density in which unit?)
 
 \item \emph{Symmetry.} Only a quarter of a square membrane is modelled, with mirror conditions on the cut edges. Which modes does this model miss?
+
+\item \emph{Two shapes.} Reduce the continuous bar of \cref{sec:basis} to the shapes $x$ and $x^3$, in units with $E = \rho = A = L = 1$. The matrix elements become integrals, $\mel{v_i}{K}{v_j} = \int v_i'v_j'\,\dd x$ and $\mel{v_i}{M}{v_j} = \int v_iv_j\,\dd x$.
+Show that the frequencies follow from $z^4 - 45z^2 + 105 = 0$, and compare them with $\pi/2$ and $3\pi/2$.
 \end{problems}

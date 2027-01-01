@@ -3,7 +3,10 @@
 `FullModel` takes the matrices of a `fem.ElasticModel` or a `frames.Frame` and
 the displacements that matter, its `outputs`: the places where sensors read and
 electrodes pull. `FullModel.reduce()` projects the matrices on a few shapes and
-returns a `rom.CoupledModel`. Three choices of the shapes:
+returns a `rom.CoupledModel`. With the shapes as columns of V the displacements are
+u = V q. The forces that are left over must do no work on any shape (Galerkin), so the
+reduced matrices are Vᵀ K V and Vᵀ M V, and the static answer is the one on the
+basis that is nearest to the full one, measured in elastic energy. Three choices of the shapes:
 
 - ``"krylov"``: the static shapes of forces on the outputs and of
   accelerations, then the shapes that the inertia of those causes, and so on.

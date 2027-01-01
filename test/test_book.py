@@ -286,6 +286,24 @@ def test_finite_elements():
     V, K2, M2 = np.array([.5, 1]), 2*np.array([[2., -1], [-1, 1]]), np.array([[4., 1], [1, 2]])/12
     assert abs(V @ K2 @ V - 1) < 1e-12 and abs(V @ M2 @ V - 1/3) < 1e-12
     says("ch13", r"Its frequency is \SI{@10.3@}{\percent}", 100*(sqrt((V @ K2 @ V)/(V @ M2 @ V))/(pi/2) - 1))
+    # ... and the shadow of the bar under its own weight: u = (3/8, 1/2), reduced (1/4, 1/2), error at a right angle to V
+    u = np.linalg.solve(K2, [.5, .25])
+    shadow = V*(V @ [.5, .25])/(V @ K2 @ V)
+    assert np.allclose(u, [3/8, 1/2]) and np.allclose(shadow, [1/4, 1/2]) and abs(V @ K2 @ (u - shadow)) < 1e-12
+    # the continuous bar: partial sums of its modes at rest, and the shapes x and x^3
+    parts = np.cumsum(2/((np.arange(1, 3) - .5)*pi)**2)*100
+    says("ch13", r"the first gives \SI{@81@}{\percent}", parts[0])
+    says("ch13", r"the first two \SI{@90@}{\percent}", parts[1])
+    K, M = np.array([[1, 1], [1, 9/5]]), np.array([[1/3, 1/5], [1/5, 1/7]])
+    z = sqrt(np.sort(np.linalg.eigvals(np.linalg.solve(M, K)).real))
+    assert np.allclose(z**4 - 45*z**2 + 105, 0, atol=1e-9)
+    says("ch13", r"the first frequency to \SI{@0.03@}{\percent}", 100*(z[0]/(pi/2) - 1))
+    says("ch13", r"the second frequency is \SI{@38@}{\percent}", 100*(z[1]/(3*pi/2) - 1))
+    says("sol13", r"$z = @1.5712@$", z[0])
+    says("sol13", r"$z = @6.522@$", z[1])
+    for q in (.3, 1.2, 2.):
+        small = np.ones(2) @ np.linalg.solve(K - q**2*M, np.ones(2))
+        assert np.isclose(small, 1/(1 - q**2/(3 - q**2/(5 - q**2/7))))
 
 
 def test_scatter():
