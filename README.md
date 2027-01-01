@@ -6,6 +6,8 @@ Python. One set of parameters runs through the whole chain: masks, process,
 mechanics, transducer, sensor, tolerances.
 <!-- docs:about-end -->
 
+**[Documentation](https://aeberspaecher.github.io/mems-sim/)** with all notebooks and the API reference.
+
 ![A capacitive accelerometer from one parameter set: masks, structure after release, sense mode, capacitance, frequency response, influence of tolerances](docs/images/readme_overview.png)
 
 ```python
