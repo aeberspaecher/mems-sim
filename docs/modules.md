@@ -81,6 +81,19 @@ gives the risk of a brittle part as a number that fits `surrogate` and `yields`.
 The strengths are part of `materials`; measured ones go in as
 ``Strength(value, modulus, area, source)``.
 
+## From the film to the wafer, from the package to the device
+
+`wafer.Wafer` bends under its films, `wafer.flow()` follows the bow through a `Process`.
+`package.Package` is a chip on glue on a carrier. Its results enter the other models in three ways:
+
+- `strain()` goes into `wafer.shifted()`, which returns a `Process` with other film stresses. Every
+  device and every `Recipe` takes it, for an even strain,
+- `surface_stress()`, or the stress from `solve()`, goes into `piezoresistive` or into
+  ``PressureSensor.output(stress=...)``,
+- `displacement()` gives the motion of anchors, for the zero of a capacitive sensor.
+
+`ElasticModel.static(temperature=...)` heats any finite element model evenly.
+
 ## From stress to voltage and back
 
 `piezoresistive` takes the stress as a function of the position,

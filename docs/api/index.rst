@@ -40,6 +40,8 @@ Mechanics
    mems_sim.frames
    mems_sim.plates
    mems_sim.strength
+   mems_sim.wafer
+   mems_sim.package
    mems_sim.calculix
 
 Transducers and sensors

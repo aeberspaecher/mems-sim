@@ -1,7 +1,8 @@
 """Thin plates of several films: the fast model for membranes and actuators.
 
 `Laminate` is a stack of films. It knows its bending stiffness, its neutral
-plane, its tension from residual stress, and the bending moment that a
+plane, its tension from residual stress, how a free piece of it stretches and
+curls under residual stress and temperature, and the bending moment that a
 voltage across a piezoelectric film makes. `Plate` is a plate of one or more
 laminates with finite elements for thin plates (bicubic, conforming)::
 
@@ -177,6 +178,53 @@ class Laminate:
         """
         return -np.linalg.solve(self.bending, self.piezo_moment(layer))*voltage
 
+    def _held(self, temperature):
+        """Stress of each layer while the laminate is held flat [MPa]."""
+        return [s*np.array([1, 1, 0]) - q @ [1, 1, 0]*m.cte*temperature
+                for (m, _, s), q in zip(self.layers, self.Q)]
+
+    def free_state(self, temperature=0.0):
+        """How a free piece stretches and curls by its residual stress and a change of the temperature.
+
+        Classical theory of laminates: for two layers it is Timoshenko's
+        bimetal, for a thin film on a thick wafer Stoney's formula.
+
+        Parameters
+        ----------
+        temperature : float
+            Change of the temperature [K].
+
+        Returns
+        -------
+        strain : ndarray, shape (3,)
+            Strain xx, yy, xy at z = 0, thermal expansion included.
+        kappa : ndarray, shape (3,)
+            Curvatures -w_xx, -w_yy and -2 w_xy [1/µm].
+        """
+        held, a, b = self._held(temperature), self.z[:-1], self.z[1:]
+        N = sum(s*(v - u) for s, u, v in zip(held, a, b))
+        M = sum(s*(v**2 - u**2)/2 for s, u, v in zip(held, a, b))
+        q = np.linalg.solve(np.block([[self.A, self.B], [self.B, self.D]]), -np.r_[N, M])
+        return q[:3], q[3:]
+
+    def layer_stress(self, strain, kappa, temperature=0.0):
+        """Stress at the lower and the upper surface of every layer.
+
+        Parameters
+        ----------
+        strain, kappa : ndarray, shape (3,)
+            From `free_state()`.
+        temperature : float
+            Change of the temperature that they contain [K].
+
+        Returns
+        -------
+        stress : ndarray, shape (layers, 2, 3)
+            xx, yy, xy [MPa], residual stress included.
+        """
+        return np.array([[s + q @ (strain + z*np.asarray(kappa)) for z in (u, v)]
+                         for s, q, u, v in zip(self._held(temperature), self.Q, self.z[:-1], self.z[1:])])
+
 
 def _plane_stress(C):
     """In-plane stiffness of a film whose surface carries no stress."""
@@ -218,6 +266,10 @@ class Plate:
         What holds the rim.
     hold : sequence of polygons, optional
         Only the rim inside these polygons is held, the rest is free.
+    mirror : dict of str to float, optional
+        Planes of symmetry, such as ``{"x": 0.0, "y": 0.0}`` for a quarter of
+        the plate. A free plate with both planes stands on their crossing,
+        so that `static()` and `large()` can solve it.
 
     Attributes
     ----------
@@ -225,7 +277,7 @@ class Plate:
         Nodes [µm].
     """
 
-    def __init__(self, outline, laminate, patches=(), h=50.0, edge="clamped", hold=None):
+    def __init__(self, outline, laminate, patches=(), h=50.0, edge="clamped", hold=None, mirror=None):
         if edge not in ("clamped", "hinged", "free"):
             raise ValueError(f"unknown edge {edge!r}")
         outline = as_polygons(outline)
@@ -250,7 +302,7 @@ class Plate:
         for k, (p, _) in enumerate(patches, 1):
             self.kind[inside(c[keep], p)] = k
         self._assemble()
-        self._hold(edge, hold)
+        self._hold(edge, hold, mirror or {})
         self._lu = None
 
     @staticmethod
@@ -303,7 +355,7 @@ class Plate:
         i, j = np.repeat(self._dof, 16, 1).ravel(), np.tile(self._dof, (1, 16)).ravel()
         return sparse.coo_matrix((Ke.ravel(), (i, j)), (n, n)).tocsc()
 
-    def _hold(self, edge, hold):
+    def _hold(self, edge, hold, mirror):
         held = np.zeros((len(self.xy), 4), bool)
         fixed = np.zeros((len(self.xy), 4), bool)     # the same for displacement in the plane
         if edge != "free":
@@ -318,10 +370,30 @@ class Plate:
                 fixed[on, 0] = fixed[on, 1 + a] = True
                 if edge == "clamped":
                     held[on] = True
-        if edge == "free" or not fixed.any():
+        if (edge == "free" or not fixed.any()) and not mirror:
             fixed[0, 0] = True                        # no rigid motion
+        planes = []
+        for axis, at in mirror.items():
+            a = "xy".index(axis)
+            on = np.abs(self.xy[:, a] - at) < 1e-6
+            if not on.any():
+                raise ValueError(f"the plate has no nodes at {axis} = {at}")
+            # even in this direction: the deflection and the displacement along the plane; odd: the one across
+            held[on, 1 + a] = held[on, 3] = True
+            planes.append((a, on))
+        if edge == "free" and len(planes) == 2:
+            held[planes[0][1] & planes[1][1], 0] = True
         self.free = np.nonzero(~held.ravel())[0]
-        self._inplane = (np.nonzero(~fixed.ravel())[0],)*2
+        inplane = []
+        for u in (0, 1):
+            f = fixed.copy()
+            for a, on in planes:
+                f[on, 0] |= u == a
+                f[on, 2 - a] |= u == a                # its derivative along the plane
+                f[on, 1 + a] |= u != a
+                f[on, 3] |= u != a
+            inplane.append(np.nonzero(~f.ravel())[0])
+        self._inplane = tuple(inplane)
 
     # ------------------------------------------------------------ solutions
     def _stiffness(self, prestress):

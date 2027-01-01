@@ -60,11 +60,13 @@ From a single cantilever to a complete resonator, and from a large model to a sm
 - {doc}`101 Folded-beam resonator <notebooks/101_folded_beam_resonator>`
 - {doc}`102 Reduced-order models <notebooks/102_reduced_order_models>`
 
-### Residual stress (110)
+### Residual stress and package stress (110–112)
 
-What the stress of a film does after the release.
+What the stress of a film does to the wafer and after the release, and what the package adds.
 
 - {doc}`110 Residual stress and buckling <notebooks/110_residual_stress_buckling>`
+- {doc}`111 Film stress and wafer bow <notebooks/111_film_stress_and_wafer_bow>`
+- {doc}`112 Package stress <notebooks/112_package_stress>`
 
 ### Plates (120)
 
@@ -95,6 +97,8 @@ notebooks/100_beams_and_springs
 notebooks/101_folded_beam_resonator
 notebooks/102_reduced_order_models
 notebooks/110_residual_stress_buckling
+notebooks/111_film_stress_and_wafer_bow
+notebooks/112_package_stress
 notebooks/120_plates_and_membranes
 notebooks/130_stress_and_strength
 notebooks/131_fracture_probability
@@ -229,12 +233,13 @@ A capacitive sensor, its circuit, its yield and a fall.
 - {doc}`502 Yield of the accelerometer <notebooks/502_yield_of_the_accelerometer>`
 - {doc}`503 Shock and stops <notebooks/503_shock_and_stops>`
 
-### Pressure (510–511)
+### Pressure (510–512)
 
-A membrane with four resistors.
+A membrane with four resistors, its strength and its package.
 
 - {doc}`510 Piezoresistive pressure sensor <notebooks/510_piezoresistive_pressure_sensor>`
 - {doc}`511 Burst pressure <notebooks/511_burst_pressure>`
+- {doc}`512 Pressure sensor in its package <notebooks/512_pressure_sensor_in_its_package>`
 
 ### Mirrors (520)
 
@@ -266,6 +271,7 @@ notebooks/502_yield_of_the_accelerometer
 notebooks/503_shock_and_stops
 notebooks/510_piezoresistive_pressure_sensor
 notebooks/511_burst_pressure
+notebooks/512_pressure_sensor_in_its_package
 notebooks/520_piezoelectric_mirror
 notebooks/530_decoupled_gyroscope
 notebooks/531_quadrature_error

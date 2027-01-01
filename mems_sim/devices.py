@@ -40,6 +40,7 @@ from .mesh import Mesh
 from .nonlinear import Electrode, Nonlinear, Wall, snap_forces
 from .piezo import PiezoModel
 from .plates import Laminate, Plate
+from .process import Release
 from .rom import ReducedModel
 
 
@@ -643,6 +644,25 @@ class PressureSensor(Device):
         """
         a = self.side/2
         return model.pressure_load(pressure, lambda x, n: (n[:, 2] > .5) & (np.abs(x[:, :2]).max(1) < a))
+
+    def chip(self, process):
+        """The silicon of the chip with its cavity, for `package.Package.fem()`.
+
+        Parameters
+        ----------
+        process : Process
+            The process.
+
+        Returns
+        -------
+        solid : geometry.Solid
+            Films ``"handle"``, ``"box"`` and ``"device"`` without residual
+            stress. Metal and oxide on top are left out, and so are the few
+            micrometres of oxide that the release removes at the edge.
+        """
+        steps = [replace(s, undercut=0.0) if isinstance(s, Release) else s for s in process.steps]
+        masks = Layout({k: self.layout[k] for k in ("SOI", "TRENCH")})
+        return replace(process, steps=steps).build(masks, margin=0).select("handle", "box", self.film).with_stress(0.0)
 
     def circuit(self, process, lead=10.0, junction=0.0, **options):
         """Equivalent circuit: the bridge with its leads and the capacitance to the silicon.
