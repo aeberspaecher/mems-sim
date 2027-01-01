@@ -86,13 +86,16 @@
   {
    "number": "4",
    "title": "Variation and yield",
-   "intro": "How the tolerances of the process spread a device. This part grows with stage 4 of the project.",
+   "intro": "How the tolerances of the process spread a device, which one matters, and how many chips are good.",
    "chapters": [
     {
-     "title": "Scatter",
-     "intro": "Monte Carlo and the ranking of influences.",
+     "title": "Scatter and influences",
+     "intro": "Monte Carlo, lots and wafers, fast models for slow simulations, and the ranking of influences.",
      "notebooks": [
-      "400_process_scatter_influences"
+      "400_process_scatter_influences",
+      "401_wafer_maps_correlated_scatter",
+      "402_surrogate_models",
+      "403_influences_with_interactions"
      ]
     }
    ]
@@ -104,10 +107,11 @@
    "chapters": [
     {
      "title": "Acceleration",
-     "intro": "A capacitive sensor and its circuit.",
+     "intro": "A capacitive sensor, its circuit and its yield.",
      "notebooks": [
       "500_capacitive_accelerometer",
-      "501_accelerometer_with_readout_circuit"
+      "501_accelerometer_with_readout_circuit",
+      "502_yield_of_the_accelerometer"
      ]
     }
    ]

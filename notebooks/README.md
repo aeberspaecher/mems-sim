@@ -23,9 +23,9 @@ last digit the place in the chapter. The parts and chapters are listed in
   - Electrostatics: [300 parallel plate and pull-in](300_parallel_plate_and_pull_in.ipynb), [301 comb drive](301_comb_drive.ipynb)
   - Damping and noise: [310 damping and thermal noise](310_damping_and_thermal_noise.ipynb)
 - **4xx Variation and yield** (400–499)
-  - Scatter: [400 process scatter and influences](400_process_scatter_influences.ipynb)
+  - Scatter and influences: [400 process scatter and influences](400_process_scatter_influences.ipynb), [401 wafer maps and correlated scatter](401_wafer_maps_correlated_scatter.ipynb), [402 surrogate models](402_surrogate_models.ipynb), [403 influences with interactions](403_influences_with_interactions.ipynb)
 - **5xx Devices** (500–599)
-  - Acceleration: [500 capacitive accelerometer](500_capacitive_accelerometer.ipynb), [501 accelerometer with readout circuit](501_accelerometer_with_readout_circuit.ipynb)
+  - Acceleration: [500 capacitive accelerometer](500_capacitive_accelerometer.ipynb), [501 accelerometer with readout circuit](501_accelerometer_with_readout_circuit.ipynb), [502 yield of the accelerometer](502_yield_of_the_accelerometer.ipynb)
 <!-- toc:overview-end -->
 
 ## All notebooks
@@ -69,6 +69,9 @@ last digit the place in the chapter. The parts and chapters are listed in
 | Notebook | Modules | Contents |
 |---|---|---|
 | [400 process scatter and influences](400_process_scatter_influences.ipynb) | `scatter` | Monte Carlo, yield, which tolerance matters |
+| [401 wafer maps and correlated scatter](401_wafer_maps_correlated_scatter.ipynb) | `variation`, `yields`, `masks` | lots, wafers and chips; wafer maps; why an interval needs lots |
+| [402 surrogate models](402_surrogate_models.ipynb) | `surrogate`, `variation`, `fem` | 30 finite element runs for 100 000 chips, the error, where it fails, runs from other programs |
+| [403 influences with interactions](403_influences_with_interactions.ipynb) | `surrogate`, `yields` | Sobol indices, a known test, correlated variables, from influence to measure |
 
 ### 5xx Devices
 
@@ -76,6 +79,7 @@ last digit the place in the chapter. The parts and chapters are listed in
 |---|---|---|
 | [500 capacitive accelerometer](500_capacitive_accelerometer.ipynb) | `devices`, `rom`, `fem`, `scatter` | a complete sensor in the style of US 5,345,824 |
 | [501 accelerometer with readout circuit](501_accelerometer_with_readout_circuit.ipynb) | `rom` | the sensor in a half bridge, solved by ngspice |
+| [502 yield of the accelerometer](502_yield_of_the_accelerometer.ipynb) | `variation`, `surrogate`, `yields`, `devices` | specification, yield of 750 wafers, causes of loss, better process or better design |
 <!-- toc:table-end -->
 
 ## Running the notebooks

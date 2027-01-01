@@ -25,6 +25,14 @@ rom.noise()                                          # g/√Hz
 rom.to_spice("sensor.sub")                           # for the circuit designer
 ```
 
+How many chips will be good, and what costs the others? A few dozen runs give a
+fast model, and that one makes whole lots:
+
+![Yield of the accelerometer: wafer map, yield of 30 lots, causes of loss, gain when a tolerance is halved](docs/images/yield.png)
+
+The limits and tolerances behind this picture are assumptions, see notebook
+[502 (yield of the accelerometer)](notebooks/502_yield_of_the_accelerometer.ipynb).
+
 ## Modules
 
 | | Modules | What they do |
@@ -33,7 +41,7 @@ rom.to_spice("sensor.sub")                           # for the circuit designer
 | Making | `process`, `drc`, `masks` | deposit, etch, release, tolerances; design rules; wafer, alignment marks, one file per mask |
 | Mechanics | `geometry`, `mesh`, `fem`, `frames`, `materials` | solids and STEP; bricks and tetrahedra; deflection, stress, residual stress, modes, buckling; fast beam model |
 | Transducers | `electrostatics`, `damping`, `rom` | capacitance and force, field solution, pull-in; gas films and noise; reduced model in time and frequency |
-| Scatter | `scatter` | Monte Carlo and influence of each tolerance |
+| Yield | `scatter`, `variation`, `surrogate`, `yields` | quick Monte Carlo; lots, wafers and correlations; fast models from a few runs; influences with interactions; yield with confidence limits |
 | Exchange | `calculix`, `plot` | CalculiX as a second solver; figures |
 
 The modules share only plain data types, so each can be used alone:
@@ -56,7 +64,7 @@ only numpy, scipy, gdstk and scikit-fem, all under permissive licenses.
 
 Start with the notebook
 [000 from parameters to a device](notebooks/000_from_parameters_to_a_device.ipynb),
-or pick one from the [list of 16 notebooks](notebooks/README.md). They are
+or pick one from the [list of 20 notebooks](notebooks/README.md). They are
 stored with their figures.
 
 ## How far to trust it
@@ -70,6 +78,8 @@ stored with their figures.
 | electrostatics | plate formulas; fit of Sakurai and Tamaru for a strip | exact; within 6 % |
 | gas damping | six measured perforated plates (arXiv:0802.3076) | 6 to 21 % too low |
 | accelerometer | published ADXL50 figures | 5.55 N/m (5.6), 60 fF without fringing (60) |
+| influences | Ishigami function, exact Sobol indices | within 0.01 |
+| confidence of the yield | 600 simulated productions each of 5, 12 and 30 lots | contains the true yield in 92 to 93 % of them (95 % intended) |
 | files | KLayout, OpenCascade, meshio, CalculiX, ngspice | same numbers |
 
 The dimensions of the accelerometer were chosen to meet the two published
@@ -78,16 +88,16 @@ figures, so that row is a check of consistency, not a prediction.
 Limits: linear mechanics (no large deflection, no contact), electrostatics in
 two dimensions, rigid plates in the beam model. The process descriptions are
 generic. Film data come from a published handbook of 2001 where the file says
-so; the other numbers are assumptions. Use the design kit of your foundry for
+so; the other numbers are assumptions, and so is the division of the scatter
+among lots, wafers and chips, except for one published furnace measurement. Use the design kit of your foundry for
 real masks.
 <!-- docs:status-end -->
 
 ## Plan
 
-Stages 0 to 3 of the [concept (in German)](docs/konzept/README.md) are built:
-foundation, mechanics, process and masks, electrostatics. Next come yield with
-correlated tolerances (4), piezoresistive and piezoelectric sensors (5) and
-gyroscopes (6).
+Stages 0 to 4 of the [concept (in German)](docs/konzept/README.md) are built:
+foundation, mechanics, process and masks, electrostatics, yield. Next come
+piezoresistive and piezoelectric sensors (5) and gyroscopes (6).
 
 ## License
 

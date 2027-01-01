@@ -510,14 +510,15 @@ def wafer(ax, maskset):
 
 
 def influences(ax, items, n=6):
-    """Bars of the variance shares from `scatter.influences()`.
+    """Bars of the influences from `scatter` or `surrogate`.
 
     Parameters
     ----------
     ax : matplotlib axes
         Where to draw.
-    items : list of scatter.Influence
-        The influences.
+    items : list of scatter.Influence or surrogate.Influence
+        The influences. If they know their interactions, a light part of the
+        bar shows them.
     n : int
         Number of bars.
 
@@ -528,11 +529,100 @@ def influences(ax, items, n=6):
     """
     items = items[:n]
     y = np.arange(len(items))[::-1]
-    share = [100*i.share for i in items]
-    ax.barh(y, share, .6, color=BLUE)
+    share = np.array([100*i.share for i in items])
+    first = np.array([100*getattr(i, "first", i.share) for i in items])
+    ax.barh(y, first, .6, color=BLUE, label="alone")
+    if (share - first).max(initial=0) > .5:
+        ax.barh(y, share - first, .6, left=first, color="#9cc6f7", label="together with others")
+        ax.legend(loc="lower right", bbox_to_anchor=(1, 1), ncols=2, fontsize=9, borderaxespad=.2)
     for q, s in zip(y, share):
         ax.text(s + 1.5, q, f"{s:.0f} %" if s >= 1 else "< 1 %", va="center", fontsize=10)
     ax.set_yticks(y, [i.label for i in items])
     ax.set(xlim=(0, 112), xlabel="share of the variance [%]")
+    ax.grid(axis="y", visible=False)
+    return ax
+
+
+def wafer_map(ax, xy, values, die, radius, good=None, limits=None, cmap=None, label="", colorbar=True):
+    """Results of the chips of one wafer.
+
+    Parameters
+    ----------
+    ax : matplotlib axes
+        Where to draw.
+    xy : ndarray, shape (m, 2)
+        Centres of the chips [µm].
+    values : ndarray, shape (m,)
+        What the colour shows.
+    die : (float, float)
+        Size of a chip [µm].
+    radius : float
+        Radius of the wafer [µm].
+    good : ndarray of bool, optional
+        Chips that meet the specification; the others get a dark cross.
+    limits : (float, float), optional
+        Range of the colours, by default that of the values.
+    cmap : colormap, optional
+        By default `sequential()`.
+    label : str
+        Label of the colour bar.
+    colorbar : bool
+        Draw a colour bar.
+
+    Returns
+    -------
+    ax : matplotlib axes
+        The axis.
+    """
+    from matplotlib.collections import PolyCollection
+    from matplotlib.patches import Circle
+
+    from .layout import rect
+    xy, R = np.asarray(xy), radius/1e3
+    ax.add_patch(Circle((0, 0), R, fc="#f4f4f4", ec="#c2c2c2"))
+    c = PolyCollection([rect(*p, *die)/1e3 for p in xy], array=np.asarray(values, float), cmap=cmap or sequential(),
+                       edgecolor="face", lw=.4)         # hides uneven seams between small chips
+    c.set_clim(*(limits or (np.min(values), np.max(values))))
+    ax.add_collection(c)
+    if good is not None and not np.all(good):
+        bad = xy[~np.asarray(good)]/1e3
+        h = np.array(die)/1e3*.28
+        ax.plot(*np.concatenate([[bad - h, bad + h, np.full_like(bad, np.nan)],
+                                 [bad + h*[1, -1], bad - h*[1, -1], np.full_like(bad, np.nan)]]
+                                ).transpose(1, 0, 2).reshape(-1, 2).T, color=INK, lw=1)
+    ax.set(xlim=(-R*1.03, R*1.03), ylim=(-R*1.03, R*1.03), aspect="equal")
+    _bare(ax)
+    if colorbar:
+        ax.figure.colorbar(c, ax=ax, label=label, shrink=.8)
+    return ax
+
+
+def gains(ax, items, n=6):
+    """Bars of the yield that measures would bring.
+
+    Parameters
+    ----------
+    ax : matplotlib axes
+        Where to draw.
+    items : list of yields.Gain
+        From `yields.what_if()`.
+    n : int
+        Number of bars.
+
+    Returns
+    -------
+    ax : matplotlib axes
+        The axis.
+    """
+    items = items[:n]
+    y = np.arange(len(items))[::-1]
+    g = np.array([100*i.gain for i in items])
+    ax.barh(y, g, .6, color=[AQUA if q >= 0 else RED for q in g])
+    room = .02*max(np.ptp(np.append(g, 0)), 1e-9)
+    for q, v, i in zip(y, g, items):
+        ax.text(max(v, 0) + room, q, f"{v:+.1f} → {100*i.value:.1f} %", va="center", fontsize=10)
+    ax.axvline(0, color="#c2c2c2", lw=1)
+    ax.set_yticks(y, [i.label for i in items])
+    ax.set(xlim=(min(g.min(), 0)*1.1, max(g.max(), .5)*1.45), xlabel="change of the yield [percentage points]")
     ax.grid(axis="y", visible=False)
     return ax

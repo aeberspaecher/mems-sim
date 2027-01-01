@@ -13,6 +13,10 @@
  "301": "comb drive",
  "310": "damping and thermal noise",
  "400": "process scatter and influences",
+ "401": "wafer maps and correlated scatter",
+ "402": "surrogate models",
+ "403": "influences with interactions",
  "500": "capacitive accelerometer",
- "501": "accelerometer with readout circuit"
+ "501": "accelerometer with readout circuit",
+ "502": "yield of the accelerometer"
 }
