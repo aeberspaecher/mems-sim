@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.6.0
+
+Stage 5b of the concept: strength and stability.
+
+- `strength`: principal stresses with their directions, a check of each film
+  with the criterion of its material, probability of fracture by the weakest link
+- `materials`: strength of seven materials with its source, size and scatter
+- `plates`: large deflection and behaviour after buckling (`Plate.large()`),
+  critical stress (`Plate.buckling()`), graded meshes
+- `layout.fillet()` rounds corners, `Mesh.from_gmsh(size=...)` refines them
+- `plot.swing()` shows modes in motion, as in notebooks
+  101 (folded-beam resonator) and 520 (piezoelectric mirror)
+- notebooks 130 (stress and strength), 131 (fracture probability),
+  132 (buckling and large deflection) and 511 (burst pressure)
+
 ## 0.5.0
 
 Stage 5 of the concept: piezoresistive and piezoelectric devices.

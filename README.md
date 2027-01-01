@@ -41,13 +41,23 @@ compared with formulas and with published values:
 See notebooks [510 (piezoresistive pressure sensor)](notebooks/510_piezoresistive_pressure_sensor.ipynb)
 and [520 (piezoelectric mirror)](notebooks/520_piezoelectric_mirror.ipynb).
 
+Will it hold? Metals yield, silicon breaks at its worst flaw. Stresses, strengths
+with their sources and the statistics of fracture, compared with plate theory and
+with published tests:
+
+![Strength: stress at a hole, large deflection of a plate against a table, strength of bars with holes, burst pressure of a membrane](docs/images/strength.png)
+
+The burst pressure on the right shows the limit: strengths from the literature were
+far too careful for that membrane. See notebook
+[511 (burst pressure)](notebooks/511_burst_pressure.ipynb).
+
 ## Modules
 
 | | Modules | What they do |
 |---|---|---|
 | Design | `layout`, `elements`, `devices` | polygons on named layers, GDSII and OASIS; springs, combs, plates, anchors, marks; complete devices and test structures |
 | Making | `process`, `drc`, `masks` | deposit, etch, release, tolerances; design rules; wafer, alignment marks, one file per mask |
-| Mechanics | `geometry`, `mesh`, `fem`, `frames`, `plates`, `materials` | solids and STEP; bricks and tetrahedra; deflection, stress, residual stress, modes, buckling; fast beam model; plates and stacks of films |
+| Mechanics | `geometry`, `mesh`, `fem`, `frames`, `plates`, `strength`, `materials` | solids and STEP; bricks and tetrahedra; deflection, stress, residual stress, modes, buckling; fast beam model; plates and stacks of films, also with large deflection; principal stress, safety margin, probability of fracture |
 | Transducers | `electrostatics`, `piezoresistive`, `piezo`, `damping`, `rom` | capacitance and force, field solution, pull-in; resistors and bridge; coupled finite elements for piezoelectric films; gas films and noise; reduced model in time and frequency |
 | Yield | `scatter`, `variation`, `surrogate`, `yields` | quick Monte Carlo; lots, wafers and correlations; fast models from a few runs; influences with interactions; yield with confidence limits |
 | Exchange | `calculix`, `plot` | CalculiX as a second solver; figures |
@@ -72,7 +82,7 @@ only numpy, scipy, gdstk and scikit-fem, all under permissive licenses.
 
 Start with the notebook
 [000 from parameters to a device](notebooks/000_from_parameters_to_a_device.ipynb),
-or pick one from the [list of 25 notebooks](notebooks/README.md). They are
+or pick one from the [list of 29 notebooks](notebooks/README.md). They are
 stored with their figures.
 
 ## How far to trust it
@@ -84,6 +94,11 @@ stored with their figures.
 | finite elements with residual stress | CalculiX, same mesh | within 0.5 % |
 | beam model | finite elements, five springs | within 4 to 15 % in frequency |
 | plates | Timoshenko's series, clamped and hinged square | within 0.1 % with 16 elements per side |
+| plates with large deflection | table of Levy (NACA 1942), up to 1.8 thicknesses | within 0.6 % |
+| buckling of plates | Timoshenko and Gere | within 0.1 % |
+| stress at a hole | fit of Heywood, five sizes | within 2 % |
+| fracture, size effect | silicon carbide bars with two kinds of holes (NASA) | 11 and 7 % too low |
+| burst pressure of a silicon membrane | 7.8 bar with round, 3.2 bar with sharp edge (Ngo et al. 2008) | 1.1 bar with strengths from bending tests |
 | piezoresistive element | data sheet of the MPX100, 60 mV | 43 mV, or 69 mV without the loss by doping |
 | pressure sensor | edge stress in a published simulation, 138 MPa | 140 MPa |
 | coupled piezoelectric elements | measured bimorph, 116 nm (Sinha et al. 2009) | 103 nm |
@@ -102,7 +117,7 @@ fitted to design 1 for an assumed fourth; design 2 followed from that. With
 other values of the fourth the errors reach 6 %. The tip of the actuator moves
 by 40 nm/V, against 29 measured.
 
-Limits: linear mechanics (no large deflection, no contact), electrostatics in
+Limits: linear mechanics (large deflection only for plates, no contact), no fatigue, strengths of other processes than yours, electrostatics in
 two dimensions, rigid plates in the beam model. The process descriptions are
 generic. Film data come from a published handbook of 2001 where the file says
 so; the other numbers are assumptions, and so is the division of the scatter
@@ -112,10 +127,9 @@ real masks.
 
 ## Plan
 
-Stages 0 to 5 of the [concept (in German)](docs/konzept/README.md) are built:
+Stages 0 to 5b of the [concept (in German)](docs/konzept/README.md) are built:
 foundation, mechanics, process and masks, electrostatics, yield, piezoresistive
-and piezoelectric devices. Next come strength and stability (5b) and
-gyroscopes (6).
+and piezoelectric devices, strength and stability. Next come gyroscopes (6).
 
 ## License
 

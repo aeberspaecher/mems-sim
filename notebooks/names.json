@@ -6,6 +6,9 @@
  "101": "folded-beam resonator",
  "110": "residual stress and buckling",
  "120": "plates and membranes",
+ "130": "stress and strength",
+ "131": "fracture probability",
+ "132": "buckling and large deflection",
  "200": "process and cross sections",
  "201": "design rules and mask sets",
  "202": "deep etching of SOI",
@@ -23,5 +26,6 @@
  "501": "accelerometer with readout circuit",
  "502": "yield of the accelerometer",
  "510": "piezoresistive pressure sensor",
+ "511": "burst pressure",
  "520": "piezoelectric mirror"
 }

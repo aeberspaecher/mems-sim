@@ -83,6 +83,35 @@ def offset(polygons, distance, join="miter"):
                                            precision=PRECISION, use_union=True)]
 
 
+def fillet(polygons, radius, where=None):
+    """Round the corners of polygons.
+
+    A sharp inner corner concentrates stress without limit in a linear model,
+    so a strength can only be given for a rounded one.
+
+    Parameters
+    ----------
+    polygons : sequence of polygons
+        They are merged first.
+    radius : float
+        Radius [µm]; where an edge is too short for it, a smaller one.
+    where : sequence of polygons, optional
+        Only the corners inside these.
+
+    Returns
+    -------
+    polygons : list of ndarray
+        The rounded polygons, for meshes of tetrahedra.
+    """
+    out = []
+    for p in boolean(polygons, [], "or"):
+        q = gdstk.Polygon(p)
+        hit = np.ones(len(p), bool) if where is None else inside(p, offset(as_polygons(where), 1e-3))
+        q.fillet([radius if h else 0.0 for h in hit], tolerance=radius*2e-3)
+        out.append(q.points)
+    return out
+
+
 def area(polygons):
     """Area covered by polygons (overlaps count once).
 

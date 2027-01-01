@@ -19,7 +19,7 @@
   {
    "number": "1",
    "title": "Mechanics",
-   "intro": "Springs, modes, residual stress and plates, with fast models and three-dimensional finite elements side by side.",
+   "intro": "Springs, modes, residual stress, plates and strength, with fast models and three-dimensional finite elements side by side.",
    "chapters": [
     {
      "title": "Springs and modes",
@@ -41,6 +41,15 @@
      "intro": "Membranes and stacks of films, compared with plate theory.",
      "notebooks": [
       "120_plates_and_membranes"
+     ]
+    },
+    {
+     "title": "Strength and stability",
+     "intro": "When a part yields, breaks or buckles.",
+     "notebooks": [
+      "130_stress_and_strength",
+      "131_fracture_probability",
+      "132_buckling_and_large_deflection"
      ]
     }
    ]
@@ -139,7 +148,8 @@
      "title": "Pressure",
      "intro": "A membrane with four resistors.",
      "notebooks": [
-      "510_piezoresistive_pressure_sensor"
+      "510_piezoresistive_pressure_sensor",
+      "511_burst_pressure"
      ]
     },
     {

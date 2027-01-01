@@ -5,6 +5,9 @@ its source. Thin film properties depend on the process, so treat the values
 as starting points and replace them by measured ones with
 `Material.replace()`.
 
+`Strength` says when a material yields or breaks; `strength` works with it.
+It depends on surface and etching even more than on the material.
+
 Single crystal silicon is anisotropic. `Material.rotated()` turns the
 crystal: `silicon()` gives a (100) wafer whose x axis is along <110> (the
 wafer flat, the usual layout direction) or <100>.
@@ -14,6 +17,7 @@ import json
 from dataclasses import dataclass, replace
 from functools import lru_cache
 from importlib.resources import files
+from math import gamma
 
 import numpy as np
 
@@ -105,6 +109,102 @@ def rotate_stiffness(C, R):
     return np.array([[T[i, j, k, m] for k, m in _VOIGT] for i, j in _VOIGT])
 
 
+@dataclass(frozen=True)
+class Strength:
+    """Strength of a material.
+
+    Parameters
+    ----------
+    value : float
+        Yield strength of a metal. Of a brittle material the characteristic
+        strength: the stress at which 63 % of specimens with the surface
+        `area` have broken [MPa].
+    modulus : float, optional
+        Weibull modulus of a brittle material: the larger, the smaller the
+        scatter. None for a metal.
+    area : float, optional
+        Surface under tension in the test [µm²].
+    source : str
+        Where the numbers come from.
+    """
+
+    value: float
+    modulus: float | None = None
+    area: float | None = None
+    source: str = ""
+
+    @property
+    def brittle(self):
+        """Whether the material breaks instead of yielding."""
+        return self.modulus is not None
+
+    def characteristic(self, area):
+        """Characteristic strength of a surface of another size.
+
+        Parameters
+        ----------
+        area : float
+            Surface under uniform tension, or the effective area [µm²].
+
+        Returns
+        -------
+        s : float
+            Strength [MPa].
+        """
+        return self.value*(self.area/np.asarray(area, float))**(1/self.modulus)
+
+    def probability(self, stress, area):
+        """Probability that a surface under uniform tension breaks.
+
+        Parameters
+        ----------
+        stress : float or ndarray
+            Tension [MPa].
+        area : float
+            Surface [µm²].
+
+        Returns
+        -------
+        P : float or ndarray
+            Probability.
+        """
+        return -np.expm1(-area/self.area*(np.maximum(stress, 0)/self.value)**self.modulus)
+
+    def allowed(self, probability, area):
+        """Tension that a surface survives with a given probability of fracture.
+
+        Parameters
+        ----------
+        probability : float
+            Accepted probability of fracture.
+        area : float
+            Surface [µm²].
+
+        Returns
+        -------
+        s : float
+            Tension [MPa], infinite without a surface under tension.
+        """
+        if area <= 0:
+            return np.inf
+        return float(self.characteristic(area)*(-np.log1p(-probability))**(1/self.modulus))
+
+    def mean(self, area):
+        """Mean strength of a surface.
+
+        Parameters
+        ----------
+        area : float
+            Surface under uniform tension [µm²].
+
+        Returns
+        -------
+        s : float
+            Mean [MPa].
+        """
+        return float(self.characteristic(area)*gamma(1 + 1/self.modulus))
+
+
 @dataclass(frozen=True, eq=False)
 class Material:
     """A linear elastic material.
@@ -132,6 +232,8 @@ class Material:
     eps : ndarray, shape (3,), optional
         Relative permittivity along x, y, z at constant strain, by default
         `eps_r` in all directions.
+    strength : Strength, optional
+        When it breaks or yields.
     """
 
     name: str
@@ -143,6 +245,7 @@ class Material:
     source: str = ""
     e: np.ndarray | None = None
     eps: np.ndarray | None = None
+    strength: Strength | None = None
 
     @property
     def e31f(self):
@@ -278,7 +381,8 @@ def _database():
             e31, e33, e15 = d["e31_e33_e15"]
             e = np.array([[0, 0, 0, 0, e15, 0], [0, 0, 0, e15, 0, 0], [e31, e31, e33, 0, 0, 0]], float)
             eps = np.array(d["eps"], float)
-        out[name] = Material(name, C, d["density"]*KG_M3, d["cte"], d["eps_r"], d["color"], d["source"], e, eps)
+        out[name] = Material(name, C, d["density"]*KG_M3, d["cte"], d["eps_r"], d["color"], d["source"], e, eps,
+                             Strength(**d["strength"]) if "strength" in d else None)
     return out
 
 

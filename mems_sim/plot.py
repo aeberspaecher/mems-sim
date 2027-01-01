@@ -306,6 +306,118 @@ def mesh3d(ax, mesh, values=None, u=None, scale=None, z_scale=1.0, cmap=None, li
     return ax
 
 
+class Animation:
+    """Pictures that run in a loop, as `swing()` returns them.
+
+    A notebook shows it as an animated PNG: it runs in the browser, on GitHub
+    and in the documentation, and where nothing moves the first picture stays.
+
+    Parameters
+    ----------
+    pictures : sequence of PIL.Image.Image
+        The pictures in their order.
+    seconds : float
+        Duration of one round [s].
+    """
+
+    def __init__(self, pictures, seconds):
+        self.pictures, self.seconds = list(pictures), seconds
+
+    def save(self, path, format=None):
+        """Write the animation to a file.
+
+        Parameters
+        ----------
+        path : str or file
+            File name ending in ``.png`` or ``.gif``, or an open file.
+        format : str, optional
+            "png" or "gif", for an open file.
+        """
+        first, *rest = self.pictures
+        first.save(path, format=format, save_all=True, append_images=rest, loop=0,
+                   duration=round(1000*self.seconds/len(self.pictures)))
+
+    def _repr_png_(self):
+        from io import BytesIO
+        out = BytesIO()
+        self.save(out, "png")
+        return out.getvalue()
+
+
+def swing(mesh, shapes, titles=(), values=None, title="", columns=3, figsize=None, frames=8, seconds=1.6, dpi=72, **more):
+    """Modes that swing, side by side in perspective.
+
+    Parameters
+    ----------
+    mesh : Mesh
+        The mesh.
+    shapes : sequence of ndarray, shape (n, 3)
+        Mode shapes, e.g. ``modes.shape[:6]``.
+    titles : sequence of str
+        One per shape.
+    values : sequence of ndarray, shape (n,), optional
+        Values for the colours at the largest displacement, by default its
+        size. The colours do not change during the motion.
+    title : str
+        Title of the whole figure.
+    columns : int
+        Pictures per row.
+    figsize : (float, float), optional
+        Size of the figure [inch].
+    frames : int
+        Pictures from one turning point to the other.
+    seconds : float
+        Duration of a period [s], the same for all modes.
+    dpi : float
+        Resolution.
+    **more
+        For `mesh3d()`, e.g. `view` or `zoom`.
+
+    Returns
+    -------
+    animation : Animation
+        Shown by a notebook if it is the last line of a cell.
+    """
+    import matplotlib.pyplot as plt
+    from PIL import Image
+    shapes = [np.asarray(s)[:len(mesh.points)] for s in shapes]
+    rows = -(-len(shapes)//columns)
+    fig = plt.figure(figsize=figsize or (4.4*columns, 3.6*rows), dpi=dpi)
+    faces, _ = mesh.surface()
+    stretch = np.array([1, 1, more.get("z_scale", 1.0)])
+    if values is not None:
+        top = max(np.abs(v).max() for v in values)
+        both = min(np.min(v) for v in values) < -1e-3*top
+        more = {"cmap": diverging() if both else sequential(), **more}
+    moving = []
+    for i, s in enumerate(shapes):
+        ax = fig.add_subplot(rows, columns, i + 1, projection="3d")
+        size = np.linalg.norm(s, axis=1)
+        u = .1*np.ptp(mesh.points, axis=0).max()*s/np.abs(s).max()
+        v = size if values is None else np.asarray(values[i])
+        v = v/np.abs(v).max()
+        mesh3d(ax, mesh, v, u, scale=1.0, colorbar=False,
+               **{"limits": (-1 if values is not None and both else 0, 1), **more})
+        rest = mesh.points*stretch
+        _frame3d(ax, np.concatenate([rest + u, rest - u]), more.get("view", (35, -60)), more.get("zoom", 1.25))
+        if i < len(titles):
+            ax.set_title(titles[i])
+        moving.append((ax.collections[-1], rest, u))
+    if title:
+        fig.suptitle(title, x=.01, ha="left")
+    pictures = []
+    for s in np.cos(np.linspace(0, np.pi, frames)):
+        for faces3d, rest, u in moving:
+            faces3d.set_verts((rest + s*u)[faces])
+        fig.canvas.draw()
+        pictures.append(Image.fromarray(np.asarray(fig.canvas.buffer_rgba())).convert("RGB"))
+        if len(pictures) == 1:                       # the layout stays as it is for the first picture
+            fig.set_layout_engine("none")
+    plt.close(fig)
+    pictures = [p.quantize(64, dither=Image.Dither.NONE) for p in pictures]
+    return Animation(pictures + pictures[-2:0:-1], seconds)
+
+
 def solid3d(ax, solid, films=None, z_scale=1.0, view=(35, -60), h=1e9, clip=None, zoom=1.25):
     """A solid in perspective, one colour per film.
 
