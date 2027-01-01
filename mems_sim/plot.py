@@ -1,0 +1,522 @@
+"""Plots: layouts, cross sections, meshes with fields, mode shapes, chips.
+
+Needs matplotlib. Every function draws into an axis and returns it.
+"""
+
+import numpy as np
+
+from . import materials
+from .layout import Layout
+
+BLUE, ORANGE, AQUA, YELLOW, GREEN, VIOLET, RED = ("#257de0", "#f47230", "#00b894", "#f2a600", "#008a17", "#6a4ce2",
+                                                  "#dc3c3d")
+INK, GREY, GRID = "#191919", "#666666", "#e7e7e7"
+LAYER_COLORS = {
+    "POLY0": "#8a8f98", "DIMPLE": "#ee7fac", "ANCHOR1": YELLOW, "ANCHOR": YELLOW, "POLY1": BLUE, "HOLE1": "#ffffff",
+    "POLY1_POLY2_VIA": VIOLET, "ANCHOR2": "#ee7fac", "POLY2": AQUA, "HOLE2": "#ffffff", "METAL": ORANGE,
+    "DEVICE": BLUE, "HOLES": "#ffffff", "TRENCH": YELLOW}
+FILM_COLORS = {"substrate": "#c9ccd1", "handle": "#c9ccd1", "nitride": AQUA, "poly0": "#8a8f98", "oxide1": "#fbdca0",
+               "poly1": BLUE, "oxide2": "#fdf1d6", "poly2": "#84b9f3", "metal": ORANGE, "box": "#fbdca0",
+               "device": BLUE, "support": "#fbdca0"}
+
+
+def style():
+    """Set the look of all plots: quiet axes and a light grid."""
+    import matplotlib.pyplot as plt
+    plt.rcParams.update({
+        "figure.dpi": 100, "savefig.dpi": 100, "font.size": 11, "axes.grid": True, "grid.color": GRID,
+        "grid.linewidth": 0.8, "axes.axisbelow": True, "axes.spines.top": False, "axes.spines.right": False,
+        "axes.edgecolor": "#c2c2c2", "axes.labelcolor": GREY, "xtick.color": GREY, "ytick.color": GREY,
+        "axes.titlesize": 12, "axes.titleweight": "bold", "axes.titlelocation": "left", "lines.linewidth": 2,
+        "legend.frameon": False, "figure.constrained_layout.use": True,
+        "axes.prop_cycle": plt.cycler(color=[BLUE, ORANGE, AQUA, YELLOW, "#ee7fac", GREEN, VIOLET])})
+
+
+def sequential():
+    """Blue colour map for magnitudes.
+
+    Returns
+    -------
+    cmap : matplotlib colormap
+        Light to dark.
+    """
+    from matplotlib.colors import LinearSegmentedColormap
+    return LinearSegmentedColormap.from_list("mems_seq", ["#cce3fd", "#6aabf1", "#257de0", "#0e3d7e"])
+
+
+def diverging():
+    """Blue to red colour map for signed values.
+
+    Returns
+    -------
+    cmap : matplotlib colormap
+        Grey in the middle.
+    """
+    from matplotlib.colors import LinearSegmentedColormap
+    return LinearSegmentedColormap.from_list("mems_div", ["#1757ac", BLUE, "#efefef", "#ec4647", "#a32626"])
+
+
+def _bare(ax):
+    ax.grid(False)
+    ax.set_xticks([])
+    ax.set_yticks([])
+    for s in ax.spines.values():
+        s.set_visible(False)
+
+
+def layout(ax, lay, layers=None, alpha=0.75, legend=True, scale_bar=True, violations=()):
+    """Draw the masks of a layout.
+
+    Parameters
+    ----------
+    ax : matplotlib axes
+        Where to draw.
+    lay : Layout or elements.Element
+        The layout.
+    layers : sequence of str, optional
+        Layers from the bottom up, by default the usual order.
+    alpha : float
+        Opacity.
+    legend, scale_bar : bool
+        What to add.
+    violations : sequence of drc.Violation
+        Marked in red.
+
+    Returns
+    -------
+    ax : matplotlib axes
+        The axis.
+    """
+    from matplotlib.collections import PolyCollection
+    from matplotlib.patches import Patch
+    lay = lay if isinstance(lay, Layout) else lay.layout
+    lay = lay.merged()
+    order = [k for k in LAYER_COLORS if k in lay.layers] + [k for k in lay.layers if k not in LAYER_COLORS]
+    # holes in the substrate-side layers would hide below the structure: draw anchors last
+    order = [k for k in order if not k.startswith("ANCHOR")] + [k for k in order if k.startswith("ANCHOR")]
+    layers = [k for k in (layers or order) if lay[k]]
+    for k in layers:
+        c = LAYER_COLORS.get(k, GREY)
+        ax.add_collection(PolyCollection(lay[k], facecolor=c, edgecolor="none", alpha=alpha))
+    for v in violations:
+        ax.add_collection(PolyCollection(v.polygons, facecolor=RED, edgecolor=RED, lw=1.5))
+    x0, y0, x1, y1 = lay.bbox
+    m = .04*max(x1 - x0, y1 - y0)
+    ax.set(xlim=(x0 - m, x1 + m), ylim=(y0 - m, y1 + m), aspect="equal")
+    _bare(ax)
+    if legend:
+        ax.legend(handles=[Patch(color=LAYER_COLORS.get(k, GREY), alpha=alpha, label=k) for k in layers],
+                  loc="upper left", bbox_to_anchor=(1.0, 1.0), fontsize=9)
+    if scale_bar:
+        _scale(ax, x0, y0 - m/2, x1 - x0)
+    return ax
+
+
+def _scale(ax, x, y, width):
+    size = width/4
+    p = 10**np.floor(np.log10(size))
+    L = p*max(q for q in (1, 2, 5) if q*p <= size)
+    ax.plot([x, x + L], [y, y], color=INK, lw=3, solid_capstyle="butt")
+    ax.annotate(f"{L:g} µm", (x + L/2, y), xytext=(0, -4), textcoords="offset points", ha="center", va="top",
+                fontsize=9, annotation_clip=False)
+
+
+def cross_section(ax, section, legend=True, substrate=1.0, exaggeration=None):
+    """Draw the films along a cut.
+
+    Parameters
+    ----------
+    ax : matplotlib axes
+        Where to draw.
+    section : process.CrossSection
+        The profile.
+    legend : bool
+        Name the films.
+    substrate : float
+        Thickness of wafer to show [µm].
+    exaggeration : float, optional
+        Stretch of the z axis against x; by default the axis fills the
+        frame.
+
+    Returns
+    -------
+    ax : matplotlib axes
+        The axis.
+    """
+    x = section.x
+    ax.fill_between(x, -substrate, 0, color=FILM_COLORS["substrate"], lw=0, label="wafer")
+    for name, mat, a, b in section.films:
+        c = FILM_COLORS.get(name, materials.get(mat).color)
+        ax.fill_between(x, a, b, where=b > a + 1e-9, color=c, lw=0, label=name)
+    top = max([b.max() for *_, b in section.films] + [0])
+    ax.set(xlim=(x[0], x[-1]), ylim=(-substrate, top*1.08 + .1), xlabel="along the cut [µm]", ylabel="z [µm]")
+    if exaggeration:
+        ax.set_aspect(exaggeration)
+    ax.grid(False)
+    if legend:
+        ax.legend(loc="upper left", bbox_to_anchor=(1, 1), fontsize=9)
+    return ax
+
+
+def top_view(ax, mesh, values=None, u=None, scale=None, cmap=None, limits=None, label="", outline=True,
+             colorbar=True):
+    """A mesh seen from above, coloured by nodal values.
+
+    Parameters
+    ----------
+    ax : matplotlib axes
+        Where to draw.
+    mesh : Mesh
+        The mesh.
+    values : ndarray, shape (n,), optional
+        Values at the nodes.
+    u : ndarray, shape (n, 3), optional
+        Displacement to draw the deformed shape.
+    scale : float, optional
+        Factor on it, by default 8 % of the size of the structure for the
+        largest displacement.
+    cmap : colormap, optional
+        By default blue, or diverging if the values have both signs.
+    limits : (float, float), optional
+        Range of the colours.
+    label : str
+        Label of the colour bar.
+    outline : bool
+        Show the undeformed shape in grey.
+    colorbar : bool
+        Draw a colour bar.
+
+    Returns
+    -------
+    ax : matplotlib axes
+        The axis.
+    """
+    from matplotlib.collections import PolyCollection
+    faces, _ = mesh.surface()
+    P = mesh.points[faces]
+    n = np.cross(P[:, 1] - P[:, 0], P[:, -1] - P[:, 0])
+    up = n[:, 2] > 1e-9*np.linalg.norm(n, axis=1)
+    faces = faces[up][np.argsort(P[up][:, :, 2].mean(1))]
+    xy = mesh.points[:, :2]
+    size = np.ptp(xy, axis=0).max()
+    if u is not None:
+        u = np.asarray(u)[:len(xy)]
+        biggest = np.abs(u[:, :2]).max()
+        if scale is None:
+            scale = .08*size/biggest if biggest > 1e-12 else 0
+        if outline:
+            ax.add_collection(PolyCollection(xy[faces], facecolor="#ececec", edgecolor="#ececec", lw=.5))
+        xy = xy + scale*u[:, :2]
+    if values is None:
+        ax.add_collection(PolyCollection(xy[faces], facecolor="#9dc8f7", edgecolor=BLUE, lw=.4))
+    else:
+        v = np.asarray(values)[:len(xy)]
+        both = v.min() < -1e-3*np.abs(v).max() and v.max() > 1e-3*np.abs(v).max()
+        if limits is None:
+            limits = (-np.abs(v).max(), np.abs(v).max()) if both else (v.min(), v.max())
+        pc = PolyCollection(xy[faces], array=v[faces].mean(1), cmap=cmap or (diverging() if both else sequential()),
+                            edgecolor="face", lw=.3)
+        pc.set_clim(*limits)
+        ax.add_collection(pc)
+        if colorbar:
+            cb = ax.figure.colorbar(pc, ax=ax, shrink=.8, pad=.02)
+            cb.set_label(label)
+            cb.outline.set_visible(False)
+    lo, hi = np.minimum(xy.min(0), mesh.points[:, :2].min(0)), np.maximum(xy.max(0), mesh.points[:, :2].max(0))
+    m = .03*size
+    ax.set(xlim=(lo[0] - m, hi[0] + m), ylim=(lo[1] - m, hi[1] + m), aspect="equal")
+    _bare(ax)
+    return ax
+
+
+def mesh3d(ax, mesh, values=None, u=None, scale=None, z_scale=1.0, cmap=None, limits=None, label="", edge=None,
+           colorbar=True, view=(35, -60), color=None):
+    """A mesh in perspective.
+
+    Parameters
+    ----------
+    ax : matplotlib 3D axes
+        Made with ``projection="3d"``.
+    mesh : Mesh
+        The mesh.
+    values : ndarray, shape (n,), optional
+        Values at the nodes.
+    u : ndarray, shape (n, 3), optional
+        Displacement.
+    scale : float, optional
+        Factor on the displacement, by default 10 % of the size for the
+        largest one.
+    z_scale : float
+        Stretch of the z axis.
+    cmap : colormap, optional
+        As in `top_view()`.
+    limits : (float, float), optional
+        Range of the colours.
+    label : str
+        Label of the colour bar.
+    edge : str, optional
+        Colour of the element edges, none by default.
+    colorbar : bool
+        Draw a colour bar.
+    view : (float, float)
+        Elevation and azimuth [degrees].
+    color : str, optional
+        Single colour when there are no values.
+
+    Returns
+    -------
+    ax : matplotlib axes
+        The axis.
+    """
+    from matplotlib.colors import to_rgb
+    from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+    faces, _ = mesh.surface()
+    X = mesh.points.copy()
+    size = np.ptp(X, axis=0).max()
+    if u is not None:
+        u = np.asarray(u)[:len(X)]
+        X = X + (scale if scale is not None else .1*size/max(np.abs(u).max(), 1e-30))*u*[1, 1, 1/z_scale]
+    X = X*[1, 1, z_scale]
+    P = X[faces]
+    n = np.cross(P[:, 1] - P[:, 0], P[:, -1] - P[:, 0])
+    n = n/np.maximum(np.linalg.norm(n, axis=1), 1e-30)[:, None]
+    light = .62 + .38*np.clip(n @ (np.array([.3, -.5, .81])), 0, 1)
+    if values is None:
+        rgb = np.tile(to_rgb(color or "#5a9de8"), (len(P), 1))
+    else:
+        v = np.asarray(values)[:len(X)]
+        both = v.min() < -1e-3*np.abs(v).max() and v.max() > 1e-3*np.abs(v).max()
+        lo, hi = limits or ((-np.abs(v).max(), np.abs(v).max()) if both else (v.min(), v.max()))
+        cm = cmap or (diverging() if both else sequential())
+        rgb = cm(np.clip((v[faces].mean(1) - lo)/max(hi - lo, 1e-300), 0, 1))[:, :3]
+        if colorbar:
+            from matplotlib.cm import ScalarMappable
+            from matplotlib.colors import Normalize
+            cb = ax.figure.colorbar(ScalarMappable(Normalize(lo, hi), cm), ax=ax, shrink=.6, pad=.0)
+            cb.set_label(label)
+            cb.outline.set_visible(False)
+    shade = np.clip(rgb*light[:, None], 0, 1)
+    ax.add_collection3d(Poly3DCollection(P, facecolors=shade, edgecolors=edge or shade, linewidths=.2))
+    _frame3d(ax, X, view)
+    return ax
+
+
+def solid3d(ax, solid, films=None, z_scale=1.0, view=(35, -60), h=1e9, clip=None):
+    """A solid in perspective, one colour per film.
+
+    Parameters
+    ----------
+    ax : matplotlib 3D axes
+        Made with ``projection="3d"``.
+    solid : Solid
+        The solid.
+    films : sequence of str, optional
+        Films to show, by default all but the wafer.
+    z_scale : float
+        Stretch of the z axis.
+    view : (float, float)
+        Elevation and azimuth [degrees].
+    h : float
+        Largest tile [µm]; smaller tiles hide each other more reliably.
+    clip : (float, float, float, float), optional
+        Show only ``(x0, y0, x1, y1)``, e.g. to look inside.
+
+    Returns
+    -------
+    ax : matplotlib axes
+        The axis.
+    """
+    from dataclasses import replace
+
+    from matplotlib.colors import to_rgb
+    from matplotlib.patches import Patch
+    from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+
+    from .geometry import Solid
+    from .layout import boolean, rect
+    from .mesh import Mesh
+    films = list(films or [f for f in solid.films if f not in ("substrate", "handle")])
+    bodies = solid.select(*films).bodies
+    if clip is not None:
+        x0, y0, x1, y1 = clip
+        box = [rect((x0 + x1)/2, (y0 + y1)/2, x1 - x0, y1 - y0)]
+        bodies = [replace(b, polygons=boolean(b.polygons, box, "and")) for b in bodies]
+        bodies = [b for b in bodies if b.polygons]
+    m = Mesh.from_solid(Solid(bodies), films, h=h)
+    faces, cell = m.surface()
+    X = m.points*[1, 1, z_scale]
+    P = X[faces]
+    n = np.cross(P[:, 1] - P[:, 0], P[:, -1] - P[:, 0])
+    n = n/np.maximum(np.linalg.norm(n, axis=1), 1e-30)[:, None]
+    light = .62 + .38*np.clip(n @ np.array([.3, -.5, .81]), 0, 1)
+    film = np.array([films.index(b.film) for b in m.bodies])[m.body[cell]]
+    rgb = np.array([to_rgb(FILM_COLORS.get(f, "#999999")) for f in films])[film]*light[:, None]
+    ax.add_collection3d(Poly3DCollection(P, facecolors=rgb, edgecolors=rgb, linewidths=.2))
+    _frame3d(ax, X, view)
+    shown = sorted(set(film))
+    ax.legend(handles=[Patch(color=FILM_COLORS.get(films[i], "#999999"), label=films[i]) for i in shown], fontsize=9,
+              loc="upper left")
+    return ax
+
+
+def _frame3d(ax, X, view):
+    lo, hi = X.min(0), X.max(0)
+    size = np.maximum(hi - lo, 1e-9)
+    ax.set(xlim=(lo[0], hi[0]), ylim=(lo[1], hi[1]), zlim=(lo[2], hi[2]))
+    ax.set_box_aspect(np.maximum(size, .01*size.max()), zoom=1.25)
+    ax.view_init(*view)
+    ax.set_axis_off()
+
+
+def frame(ax, frame_, u=None, scale=None, labels=False):
+    """The beam model: beams as lines, plates as areas.
+
+    Parameters
+    ----------
+    ax : matplotlib axes
+        Where to draw.
+    frame_ : frames.Frame
+        The model.
+    u : ndarray, shape (n, 3), optional
+        Displacement of the nodes.
+    scale : float, optional
+        Factor on it, by default 10 % of the size.
+    labels : bool
+        Number the nodes.
+
+    Returns
+    -------
+    ax : matplotlib axes
+        The axis.
+    """
+    from matplotlib.collections import LineCollection, PolyCollection
+    X = np.array(frame_.xy)
+    size = np.ptp(X, axis=0).max()
+    seg = np.array([[i, j] for i, j, _ in frame_._beams])
+    for poly, _, _ in frame_._plates:
+        ax.add_collection(PolyCollection(poly, facecolor="#e3effc" if u is None else "#f0f0f0", edgecolor="none"))
+    if u is not None:
+        ax.add_collection(LineCollection(X[seg], color="#c2c2c2", lw=1.2))
+        d = np.asarray(u)[:, :2]
+        X = X + (scale if scale is not None else .1*size/max(np.abs(d).max(), 1e-30))*d
+    ax.add_collection(LineCollection(X[seg], color=BLUE, lw=2))
+    fixed = X[sorted(frame_._fixed)]
+    ax.plot(fixed[:, 0], fixed[:, 1], "s", color=YELLOW, ms=8, mec="white")
+    if labels:
+        for i, p in enumerate(X):
+            ax.annotate(str(i), p, fontsize=7)
+    ax.autoscale_view()
+    ax.set_aspect("equal")
+    _bare(ax)
+    return ax
+
+
+def field(ax, section, phi, levels=21, lines=True, cmap=None, label="potential [V]"):
+    """Potential in a cross section.
+
+    Parameters
+    ----------
+    ax : matplotlib axes
+        Where to draw.
+    section : electrostatics.CrossSection
+        The problem.
+    phi : ndarray
+        Its solution.
+    levels : int
+        Number of colours.
+    lines : bool
+        Draw equipotential lines.
+    cmap : colormap, optional
+        Colours.
+    label : str
+        Label of the colour bar.
+
+    Returns
+    -------
+    ax : matplotlib axes
+        The axis.
+    """
+    from matplotlib.patches import Rectangle
+    x, z, tri, v = section.grid(phi)
+    c = ax.tricontourf(x, z, tri, v, levels, cmap=cmap or sequential())
+    if lines:
+        ax.tricontour(x, z, tri, v, levels, colors="white", linewidths=.5)
+    for rs in section.conductors.values():
+        for r in rs:
+            ax.add_patch(Rectangle(r[:2], r[2] - r[0], r[3] - r[1], fc="#3a3f47", ec="none"))
+    for r in section.dielectrics:
+        ax.add_patch(Rectangle(r[:2], r[2] - r[0], r[3] - r[1], fc="none", ec=GREY, ls="--"))
+    cb = ax.figure.colorbar(c, ax=ax, shrink=.8, pad=.02)
+    cb.set_label(label)
+    cb.outline.set_visible(False)
+    ax.set(aspect="equal", xlabel="x [µm]", ylabel="z [µm]")
+    ax.grid(False)
+    return ax
+
+
+def wafer(ax, maskset):
+    """Where the designs sit on the wafer.
+
+    Parameters
+    ----------
+    ax : matplotlib axes
+        Where to draw.
+    maskset : masks.MaskSet
+        The mask set.
+
+    Returns
+    -------
+    ax : matplotlib axes
+        The axis.
+    """
+    from matplotlib.collections import PolyCollection
+    from matplotlib.patches import Circle, Patch
+
+    from .layout import rect
+    xy, marks = maskset.sites()
+    which = maskset.assignment()
+    R = maskset.wafer/2
+    ax.add_patch(Circle((0, 0), R/1e3, fc="#f4f4f4", ec="#c2c2c2"))
+    ax.add_patch(Circle((0, 0), (R - maskset.edge)/1e3, fc="none", ec="#c2c2c2", ls="--"))
+    colors = [BLUE, ORANGE, AQUA, YELLOW, "#ee7fac", GREEN, VIOLET]
+    handles = []
+    for i, (name, _, _) in enumerate(maskset.designs):
+        ax.add_collection(PolyCollection([rect(*p, *maskset.die)/1e3 for p in xy[which == i]],
+                                         facecolor=colors[i % 7], edgecolor="white", lw=.3))
+        handles.append(Patch(color=colors[i % 7], label=f"{name}: {(which == i).sum()}"))
+    ax.add_collection(PolyCollection([rect(*p, *maskset.die)/1e3 for p in marks], facecolor=INK))
+    handles.append(Patch(color=INK, label="alignment"))
+    ax.set(xlim=(-R/1e3*1.03, R/1e3*1.03), ylim=(-R/1e3*1.03, R/1e3*1.03), aspect="equal", xlabel="x [mm]",
+           ylabel="y [mm]")
+    ax.grid(False)
+    ax.legend(handles=handles, loc="upper left", bbox_to_anchor=(1, 1), fontsize=9)
+    return ax
+
+
+def influences(ax, items, n=6):
+    """Bars of the variance shares from `scatter.influences()`.
+
+    Parameters
+    ----------
+    ax : matplotlib axes
+        Where to draw.
+    items : list of scatter.Influence
+        The influences.
+    n : int
+        Number of bars.
+
+    Returns
+    -------
+    ax : matplotlib axes
+        The axis.
+    """
+    items = items[:n]
+    y = np.arange(len(items))[::-1]
+    share = [100*i.share for i in items]
+    ax.barh(y, share, .6, color=BLUE)
+    for q, s in zip(y, share):
+        ax.text(s + 1.5, q, f"{s:.0f} %" if s >= 1 else "< 1 %", va="center", fontsize=10)
+    ax.set_yticks(y, [i.label for i in items])
+    ax.set(xlim=(0, 112), xlabel="share of the variance [%]")
+    ax.grid(axis="y", visible=False)
+    return ax
