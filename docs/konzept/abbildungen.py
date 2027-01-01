@@ -43,9 +43,9 @@ def roadmap():
          (ORANGE, "5", "Piezo-Effekte", "Piezoresistiv, piezoelektrisch, Platten", "Drucksensor und AlN-Mikrospiegel"),
          (ORANGE, "6", "Drehrate", "Coriolis, Modenabstand, Quadratur", "Stimmgabel-Gyroskop (US 5,349,855)"),
          (VIOLET, "7", "Ausbau", "Nichtlinear, Kontakt, Optimierung", "DMD-Spiegel, Begleitbüchlein")]
-    fig, ax = canvas(6.4, 8.9); y = 8.05
-    ax.text(.25, 8.62, "Ausbaustufen", fontsize=15, weight="bold", va="center")
-    ax.plot([.55, .55], [.5, 7.65], color="#c2c2c2", lw=3, zorder=0)
+    fig, ax = canvas(6.4, 9.0); y = 8.4
+    ax.text(.25, 8.74, "Ausbaustufen", fontsize=15, weight="bold", va="center")
+    ax.plot([.55, .55], [.7, 7.98], color="#c2c2c2", lw=3, zorder=0)
     for c, n, head, what, demo in S:
         ax.add_patch(Circle((.55, y-.42), .24, fc=c, ec="white", lw=2)); ax.text(.55, y-.43, n, color="white", weight="bold", ha="center", va="center")
         box(ax, 1, y-.92, 5.2, .96, c, head, f"{what}\n▶ {demo}"); y -= 1.04
