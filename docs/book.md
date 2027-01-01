@@ -21,5 +21,5 @@ calculus. You need neither a computer nor the notebooks, and no experience with 
 Every chapter has worked examples with real numbers and ends with a summary and problems. Two appendices collect the
 formulas and say which notebook computes what. Many numbers in the text are recomputed by the tests of this repository.
 
-The style follows [A Guided Tour of Modern Optics](https://github.com/aeberspaecher/optics-book). The source is in
-[`book/`](https://github.com/aeberspaecher/mems-sim/tree/main/book). For a shorter start see {doc}`booklet`.
+The source is in [`book/`](https://github.com/aeberspaecher/mems-sim/tree/main/book). For a shorter start see
+{doc}`booklet`.
