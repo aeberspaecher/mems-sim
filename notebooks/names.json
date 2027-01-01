@@ -16,6 +16,8 @@
  "130": "stress and strength",
  "131": "fracture probability",
  "132": "buckling and large deflection",
+ "140": "large deflection",
+ "141": "contact and stiction",
  "200": "process and cross sections",
  "201": "design rules and mask sets",
  "202": "deep etching of SOI",
@@ -31,12 +33,17 @@
  "401": "wafer maps and correlated scatter",
  "402": "surrogate models",
  "403": "influences with interactions",
+ "410": "design against line width",
+ "411": "accelerometer for the best yield",
  "500": "capacitive accelerometer",
  "501": "accelerometer with readout circuit",
  "502": "yield of the accelerometer",
+ "503": "shock and stops",
  "510": "piezoresistive pressure sensor",
  "511": "burst pressure",
  "520": "piezoelectric mirror",
  "530": "decoupled gyroscope",
- "531": "quadrature error"
+ "531": "quadrature error",
+ "540": "bistable beam",
+ "541": "electrostatic switch"
 }

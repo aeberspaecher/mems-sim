@@ -299,13 +299,32 @@ class Mesh:
         centre = self.points[self.cells].mean(1)[:, :2]
         return self.subset(label == label[np.argmin(((centre - xy)**2).sum(1))])
 
+    def bent(self, shape):
+        """The mesh of a part that is made curved, from that of a straight one.
+
+        Bricks follow the curve instead of turning into steps.
+
+        Parameters
+        ----------
+        shape : callable
+            ``shape(x)`` takes positions, shape (n, 3), and returns the new ones.
+
+        Returns
+        -------
+        mesh : Mesh
+            With the same elements; faces across the curve must stay flat.
+        """
+        return replace(self, points=np.asarray(shape(self.points.copy()), float))
+
     @property
     def volumes(self):
         """Volume of each element [µm³]."""
         p = self.points[self.cells]
         if p.shape[1] == 4:
             return np.abs(np.linalg.det(p[:, 1:] - p[:, :1]))/6
-        return np.abs(np.prod(p[:, 6] - p[:, 0], axis=1))
+        # five tetrahedra, exact for flat faces
+        return sum(np.abs(np.linalg.det(p[:, [a, b, c]] - p[:, [d]]))/6
+                   for a, b, c, d in ((1, 3, 4, 0), (1, 3, 6, 2), (1, 4, 6, 5), (3, 4, 6, 7), (1, 3, 4, 6)))
 
     @property
     def mass(self):

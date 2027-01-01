@@ -35,9 +35,26 @@ In between, `plates` handles membranes and stacks of films with few unknowns.
 Meshes of bricks (`Mesh.from_solid()`) fit outlines along x and y. Round and
 slanted outlines need tetrahedra (`Mesh.from_gmsh()`).
 
-Both `fem` and `frames` are linear. `plates.Plate.large()` is the exception: it
-stretches the plate when it bends by more than about a quarter of its thickness,
-and it follows a plate after buckling.
+Both `fem` and `frames` are linear. `plates.Plate.large()` stretches a plate that
+bends by more than about a quarter of its thickness, and follows it after buckling.
+
+## Large deflection and contact
+
+`nonlinear.Nonlinear` takes any `ElasticModel` and finds equilibria where it turns
+or stretches. `static()` raises a load, `path()` prescribes a displacement and returns
+the load that belongs to it. Use `path()` where something snaps: curved beams, pull-in.
+`Wall` is a flat rigid obstacle, `Electrode` an electrode that pulls each patch of the
+structure by its own gap.
+
+Results go back to the simple models: `fit_spring()` turns a path into a linear
+and a cubic spring constant, and `ReducedModel(cubic=...)` uses them in time, in frequency and in SPICE.
+`ReducedModel.transient(stop=..., bounce=...)` adds mechanical stops.
+
+## Design for yield
+
+`study.Robust` wraps the function that measures a device. It moves every tolerance up and down and returns the
+scatter, the yield and the `margin`, the distance to the nearest limit in standard deviations.
+`study.optimize(..., maximize="margin")` then searches the device with the best yield.
 
 ## From stress to strength
 

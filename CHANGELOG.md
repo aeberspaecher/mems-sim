@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.10.0
+
+Stage 7 of the concept: large deflection, contact, design for yield, more devices, booklet.
+
+- `nonlinear`: equilibria of any `ElasticModel` with large rotations, by load or by prescribed displacement;
+  electrodes that pull flexible parts; rigid walls with contact and with glued nodes; vibration around an
+  equilibrium; formulas for pull-in (M-TEST), snapping beams, clamped beams and stiction
+- `study.Robust`: scatter, yield and margin as goals or limits of `study.optimize()`, which can now also `maximize`
+- `devices.BistableBeam`, `devices.Switch`, and the recipe `compensated_resonator` after US 6,744,174
+- `rom`: cubic spring (`cubic`, `backbone()`, `amplitudes()`, also in SPICE), stops that bounce in `transient()`
+- `fem`: planes of symmetry (`mirror`); `mesh`: `Mesh.bent()`
+- fixed: plates of the beam model kept the mass as drawn when lines came out narrower. Now they lose their rim, which
+  matters for plates with many holes. Frequencies in processes with a loss of width and all scatter of frequencies change a little.
+- the booklet *One sensor, from idea to yield*, in the documentation and as a PDF
+- notebooks 140 (large deflection), 141 (contact and stiction), 410 (design against line width),
+  411 (accelerometer for the best yield), 503 (shock and stops), 540 (bistable beam) and 541 (electrostatic switch)
+
 ## 0.9.0
 
 Devices of your own, and design studies.

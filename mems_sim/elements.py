@@ -25,6 +25,7 @@ import gdstk
 import numpy as np
 
 from .frames import Frame
+from .geometry import loops
 from .layout import Layout, Port, boolean, disk, rect
 
 
@@ -81,6 +82,23 @@ class Element:
                        [([move(q) for q in poly], move(pts)[::flip]) for poly, pts in self.plates],
                        [tuple(move(p)[0]) for p in self.fixed])
 
+    def _rim(self, i, poly, d):
+        """Area that a plate loses when every edge moves in by d."""
+        known = self.__dict__.setdefault("_rims", {})
+        if i not in known:
+            length = corner = 0.0
+            for outline, holes in loops(poly):
+                for k, p in enumerate([outline, *holes]):
+                    e = np.roll(p, -1, 0) - p
+                    a = np.arctan2(e[:, 1], e[:, 0])
+                    turn = (a - np.roll(a, 1) + np.pi) % (2*np.pi) - np.pi
+                    # convex corners of the outline, and the opposite sign for holes
+                    corner += np.tan(turn/2).sum()*np.sign(turn.sum())*(1 if k == 0 else -1)
+                    length += np.hypot(*e.T).sum()
+            known[i] = length, corner
+        length, corner = known[i]
+        return length*d - corner*d**2
+
     def frame(self, thickness, material="polySi", stress=0.0, width_loss=0.0, n=4, extra_mass=0.0):
         """The beam model of the element.
 
@@ -94,7 +112,8 @@ class Element:
             Biaxial residual stress [MPa].
         width_loss : float
             Amount by which every line comes out narrower than drawn [µm].
-            Plates are left as drawn.
+            Plates lose the mass of their rim, which counts when they have many
+            holes or fingers.
         n : int
             Elements per straight beam.
         extra_mass : float
@@ -109,7 +128,8 @@ class Element:
         for p, w in self.beams:
             F.beam(p, w - width_loss, n)
         for i, (poly, pts) in enumerate(self.plates):
-            F.plate(poly, pts, extra_mass if i == 0 else 0.0)
+            lost = F.material.rho*thickness*self._rim(i, poly, width_loss/2) if width_loss else 0.0
+            F.plate(poly, pts, (extra_mass if i == 0 else 0.0) - lost)
         for p in self.fixed:
             F.fix(*p)
         return F

@@ -10,7 +10,8 @@
 ## Where to start
 
 - {doc}`install`: Python package and optional tools.
-- {doc}`examples`: 40 notebooks with figures.
+- {doc}`booklet`: one sensor from the idea to the yield, for a first read.
+- {doc}`examples`: 47 notebooks with figures.
 - {doc}`modules`: what each module does and how they fit together.
 - {doc}`conventions`: units, axes and signs. Read this before comparing
   results with a textbook.
@@ -27,6 +28,7 @@
 :hidden:
 
 install
+booklet
 modules
 conventions
 examples

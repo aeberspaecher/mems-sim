@@ -32,7 +32,7 @@
   {
    "number": "1",
    "title": "Mechanics",
-   "intro": "Springs, modes, residual stress, plates and strength, with fast models and three-dimensional finite elements side by side.",
+   "intro": "Springs, modes, residual stress, plates, strength, large deflection and contact, with fast models and three-dimensional finite elements side by side.",
    "chapters": [
     {
      "title": "Springs and modes",
@@ -63,6 +63,14 @@
       "130_stress_and_strength",
       "131_fracture_probability",
       "132_buckling_and_large_deflection"
+     ]
+    },
+    {
+     "title": "Large deflection and contact",
+     "intro": "What happens when a part turns, stretches, snaps or touches.",
+     "notebooks": [
+      "140_large_deflection_and_snap_through",
+      "141_contact_and_stiction"
      ]
     }
    ]
@@ -148,21 +156,30 @@
       "402_surrogate_models",
       "403_influences_with_interactions"
      ]
+    },
+    {
+     "title": "Design for yield",
+     "intro": "The search of the design study with the scatter of the process as its goal.",
+     "notebooks": [
+      "410_design_against_line_width",
+      "411_accelerometer_for_the_best_yield"
+     ]
     }
    ]
   },
   {
    "number": "5",
    "title": "Devices",
-   "intro": "Complete sensors and a mirror.",
+   "intro": "Complete sensors, a mirror and switches.",
    "chapters": [
     {
      "title": "Acceleration",
-     "intro": "A capacitive sensor, its circuit and its yield.",
+     "intro": "A capacitive sensor, its circuit, its yield and a fall.",
      "notebooks": [
       "500_capacitive_accelerometer",
       "501_accelerometer_with_readout_circuit",
-      "502_yield_of_the_accelerometer"
+      "502_yield_of_the_accelerometer",
+      "503_shock_and_stops"
      ]
     },
     {
@@ -186,6 +203,14 @@
      "notebooks": [
       "530_decoupled_gyroscope",
       "531_quadrature_error"
+     ]
+    },
+    {
+     "title": "Switches",
+     "intro": "Devices that jump on purpose.",
+     "notebooks": [
+      "540_bistable_beam",
+      "541_electrostatic_switch"
      ]
     }
    ]

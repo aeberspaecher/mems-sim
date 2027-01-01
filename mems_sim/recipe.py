@@ -623,6 +623,7 @@ class Recipe(Device):
         plain = json.dumps(used, default=lambda v: v.tolist())           # numpy numbers and arrays as plain ones
         self.steps.append({kind: name, **({"when": dict(when)} if when else {}), **json.loads(plain)})
         self.__dict__.pop("element", None)
+        self.__dict__.pop("_loose_found", None)
         return self
 
     def _chosen(self, where, when):
@@ -1761,7 +1762,12 @@ class Recipe(Device):
                 if boolean([q for v in p.layout.layers.values() for q in v] + p.moving, polygons, "and")]
 
     def _loose(self):
-        """Pieces of the structure that no anchor holds."""
+        """Pieces of the structure that no anchor holds; the answer is kept until a step is added."""
+        if "_loose_found" not in self.__dict__:
+            self._loose_found = self._find_loose()
+        return self._loose_found
+
+    def _find_loose(self):
         L = self.layout
         if self.process == "piezo_soi":
             rest = boolean(L["SOI"], L["TRENCH"], "not")

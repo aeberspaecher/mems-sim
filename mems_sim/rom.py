@@ -25,8 +25,8 @@ from .units import G
 class ReducedModel:
     """Mass, spring, damper and capacitors.
 
-    The equation is m x'' + b x' + k x = gain m a + Σ V²C'(x)/2, where a is
-    the inertial acceleration on the mass.
+    The equation is m x'' + b x' + k x + k3 x³ = gain m a + Σ V²C'(x)/2, where a
+    is the inertial acceleration on the mass.
 
     Parameters
     ----------
@@ -42,6 +42,9 @@ class ReducedModel:
         Share of the acceleration that drives the mode.
     name : str
         Name, used for the SPICE subcircuit.
+    cubic : float
+        Cubic spring constant k3 [N/m/µm²], positive for a spring that stretches,
+        e.g. from `nonlinear.clamped_cubic()` or `nonlinear.fit_spring()`.
     """
 
     mass: float
@@ -50,6 +53,7 @@ class ReducedModel:
     electrodes: dict = field(default_factory=dict)
     gain: float = 1.0
     name: str = "sensor"
+    cubic: float = 0.0
 
     @classmethod
     def from_modes(cls, modes, axis, point=None, points=None, mode=None, **more):
@@ -142,6 +146,48 @@ class ReducedModel:
         """
         return brownian_acceleration(self.mass, self.damping, temperature)/abs(self.gain)
 
+    def _spring(self, x):
+        return self.stiffness*x + self.cubic*x**3
+
+    def backbone(self, amplitude):
+        """Resonance at a large amplitude.
+
+        Parameters
+        ----------
+        amplitude : float or ndarray
+            Amplitude of the vibration [µm].
+
+        Returns
+        -------
+        f : float or ndarray
+            Frequency of the free vibration [Hz], from the first harmonic:
+            f₀ √(1 + 3 k3 A²/4k).
+        """
+        return self.frequency*np.sqrt(1 + .75*self.cubic/self.stiffness*np.asarray(amplitude, float)**2)
+
+    def amplitudes(self, frequency, force):
+        """Steady amplitudes under a harmonic force, with the cubic spring.
+
+        Parameters
+        ----------
+        frequency : float
+            Frequency [Hz].
+        force : float
+            Amplitude of the force [µN].
+
+        Returns
+        -------
+        amplitude : ndarray
+            One or three amplitudes [µm], the smallest first; the middle one of three is
+            unstable. First harmonic only.
+        """
+        w, c = 2*np.pi*frequency, .75*self.cubic
+        d = self.stiffness - self.mass*w**2
+        # cubic equation for the square of the amplitude
+        q = np.roots([c**2, 2*c*d, d**2 + (self.damping*w)**2, -force**2] if c else [d**2 + (self.damping*w)**2, -force**2])
+        q = q[(np.abs(q.imag) < 1e-9*np.abs(q).max()) & (q.real > 0)].real
+        return np.sort(np.sqrt(q))
+
     # ------------------------------------------------------------ voltages
     def _total(self, voltages):
         """One capacitor that stands for all electrodes at their voltages."""
@@ -166,13 +212,15 @@ class ReducedModel:
         load = self.gain*self.mass*G*acceleration
         total = self._total(voltages)
         if total is None:
-            return load/self.stiffness
+            if not self.cubic:
+                return load/self.stiffness
+            total = es.Sum([])
         # follow the stable position while load and voltage are turned up
         x = 0.0
         for s in np.linspace(0, 1, 41)[1:]:
             for _ in range(50):
-                F = s*(load + total.force(1.0, x)) - self.stiffness*x
-                K = self.stiffness + s*total.softening(1.0, x)
+                F = s*(load + total.force(1.0, x)) - self._spring(x)
+                K = self.stiffness + 3*self.cubic*x**2 + s*total.softening(1.0, x)
                 if K <= 0:
                     return np.nan
                 step = F/K
@@ -238,7 +286,7 @@ class ReducedModel:
             raise ValueError("the mass has snapped in at these voltages")
         total = self._total(voltages)
         dk = total.softening(1.0, x) if total else 0.0
-        return replace(self, stiffness=self.stiffness + dk, electrodes={})
+        return replace(self, stiffness=self.stiffness + 3*self.cubic*x**2 + dk, cubic=0.0, electrodes={})
 
     def capacitance(self, name, acceleration=0.0, **voltages):
         """Capacitance of an electrode at a constant acceleration.
@@ -260,7 +308,7 @@ class ReducedModel:
         return float(self.electrodes[name].C(self.equilibrium(acceleration, **voltages)))
 
     # ------------------------------------------------------------ time
-    def transient(self, t, acceleration=0.0, x0=0.0, v0=0.0, stop=None, **voltages):
+    def transient(self, t, acceleration=0.0, x0=0.0, v0=0.0, stop=None, bounce=None, **voltages):
         """Motion in time.
 
         Parameters
@@ -274,6 +322,9 @@ class ReducedModel:
         stop : (float, float), optional
             Mechanical stops [µm]; the motion ends there. By default the
             driven electrodes, less 0.1 % of the gap.
+        bounce : float, optional
+            Speed after hitting a stop divided by that before, 0 to 1. The motion
+            goes on then.
         **voltages : float or callable
             Voltage of each electrode [V], or a function of the time.
 
@@ -281,7 +332,7 @@ class ReducedModel:
         -------
         x, v : ndarray
             Displacement [µm] and velocity [µm/s]; nan after the mass has
-            hit a stop, e.g. after pull-in.
+            hit a stop, e.g. after pull-in, unless it may `bounce`.
         """
         t = np.asarray(t, float)
         a = acceleration if callable(acceleration) else (lambda _: acceleration)
@@ -291,21 +342,43 @@ class ReducedModel:
         def rhs(s, y):
             x, v = y[0], y[1]*scale
             F = self.gain*self.mass*G*a(s) + sum(c.force(V(s), x) for c, V in drive)
-            return [v, (F - self.damping*v - self.stiffness*x)/self.mass/scale]
-        events = None
+            return [v, (F - self.damping*v - self._spring(x))/self.mass/scale]
         if stop is None:
             total = es.Sum([c for c, _ in drive])
             stop = (-.999*_limit(total, -1), .999*_limit(total, 1))
-        if np.isfinite(stop).any():
-            def event(s, y):
-                return min(y[0] - stop[0], stop[1] - y[0])
-            event.terminal = True
-            events = [event]
-        r = solve_ivp(rhs, (t[0], t[-1]), [x0, v0/scale], t_eval=t, rtol=1e-7, atol=1e-10, events=events,
-                      max_step=min(0.2/abs(self.frequency), (t[-1] - t[0])/10), method="LSODA")
+        events = []
+        for side, at in ((-1, stop[0]), (1, stop[1])):
+            if np.isfinite(at):
+                def event(s, y, side=side, at=at):
+                    return (at - y[0])*side
+                event.terminal, event.direction = True, -1
+                events.append(event)
         x, v = np.full(len(t), np.nan), np.full(len(t), np.nan)
-        x[:r.y.shape[1]], v[:r.y.shape[1]] = r.y[0], r.y[1]*scale
-        return x, v
+        now, y, fast = t[0], np.array([x0, v0/scale]), 1e-3*max(abs(stop[0]) if np.isfinite(stop[0]) else 0,
+                                                              abs(stop[1]) if np.isfinite(stop[1]) else 0)
+        step = min(0.2/abs(self.frequency), (t[-1] - t[0])/10)
+        while True:
+            r = solve_ivp(rhs, (now, t[-1]), y, dense_output=True, rtol=1e-7, atol=1e-10, events=events or None,
+                          max_step=step, method="LSODA")
+            pick = (t >= now) & (t <= r.t[-1])
+            if pick.any():
+                x[pick], v[pick] = r.sol(t[pick])*np.array([[1.0], [scale]])
+            if r.status != 1 or bounce is None or r.t[-1] >= t[-1]:
+                return x, v
+            now, y = r.t[-1], r.y[:, -1].copy()
+            side = 1 if y[0] > (stop[0] + stop[1])/2 or not np.isfinite(stop[0]) else -1
+            at = stop[1] if side > 0 else stop[0]
+            y = np.array([at - side*1e-9, -bounce*y[1]])
+            if abs(y[1]) < fast and rhs(now, [at, 0.0])[1]*side > 0:
+                # too slow to leave: rest on the stop until the force turns
+                later = np.r_[now, np.arange(now, t[-1], step/10)[1:], t[-1]]
+                push = np.array([rhs(q, [at, 0.0])[1]*side for q in later])
+                k = np.argmax(push <= 0) if (push <= 0).any() else len(later) - 1
+                rest = (t >= now) & (t <= later[k])
+                x[rest], v[rest] = at, 0.0
+                now, y = later[k], np.array([at - side*1e-9, 0.0])
+                if now >= t[-1]:
+                    return x, v
 
     # ------------------------------------------------------------ export
     def state_space(self):
@@ -360,7 +433,7 @@ class ReducedModel:
         lines += [f"Cx x 0 {c:g}", f"Bx 0 x I={c*w:.9g}*V(v)", "Rx x 0 1e15",
                   f"Cv v 0 {c:g}",
                   f"Bv 0 v I={c/(self.mass*w):.9g}*({'+'.join(force)})-{c*self.damping/self.mass:.9g}*V(v)"
-                  f"-{c*k:.9g}*V(x)", "Rv v 0 1e15", f".ends {self.name}"]
+                  f"-{c*k:.9g}*V(x)" + (f"-{c*self.cubic/(self.mass*w):.9g}*V(x)*V(x)*V(x)" if self.cubic else ""), "Rv v 0 1e15", f".ends {self.name}"]
         text = "\n".join(lines) + "\n"
         if path is not None:
             Path(path).write_text(text, encoding="ascii")

@@ -37,9 +37,10 @@ result = model(d)
 y = yields.estimate(result, specs)
 
 fig, axes = plt.subplots(2, 2, figsize=(12, 7.6), width_ratios=[1, 1.15])
-lot = int(np.argsort(y.lots)[len(y.lots)//4])
-plot.wafer_map(axes[0, 0], xy, result["resonance"][lot, 0], m.die, m.wafer/2, y.good[lot, 0], label="resonance [kHz]")
-axes[0, 0].set_title(f"One of 750 wafers, {100*y.good[lot, 0].mean():.0f} % good")
+share = y.good.mean(-1)
+lot, w = np.unravel_index(np.abs(share - .8).argmin(), share.shape)
+plot.wafer_map(axes[0, 0], xy, result["resonance"][lot, w], m.die, m.wafer/2, y.good[lot, w], label="resonance [kHz]")
+axes[0, 0].set_title(f"One of 750 wafers, {100*y.good[lot, w].mean():.0f} % good")
 ax = axes[0, 1]
 ax.bar(np.arange(1, 31), 100*np.sort(y.lots)[::-1], .7, color=plot.BLUE)
 ax.axhspan(100*y.low, 100*y.high, color=plot.GRID, zorder=0)
