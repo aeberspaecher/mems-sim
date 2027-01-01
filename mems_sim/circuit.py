@@ -16,10 +16,11 @@ what connects them and what couples them:
 
 `Extraction.circuit()` makes a `Circuit` from it: every line becomes a
 resistor with its capacitance split between both ends, and a
-`rom.ReducedModel` adds the moving capacitors and the mechanics. A circuit
-goes to SPICE in two forms, `Circuit.to_spice()` with the nonlinear
-transducers, and `SmallSignal.to_spice()` with plain R, L, C and controlled
-sources around a bias. `Circuit.draw()` draws the schematic.
+`rom.ReducedModel` with one mode, or a `rom.CoupledModel` with several, adds
+the moving capacitors and the mechanics. A circuit goes to SPICE in two forms,
+`Circuit.to_spice()` with the nonlinear transducers, and
+`Circuit.small_signal()` with plain R, L, C and controlled sources around a
+bias, one branch per mode. `Circuit.draw()` draws the schematic.
 
 Left out: inductance, the resistance of contacts and of the wafer, corners
 in three dimensions, edges that face each other in different films, and any
@@ -678,13 +679,15 @@ class Extraction:
 
         Parameters
         ----------
-        rom : ReducedModel, optional
+        rom : ReducedModel or CoupledModel, optional
             Mechanics and moving capacitors. What the extraction finds
-            between mass and electrode beyond them is a fixed capacitor.
+            between mass and electrode beyond them is a fixed capacitor. All
+            moving parts of a coupled model are one conductor.
         electrodes : dict of str to str or list of str, optional
             Conductors of each electrode of the model, by default those of
             the same name. Several conductors share the capacitor as their
-            extracted capacitances.
+            extracted capacitances, in a coupled model each of its parts. Where they pull
+            at different places, make them electrodes of their own.
         mass : str, optional
             Conductor of the moving mass, by default ``"mass"`` or the one
             whose name starts with it.
@@ -699,8 +702,6 @@ class Extraction:
             The circuit.
         """
         active = {}
-        if isinstance(rom, CoupledModel):
-            raise TypeError("the circuit takes a ReducedModel; a CoupledModel writes its own subcircuit with to_spice()")
         if rom is not None:
             if mass is None:
                 mass = next((n for n in self.nets if n.startswith("mass")), None)
@@ -766,16 +767,17 @@ class Extraction:
             k = tuple(sorted((a, b)))
             whole = self.capacitance(q, mass)
             # the moving capacitor replaces its share of what was found, the rest stays
-            rest = whole - s*float(cap.C(0.0))
+            model = s*_undeflected(cap)
+            rest = whole - model
             if rest < -.1*whole:
-                warnings.warn(f"the model gives {s*float(cap.C(0.0)):.3g} pF between {q} and {mass}, the layout only "
+                warnings.warn(f"the model gives {model:.3g} pF between {q} and {mass}, the layout only "
                               f"{whole:.3g} pF", stacklevel=2)
             outer = [p for p in fixed if p != k and {home[p[0]], home[p[1]]} == {q, mass}]
             spread = sum(fixed[p] for p in outer)
             fixed[k] = max(rest - spread, 0.0)
             for p in outer:
                 fixed[p] *= min(max(rest, 0.0)/spread, 1.0) if spread else 0.0
-            moving[a] = (e, es.Scaled(cap, s))
+            moving[a] = (e, es.Scaled(cap, s) if isinstance(cap, es.Capacitor) else [(es.Scaled(p, s), r) for p, r in _parts(cap)])
         pins = [p for n in self.nets.values() if n.contacts for p in
                 (nodes[n.name] if len(n.contacts) > 1 else nodes[n.name][:1])]
         if "substrate" in self.nets:
@@ -921,6 +923,16 @@ def _cells(v, parts):
 
 
 # ---------------------------------------------------------------- circuit
+def _parts(electrode):
+    """An electrode of a coupled model as a list of capacitors with their readings."""
+    return [electrode] if isinstance(electrode, tuple) else electrode
+
+
+def _undeflected(electrode):
+    """Capacitance of an electrode of either model before anything moves [pF]."""
+    return float(electrode.C(0.0) if isinstance(electrode, es.Capacitor) else sum(c.C(0.0) for c, _ in _parts(electrode)))
+
+
 @dataclass
 class Circuit:
     """Resistors, capacitors and a moving mass between named nodes.
@@ -939,10 +951,11 @@ class Circuit:
     capacitors : list of (str, str, float)
         Nodes and capacitance [pF].
     moving : dict of str to (str, Capacitor)
-        Electrode of the model and moving capacitor at each node.
+        Electrode of the model and moving capacitor at each node. With a coupled model
+        a list of capacitors with their readings, as in `rom.CoupledModel`.
     mass : str, optional
         Node of the moving mass.
-    rom : ReducedModel, optional
+    rom : ReducedModel or CoupledModel, optional
         The mechanics.
     labels : dict of str to str
         Names of the pins for figures.
@@ -963,6 +976,27 @@ class Circuit:
         more = [n for a, b, _ in self.resistors + self.capacitors for n in (a, b)] + list(self.moving)
         return list(dict.fromkeys(self.pins + more + ([self.mass] if self.mass else [])))
 
+    @property
+    def undeflected(self):
+        """Capacitance of the moving capacitors before anything moves, by node [pF]."""
+        return {n: _undeflected(c) for n, (_, c) in self.moving.items()}
+
+    def _motion_pins(self):
+        """Pins of the mechanics."""
+        if self.rom is None:
+            return []
+        if not isinstance(self.rom, CoupledModel):
+            return ["acc", "x"]
+        out = ["ax", "ay", "az", "rate", *(f"x_{k}" for k in self.rom.outputs)]
+        twice = {p.lower() for p in out} & {n.lower() for n in self.nodes}
+        if twice:
+            raise ValueError(f"{', '.join(sorted(twice))} is both a pin of the mechanics and a conductor: rename one")
+        return out
+
+    def _core(self, name=""):
+        """The mechanics with one electrode per node."""
+        return replace(self.rom, electrodes={n: c for n, (_, c) in self.moving.items()}, name=name)
+
     def _passive(self):
         lines = [f"R{i + 1} {a} {b} {R:.6g}" for i, (a, b, R) in enumerate(self.resistors)]
         lines += [f"C{i + 1} {a} {b} {C:.6g}p" for i, (a, b, C) in enumerate(self.capacitors)]
@@ -979,7 +1013,8 @@ class Circuit:
         """SPICE subcircuit with the nonlinear transducers (ngspice).
 
         Pins: with a mechanical model first ``acc`` (1 V per g) and ``x``
-        (1 V per µm), then those of `pins`. Connect ``substrate`` to what
+        (1 V per µm), with a coupled one ``ax``, ``ay``, ``az``, ``rate`` (1 V per °/s)
+        and ``x_...`` for each output. Then those of `pins`. Connect ``substrate`` to what
         the package does with it, mostly ground.
 
         Parameters
@@ -992,40 +1027,47 @@ class Circuit:
         text : str
             The subcircuit.
         """
-        lines, pins = self._header("large signals"), list(self.pins)
+        lines, motion = self._header("large signals"), self._motion_pins()
         if self.rom is not None:
-            core = replace(self.rom, electrodes={n: c for n, (_, c) in self.moving.items()}, name=self.name + "_core")
-            lines += core.to_spice().splitlines()
-            pins = ["acc", "x"] + pins
-        lines.append(f".subckt {self.name} {' '.join(pins)}")
+            lines += self._core(self.name + "_core").to_spice().splitlines()
+        lines.append(f".subckt {self.name} {' '.join(motion + self.pins)}")
         if self.rom is not None:
-            lines.append(f"Xcore acc x {self.mass} {' '.join(self.moving)} {self.name}_core")
+            # the core has the mass before its outputs when there are several
+            at = 4 if isinstance(self.rom, CoupledModel) else 2
+            lines.append(f"Xcore {' '.join(motion[:at] + [self.mass] + motion[at:] + list(self.moving))} {self.name}_core")
         text = "\n".join(lines + self._passive() + [f".ends {self.name}"]) + "\n"
         if path is not None:
             Path(path).write_text(text, encoding="ascii")
         return text
 
-    def small_signal(self, reference=None, **bias):
+    def small_signal(self, reference=None, rate=0.0, **bias):
         """The circuit for small signals around a bias.
 
         Parameters
         ----------
         reference : str, optional
             Node or electrode whose transduction scales L, C and R, by
-            default the strongest one.
+            default the strongest one. With a coupled model the strongest one
+            for each mode, also for modes that the given one does not see.
+        rate : float
+            Constant rotation about z [°/s], for a coupled model.
         **bias : float
             Voltage of each electrode of the model against the mass [V].
 
         Returns
         -------
-        model : SmallSignal
-            Linear circuit.
+        model : SmallSignal or CoupledSignal
+            Linear circuit, the latter for a coupled model.
         """
         if self.rom is None:
             raise ValueError("the circuit has no mechanical model")
         unknown = set(bias) - set(self.rom.electrodes)
         if unknown:
             raise KeyError(f"the model has no electrode {', '.join(sorted(unknown))}")
+        if isinstance(self.rom, CoupledModel):
+            return self._modal_signal(reference, rate, bias)
+        if rate:
+            raise ValueError("a rotation needs a CoupledModel")
         x = self.rom.equilibrium(**bias)
         k = self.rom.biased(**bias).stiffness
         eta = {n: bias.get(e, 0.0)*float(c.dC(x)) for n, (e, c) in self.moving.items()}
@@ -1038,6 +1080,25 @@ class Circuit:
             raise ValueError("the reference electrode needs a bias voltage")
         rest = {n: float(c.C(x)) for n, (_, c) in self.moving.items()}
         return SmallSignal(self, x, k, eta, rest, reference)
+
+    def _modal_signal(self, reference, rate, bias):
+        core, volt = self._core(), {n: bias.get(e, 0.0) for n, (e, _) in self.moving.items()}
+        model = core.biased(**volt)
+        V = model.modes()[1]
+        eta = {n: e @ V for n, e in core.transduction(**volt).items()}
+        most = max((np.abs(e).max() for e in eta.values()), default=0.0)
+        if not most:
+            raise ValueError("without a bias voltage the motion makes no current")
+        chosen = next((n for n, (e, _) in self.moving.items() if reference in (n, e)), None)
+        if reference is not None and (chosen is None or not eta[chosen].any()):
+            raise ValueError("the reference electrode needs a bias voltage")
+        names = []
+        for j in range(V.shape[1]):
+            best = max(eta, key=lambda n: abs(eta[n][j]))
+            best = chosen if chosen and abs(eta[chosen][j]) > 1e-6*abs(eta[best][j]) else best
+            names.append(best if abs(eta[best][j]) > 1e-9*most else None)
+        return CoupledSignal(self, core.equilibrium(**volt), model, eta, {n: core.capacitance(n, **volt) for n in volt},
+                             names, rate)
 
     def draw(self, ax, least=None):
         """Draw the schematic.
@@ -1059,8 +1120,57 @@ class Circuit:
         return schematic(ax, self, least)
 
 
+class _Linear:
+    """What both linear circuits share: `circuit`, `rest` and the matrices of the motion."""
+
+    def admittance(self, frequency, pins=None):
+        """Admittance matrix between pins.
+
+        Parameters
+        ----------
+        frequency : float or ndarray, shape (n,)
+            Frequency [Hz].
+        pins : list of str, optional
+            Pins of the matrix, by default all. The others, often the
+            substrate, are held at 0 V.
+
+        Returns
+        -------
+        Y : complex ndarray, shape (n, p, p)
+            Current into pin i per volt at pin j [1/Ω].
+        """
+        c = self.circuit
+        nodes = [n for n in c.nodes if n != "0"]
+        at = {n: i for i, n in enumerate(nodes)}
+        m = len(nodes)
+        eta, M, D, K = self._motion()
+        g, cap, e = np.zeros((m, m)), np.zeros((m, m)), np.zeros((m, len(M)))
+
+        def stamp(M, a, b, v):
+            for i, j, s in ((a, a, 1), (b, b, 1), (a, b, -1), (b, a, -1)):
+                if i in at and j in at:
+                    M[at[i], at[j]] += s*v
+        for a, b, R in c.resistors:
+            stamp(g, a, b, 1/R)
+        for a, b, C in c.capacitors:
+            stamp(cap, a, b, 1e-12*C)
+        for n, C in self.rest.items():
+            stamp(cap, n, c.mass, 1e-12*C)
+            e[at[n]] += eta[n]
+            e[at[c.mass]] -= eta[n]
+        s = 2j*np.pi*np.atleast_1d(np.asarray(frequency, float))[:, None, None]
+        Y = g + s*cap + 1e-12*s*(e @ np.linalg.solve(M*s**2 + D*s + K, np.broadcast_to(e.T, (len(s),) + e.T.shape)))
+        keep = [at[p] for p in (c.pins if pins is None else pins)]
+        rest = [i for i in range(m) if nodes[i] not in c.pins]
+        out = Y[:, keep][:, :, keep]
+        if rest:
+            inner = Y[:, rest][:, :, rest] + 1e-15*np.eye(len(rest))
+            out = out - Y[:, keep][:, :, rest] @ np.linalg.solve(inner, Y[:, rest][:, :, keep])
+        return out
+
+
 @dataclass
-class SmallSignal:
+class SmallSignal(_Linear):
     """A circuit linearized at a bias: the motion as a series R, L, C.
 
     The electrode `reference` sees the motion as the branch R, L, C in
@@ -1110,49 +1220,10 @@ class SmallSignal:
         """Resonance [Hz]."""
         return float(np.sqrt(self.stiffness/self.circuit.rom.mass)/(2*np.pi))
 
-    def admittance(self, frequency, pins=None):
-        """Admittance matrix between pins.
-
-        Parameters
-        ----------
-        frequency : float or ndarray, shape (n,)
-            Frequency [Hz].
-        pins : list of str, optional
-            Pins of the matrix, by default all. The others, often the
-            substrate, are held at 0 V.
-
-        Returns
-        -------
-        Y : complex ndarray, shape (n, p, p)
-            Current into pin i per volt at pin j [1/Ω].
-        """
-        c = self.circuit
-        nodes = [n for n in c.nodes if n != "0"]
-        at = {n: i for i, n in enumerate(nodes)}
-        m = len(nodes)
-        g, cap, e = np.zeros((m, m)), np.zeros((m, m)), np.zeros(m)
-
-        def stamp(M, a, b, v):
-            for i, j, s in ((a, a, 1), (b, b, 1), (a, b, -1), (b, a, -1)):
-                if i in at and j in at:
-                    M[at[i], at[j]] += s*v
-        for a, b, R in c.resistors:
-            stamp(g, a, b, 1/R)
-        for a, b, C in c.capacitors:
-            stamp(cap, a, b, 1e-12*C)
-        for n, C in self.rest.items():
-            stamp(cap, n, c.mass, 1e-12*C)
-            e[at[n]] += self.eta[n]
-            e[at[c.mass]] -= self.eta[n]
-        s = 2j*np.pi*np.atleast_1d(np.asarray(frequency, float))[:, None, None]
-        Y = g + s*cap + 1e-12*np.outer(e, e)*s/(c.rom.mass*s**2 + c.rom.damping*s + self.stiffness)
-        keep = [at[p] for p in (c.pins if pins is None else pins)]
-        rest = [i for i in range(m) if nodes[i] not in c.pins]
-        out = Y[:, keep][:, :, keep]
-        if rest:
-            inner = Y[:, rest][:, :, rest] + 1e-15*np.eye(len(rest))
-            out = out - Y[:, keep][:, :, rest] @ np.linalg.solve(inner, Y[:, rest][:, :, keep])
-        return out
+    def _motion(self):
+        """Transduction at each node, and mass, damping and stiffness as matrices."""
+        rom = self.circuit.rom
+        return self.eta, np.array([[rom.mass]]), np.array([[rom.damping]]), np.array([[self.stiffness]])
 
     def to_spice(self, path=None):
         """SPICE subcircuit of plain R, L, C, E and F elements.
@@ -1185,6 +1256,161 @@ class SmallSignal:
                 last = f"f{i + 1}"
         lines += [f"Lm {last} m1 {self.L:.9g}", f"Rm m1 m2 {self.R:.9g}", f"Cm m2 m3 {self.C:.9g}p",
                   "Vm m3 0 0", f"Ex x 0 m2 m3 {e0/self.stiffness:.9g}", "Rx x 0 1e9"]
+        text = "\n".join(lines + c._passive() + [f".ends {name}"]) + "\n"
+        if path is not None:
+            Path(path).write_text(text, encoding="ascii")
+        return text
+
+
+@dataclass
+class CoupledSignal(_Linear):
+    """A circuit with a `rom.CoupledModel`, linearized at a bias: one series R, L, C per mode.
+
+    The modes are those at the bias. Each one is a branch beside the
+    capacitor of the electrode that sees it best; the other electrodes couple
+    to it by the ratio of their transduction, whose sign says whether they
+    move in step. Damping or a rotation that couples two modes becomes a
+    voltage in one branch from the current in the other.
+
+    Parameters
+    ----------
+    circuit : Circuit
+        The full circuit.
+    x : dict of str to float
+        Displacement of each output at the bias [µm].
+    model : CoupledModel
+        The mechanics with the stiffness at the bias.
+    eta : dict of str to ndarray, shape (n,)
+        Transduction at each node for the modes with a modal mass of 1 kg,
+        V·dC/dq [pC/(µm √kg)].
+    rest : dict of str to float
+        Capacitance of the moving capacitors at the bias [pF].
+    reference : list of (str or None)
+        Node that scales L, C and R of each mode. None for a mode that no
+        electrode sees: its branch is scaled at will and touches the others only
+        by damping and rotation.
+    rate : float
+        Constant rotation about z [°/s].
+    """
+
+    circuit: Circuit
+    x: dict
+    model: CoupledModel
+    eta: dict
+    rest: dict
+    reference: list
+    rate: float = 0.0
+
+    def __post_init__(self):
+        f, V = self.model.modes()
+        self._w2, self._shape = (2*np.pi*f)**2, V
+        self._damping = V.T @ (self.model.damping + 2*np.radians(self.rate)*self.model.coriolis) @ V
+        most = max(np.abs(e).max() for e in self.eta.values())
+        self._scale = np.array([most if n is None else self.eta[n][j] for j, n in enumerate(self.reference)])
+
+    @property
+    def frequency(self):
+        """Frequencies of the modes at the bias [Hz]."""
+        return np.sqrt(self._w2)/(2*np.pi)
+
+    @property
+    def L(self):
+        """Motional inductance of each mode [H]."""
+        return 1e12/self._scale**2
+
+    @property
+    def C(self):
+        """Motional capacitance of each mode [pF]."""
+        return self._scale**2/self._w2
+
+    @property
+    def R(self):
+        """Motional resistance of each mode [Ω]."""
+        return np.diag(self.transfer)
+
+    @property
+    def transfer(self):
+        """Voltage in the branch of one mode per current in another [Ω], with `R` on the diagonal."""
+        return 1e12*self._damping/np.outer(self._scale, self._scale)
+
+    def ratio(self, node):
+        """Transduction of a node against that of the reference, per mode.
+
+        Parameters
+        ----------
+        node : str
+            Node or electrode.
+
+        Returns
+        -------
+        ratio : ndarray, shape (n,)
+            1 or -1 for an equal electrode that moves in step or against.
+        """
+        node = next((n for n, (e, _) in self.circuit.moving.items() if node in (n, e)), node)
+        return self.eta[node]/self._scale
+
+    def _motion(self):
+        return self.eta, np.eye(len(self._w2)), self._damping, np.diag(self._w2)
+
+    def to_spice(self, path=None):
+        """SPICE subcircuit of plain R, L, C, E, F and H elements.
+
+        It has the pins of `Circuit.to_spice()` and runs in any SPICE.
+        Voltages and displacements are the changes against the bias; the
+        bias itself is not applied. The pin ``rate`` does nothing: the
+        rotation is part of the elements.
+
+        Parameters
+        ----------
+        path : str or Path, optional
+            File to write.
+
+        Returns
+        -------
+        text : str
+            The subcircuit.
+        """
+        c, e0, modes = self.circuit, self._scale, range(len(self._w2))
+        name = c.name + "_ac"
+        lines = c._header(f"small signals, modes at {', '.join(f'{f:.6g}' for f in self.frequency)} Hz")
+        lines += ["* V(ax), V(ay), V(az) in g, V(x_...) in um; the current in Lm<i> is the velocity of mode i",
+                  f".subckt {name} {' '.join(c._motion_pins() + c.pins)}", "Rrate rate 0 1e9"]
+        lines += [f"Ce{i + 1} {n} {c.mass} {C:.6g}p" for i, (n, C) in enumerate(self.rest.items())]
+        load, transfer = self._shape.T @ self.model.load*G/e0[:, None], self.transfer
+        # what counts: voltages against the largest, and resistances against the impedance of both modes
+        size = np.sqrt(1e12*np.sqrt(self._w2)/e0**2)
+        for j in modes:
+            last, steps = "0", 0
+
+            def source(kind, control, value):
+                """One more source in series with the branch."""
+                nonlocal last, steps
+                steps += 1
+                lines.append(f"{kind}{j}_{steps} f{j}_{steps} {last} {control} {value:.9g}")
+                last = f"f{j}_{steps}"
+            for a in range(3):
+                if abs(load[j, a]) > 1e-9*np.abs(load).max():
+                    source("Ea", f"a{'xyz'[a]} 0", load[j, a])
+            for i, (n, e) in enumerate(self.eta.items()):
+                e = e[j]/e0[j]
+                if abs(e) > 1e-9:
+                    source("Ee", f"{n} {c.mass}", e)
+                    lines.append(f"Fe{j}_{i + 1} {n} {c.mass} Vm{j} {e:.9g}")
+            for k in modes:
+                if k != j and abs(transfer[j, k]) > 1e-9*size[j]*size[k]:
+                    source("Hm", f"Vm{k}", -transfer[j, k])
+            end = f"m1_{j}" if transfer[j, j] else f"m2_{j}"
+            lines += [f"Lm{j} {last} {end} {self.L[j]:.9g}", f"Cm{j} m2_{j} m3_{j} {self.C[j]:.9g}p", f"Vm{j} m3_{j} 0 0"]
+            if transfer[j, j]:
+                lines.append(f"Rm{j} m1_{j} m2_{j} {transfer[j, j]:.9g}")
+        for i, (k, r) in enumerate(self.model.outputs.items()):
+            part = (r @ self._shape)*e0/self._w2
+            use, last = [j for j in modes if abs(part[j]) > 1e-9*np.abs(part).max()], f"x_{k}"
+            for j in use:
+                low = "0" if j == use[-1] else f"s{i}_{j}"
+                lines.append(f"Ex{i}_{j} {last} {low} m2_{j} m3_{j} {part[j]:.9g}")
+                last = low
+            lines.append(f"Rx{i} x_{k} 0 1e9")
         text = "\n".join(lines + c._passive() + [f".ends {name}"]) + "\n"
         if path is not None:
             Path(path).write_text(text, encoding="ascii")

@@ -994,7 +994,7 @@ def schematic(ax, circuit, least=None):
         else:
             k = frozenset((pin[a], pin[b]))
             pairs[k] = pairs.get(k, 0.0) + C
-    moving = {pin[n]: float(cap.C(0.0)) for n, (_, cap) in c.moving.items()}
+    moving = {pin[n]: C for n, C in c.undeflected.items()}
     names = [n for n in dict.fromkeys(pin.values()) if n != sub]
     sums = {n: sum(C for k, C in pairs.items() if n in k) for n in names}
     linked = {n for a, b, _ in c.resistors if pin[a] != pin[b] for n in (pin[a], pin[b])}
@@ -1030,7 +1030,9 @@ def schematic(ax, circuit, least=None):
         place[k] = col
     x_link, wide = 4.3, 1.2
     x_hub = x_link + wide*len(columns) + 1.3
-    low = -step*(len(rows) - 1) - (1.5 if hub else .6)
+    # a fixed capacitor below the last moving one needs room for its value
+    last = rows and pairs.get(frozenset((rows[-1], hub)), 0) and moving.get(rows[-1])
+    low = -step*(len(rows) - 1) - ((1.85 if last else 1.5) if hub else .6)
 
     def shunt(n, x, yy):
         if ground.get(n, 0) >= least and ground.get(n, 0) > 0:
@@ -1096,6 +1098,8 @@ def schematic(ax, circuit, least=None):
 def _mechanics(ax, rom, x0, y0):
     """Mass, spring and damper beside the circuit; returns the right end."""
     from matplotlib.patches import Rectangle
+
+    from .rom import CoupledModel
     x = x0 + .9
     ax.plot([x0 + .05, x - .05], [y0, y0], color=BLUE, lw=1.3, ls=":", zorder=3)
     ax.add_patch(Rectangle((x, y0 - .45), .8, .9, fc="#e3effc", ec=BLUE, lw=1.5, zorder=4))
@@ -1110,9 +1114,15 @@ def _mechanics(ax, rom, x0, y0):
     _wire(ax, (s + .8, d), (wall, d), color=BLUE)
     ax.plot([wall, wall], [y0 - .5, y0 + .5], color=INK, lw=2.5)
     ax.annotate("", (x + .75, y0 + .7), (x + .05, y0 + .7), arrowprops={"arrowstyle": "-|>", "color": BLUE, "lw": 1.3})
-    ax.text(x + .4, y0 + .75, "x, acc", ha="center", va="bottom", fontsize=8, color=BLUE)
-    lines = [f"m = {quantity(rom.mass*1e3, 'g')}", f"k = {rom.stiffness:.3g} N/m",
-             f"f₀ = {quantity(abs(rom.frequency), 'Hz')}", f"Q = {float(f'{rom.quality:.3g}'):g}"]
+    several = isinstance(rom, CoupledModel)
+    ax.text(x + .4, y0 + .75, ", ".join(rom.outputs) if several else "x, acc", ha="center", va="bottom", fontsize=8, color=BLUE)
+    if several:
+        f, n = rom.frequency, min(len(rom.mass), 4)
+        lines = [f"{len(f)} mode{'s' * (len(f) > 1)}", *(f"f{'₁₂₃₄'[i]} = {quantity(abs(f[i]), 'Hz')}" for i in range(n))]
+        lines += ["..."]*(len(f) > n)
+    else:
+        lines = [f"m = {quantity(rom.mass*1e3, 'g')}", f"k = {rom.stiffness:.3g} N/m",
+                 f"f₀ = {quantity(abs(rom.frequency), 'Hz')}", f"Q = {float(f'{rom.quality:.3g}'):g}"]
     ax.text(x, y0 - .65, "\n".join(lines), va="top", fontsize=8, color=INK, linespacing=1.4)
     return wall + .2
 

@@ -160,12 +160,13 @@ Voltage becomes motion, and motion becomes charge.
 
 - {doc}`330 Piezoelectric films <notebooks/330_piezoelectric_films>`
 
-### Equivalent circuits (340–341)
+### Equivalent circuits (340–342)
 
 Lines, pads and the moving mass as a netlist for the circuit designer.
 
 - {doc}`340 Parasitics from the layout <notebooks/340_parasitics_from_the_layout>`
 - {doc}`341 Equivalent circuits in SPICE <notebooks/341_equivalent_circuits_in_spice>`
+- {doc}`342 Reduced models with parasitics <notebooks/342_reduced_models_with_parasitics>`
 
 ```{toctree}
 :hidden:
@@ -178,6 +179,7 @@ notebooks/320_piezoresistors_and_bridge
 notebooks/330_piezoelectric_films
 notebooks/340_parasitics_from_the_layout
 notebooks/341_equivalent_circuits_in_spice
+notebooks/342_reduced_models_with_parasitics
 ```
 
 ## 4xx Variation and yield

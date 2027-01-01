@@ -6,8 +6,9 @@ import subprocess
 import numpy as np
 import pytest
 
-from mems_sim import circuit as ci, devices as dv, electrostatics as es, elements as el, plot, process
+from mems_sim import circuit as ci, devices as dv, electrostatics as es, elements as el, plot, process, recipe
 from mems_sim.layout import Layout, rect
+from mems_sim.rom import CoupledModel
 from mems_sim.units import EPS0
 
 PDK = process.load("surface_poly")
@@ -249,3 +250,178 @@ wrdata out.txt v(x)
     t = np.linspace(0, 4e-4, 101)
     x, _ = circuit.rom.transient(t, acceleration=lambda s: 2*np.sin(2*np.pi*5e3*s), right=40.0)
     assert np.abs(np.interp(t, d[:, 0], d[:, 1]) - x).max() < .01*np.abs(x).max()
+
+
+# ---------------------------------------------------------------- several modes
+M, K, KC = 2e-10, 4.0, .1                                                # two masses on springs, joined by a third
+
+
+def two_masses(resonator, **more):
+    """A mass behind each comb of the resonator: a test of the circuit, not of that device."""
+    combs = resonator.rom(PDK).electrodes
+    return CoupledModel(np.eye(2)*M, [[K + KC, -KC], [-KC, K + KC]], {"a": [1, 0], "b": [0, 1]},
+                        load=[[M, 0, 0], [M, 0, 0]], electrodes={"right": (combs["right"], "a"), "left": (combs["left"], "b")},
+                        **more)
+
+
+@pytest.fixture(scope="module")
+def extraction(resonator):
+    return ci.extract(resonator.layout, PDK)
+
+
+NAMES = {"right": "Right comb", "left": "Left comb"}
+
+
+def test_one_coordinate_gives_the_simple_circuit(extraction, circuit):
+    r = circuit.rom
+    m = CoupledModel([[r.mass]], [[r.stiffness]], {"u": [1]}, [[r.damping]], [[r.gain*r.mass, 0, 0]],
+                     {k: (c, "u") for k, c in r.electrodes.items()})
+    c = extraction.circuit(m, NAMES)
+    assert c.capacitors == circuit.capacitors and c.resistors == circuit.resistors
+    assert c.undeflected == pytest.approx(circuit.undeflected)
+    bias = {"right": -30, "left": -20}
+    one, many = circuit.small_signal(**bias), c.small_signal(**bias)
+    assert many.reference == [one.reference]
+    assert [many.L[0], many.C[0], many.R[0], many.frequency[0]] == pytest.approx([one.L, one.C, one.R, one.frequency])
+    f = np.array([.5, .99, 1, 1.2])*r.frequency
+    assert np.allclose(many.admittance(f), one.admittance(f), rtol=1e-9, atol=0)
+
+
+def test_two_masses_are_two_branches_by_hand(resonator, extraction):
+    """Modes (1, 1) and (1, -1): L = 2m/η² for both, C = η²/2k and η²/2(k + 2 kc), the other comb moves with or against."""
+    rom = two_masses(resonator).damped(100)
+    V = 30
+    s = extraction.circuit(rom, NAMES).small_signal(right=V, left=-V)    # opposite signs undo the opposite directions
+    eta = V*rom.electrodes["right"][0].dC(0)
+    assert s.L == pytest.approx([2e12*M/eta**2]*2)
+    assert s.C == pytest.approx([eta**2/2/K, eta**2/2/(K + 2*KC)])
+    assert s.R == pytest.approx(np.sqrt(s.L/s.C*1e12)/100)
+    assert s.ratio("left")/s.ratio("right") == pytest.approx([1, -1])
+    # without lines the current across is that of both branches, and the little capacitor
+    c = s.circuit
+    bare = ci.Circuit("bare", ["right", "left", "mass"], moving={k: (k, e) for k, e in rom.electrodes.items()}, mass="mass", rom=rom)
+    f = np.linspace(.9, 1.1, 21)*rom.frequency[0]
+    w = 2j*np.pi*f
+    branch = [1/(w*L + R + 1/(w*C*1e-12)) for L, C, R in zip(s.L, s.C, s.R)]
+    Y = bare.small_signal(right=V, left=-V).admittance(f, ["left", "right"])
+    assert Y[:, 0, 1] == pytest.approx(branch[0] - branch[1])
+    assert abs(s.admittance(f, ["left_comb", "right_comb"])[:, 0, 1] - Y[:, 0, 1]).max() < .01*abs(Y[:, 0, 1]).max()
+    assert sum(c.undeflected.values()) + sum(C for *_, C in c.capacitors) == pytest.approx(sum(q.C for q in extraction.couplings), rel=1e-3)
+
+
+def test_coupled_circuit_refuses_what_it_cannot_do(resonator, extraction, circuit):
+    c = extraction.circuit(two_masses(resonator), NAMES)
+    with pytest.raises(ValueError, match="without a bias"):
+        c.small_signal()
+    with pytest.raises(ValueError, match="reference"):
+        c.small_signal("left", right=10)
+    with pytest.raises(KeyError, match="no electrode"):
+        c.small_signal(top=10)
+    with pytest.raises(ValueError, match="CoupledModel"):
+        circuit.small_signal(rate=1.0, right=10)
+    c.pins.append("x_a")
+    with pytest.raises(ValueError, match="x_a is both"):
+        c.to_spice()
+    m = two_masses(resonator)
+    m.electrodes = {"q0": m.electrodes["left"]}
+    with pytest.raises(ValueError, match="q0"):
+        m.to_spice()
+
+
+def test_mirror_that_tilts_and_sinks():
+    """A recipe with a model of two coordinates: each electrode has several gaps, and the schematic lists the modes."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    device, half = recipe.load("mirror"), 60.0
+    strips = {n: [(es.ParallelPlate(1000, 2, -1), {"height": 1, "edge": d*q}) for q in (.3, .7)] for n, d in (("left", -1), ("right", 1))}
+    m, J = 5e-11, 5e-11*half**2/3
+    rom = CoupledModel(np.diag([m, J/half**2]), np.diag([20, 1.5]), {"height": [1, 0], "edge": [0, 1]}, electrodes=strips).damped(30)
+    c = device.circuit(PDK, rom)
+    assert c.mass.startswith("mirror") and c.undeflected == pytest.approx(dict.fromkeys(c.moving, 2000*EPS0/2))
+    s = c.small_signal(left=5)
+    assert s.x == pytest.approx(rom.equilibrium(left=5)) and s.x["edge"] > 0 > s.x["height"]
+    assert s.frequency == pytest.approx(rom.biased(left=5).frequency)
+    fig, ax = plt.subplots()
+    c.draw(ax)
+    assert "2 modes" in " ".join(t.get_text() for t in ax.texts)
+    plt.close(fig)
+
+
+def test_gyroscope_with_drive_and_sense():
+    d, pdk = dv.Gyroscope(), process.load("soi")
+    comb = es.CombDrive(10, 20, 2, 10)
+    sense = d.electrodes(pdk)
+    rom = CoupledModel(np.eye(2)*1e-7, np.diag([900, 1000]), {"drive": [1, 0], "sense": [0, 1]},
+                       electrodes={"right": (comb, "drive"), **{k: (c, "sense") for k, c in sense.items()}})
+    c = d.circuit(pdk, rom=rom)
+    assert {e for e, _ in c.moving.values()} == {"right", "top", "bottom"}
+    assert c.to_spice().splitlines()[-1] == ".ends gyroscope"
+
+
+@SPICE
+def test_ngspice_coupled_small_signal(tmp_path, resonator, extraction):
+    """Nonlinear circuit at its bias, branches and own solution, with a rotation and damping that couple the modes."""
+    rom = two_masses(resonator, coriolis=[[0, -M], [M, 0]], damping=np.array([[3, 1], [1, 2]])*2e-7)
+    c, rate = extraction.circuit(rom, NAMES), 2e5
+    bias = {"right": -30, "left": -20}
+    s = c.small_signal(rate=rate, **bias)
+    assert abs(s.transfer[0, 1]) > .1*s.R[0] and abs(s.transfer[0, 1] - s.transfer[1, 0]) > .1*s.R[0]
+    c.to_spice(tmp_path/"a.sub")
+    s.to_spice(tmp_path/"b.sub")
+    for acc, ac in (("0", 1), ("g", 0)):
+        text, out = "test\n.include a.sub\n.include b.sub\n", []
+        for i, (kind, volt) in enumerate((("", bias), ("_ac", dict.fromkeys(bias, 0)))):
+            pins = {"mass": "0", "substrate": "0", "left_comb": f"l{i}", "right_comb": f"r{i}"}
+            text += f"""X{i} {acc} 0 0 rate xa{i} xb{i} {' '.join(pins[p] for p in c.pins)} {c.name}{kind}
+Vl{i} l{i} 0 dc {volt['left']} ac {ac}
+Vr{i} r{i} 0 dc {volt['right']}
+"""
+            out += [f"i(vl{i})", f"i(vr{i})", f"v(xa{i})", f"v(xb{i})"]
+        text += f"""Vrate rate 0 {rate}
+Vg g 0 dc 0 ac 1
+.control
+ac lin 41 {.95*rom.frequency[0]} {1.05*rom.frequency[1]}
+wrdata out.txt {' '.join(out)}
+.endc
+.end
+"""
+        d = spice(tmp_path, text)
+        z = np.array([d[:, 3*i + 1] + 1j*d[:, 3*i + 2] for i in range(8)])
+        for p, q in zip(z[:4], z[4:]):
+            assert np.abs(p - q).max() < 2e-4*np.abs(p).max()
+        if ac:
+            Y = s.admittance(d[:, 0], ["left_comb", "right_comb"])
+            for p, y in ((z[0], -Y[:, 0, 0]), (z[1], -Y[:, 1, 0])):
+                assert np.abs(p - y).max() < 2e-4*np.abs(y).max()
+        else:
+            # the mechanics alone; the lines hold the combs at their voltage
+            for p, k in ((z[2], "a"), (z[3], "b")):
+                x = s.model.response(d[:, 0], k, "x", rate)
+                assert np.abs(p - x).max() < 1e-3*np.abs(x).max()
+
+
+@SPICE
+def test_ngspice_coupled_large_signal(tmp_path, resonator, extraction):
+    """A voltage step on one comb: the lines are fast, so both masses follow the model."""
+    rom = two_masses(resonator).damped(50)
+    c = extraction.circuit(rom, NAMES)
+    c.to_spice(tmp_path/"a.sub")
+    n = {"left_comb": "0", "right_comb": "r", "mass": "0", "substrate": "0"}
+    d = spice(tmp_path, f"""test
+.include a.sub
+X 0 0 0 0 xa xb {' '.join(n[p] for p in c.pins)} {c.name}
+Vr r 0 40
+.ic v(xa)=0
+.options reltol=1e-6
+.tran 1u 0.4m 0 0.1u uic
+.control
+run
+wrdata out.txt v(xa) v(xb)
+.endc
+.end
+""")
+    t = np.linspace(0, 4e-4, 201)
+    x = rom.transient(t, right=40.0)
+    for i, k in ((1, "a"), (3, "b")):
+        assert np.abs(np.interp(t, d[:, 0], d[:, i]) - x[k]).max() < .01*np.abs(x[k]).max()

@@ -1200,7 +1200,7 @@ class Gyroscope(Device):
         area = (self.proof - 24)*process.film(self.film).thickness
         return {n: es.ParallelPlate(area, self.sense_gap + loss, d) for n, d in (("top", 1), ("bottom", -1))}
 
-    def circuit(self, process, sensor=None, **options):
+    def circuit(self, process, sensor=None, rom=None, **options):
         """Equivalent circuit of the sense mode with the parasitics of the layout.
 
         Parameters
@@ -1209,6 +1209,9 @@ class Gyroscope(Device):
             The process.
         sensor : gyro.RateSensor, optional
             Another model than `sensor()`.
+        rom : CoupledModel, optional
+            Several modes instead of the sense mode, e.g. from `reduction`. Its electrodes
+            can be ``"top"``, ``"bottom"`` (sense) and ``"right"``, ``"left"`` (drive combs).
         **options
             Further arguments of `circuit.extract()`.
 
@@ -1216,13 +1219,15 @@ class Gyroscope(Device):
         -------
         circuit : circuit.Circuit
             The input ``acc`` is an acceleration of the sense plates: put
-            the Coriolis acceleration 2 Ω v there, times the coupling.
+            the Coriolis acceleration 2 Ω v there, times the coupling. With a coupled
+            model the input ``rate`` is the rotation itself.
         """
-        s = sensor or self.sensor(process)
-        w = 2*np.pi*s.sense_frequency
-        rom = ReducedModel(s.mass, s.mass*w**2, s.mass*w/s.sense_quality, self.electrodes(process), name="gyroscope")
+        if rom is None:
+            s = sensor or self.sensor(process)
+            w = 2*np.pi*s.sense_frequency
+            rom = ReducedModel(s.mass, s.mass*w**2, s.mass*w/s.sense_quality, self.electrodes(process), name="gyroscope")
         x = ci.extract(self.layout, process, **options)
-        names = {"top": "Sense electrode +", "bottom": "Sense electrode −"}
+        names = {"top": "Sense electrode +", "bottom": "Sense electrode −", "right": "Drive comb +", "left": "Drive comb −"}
         return x.circuit(rom, names, name="gyroscope")
 
 

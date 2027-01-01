@@ -2178,9 +2178,10 @@ class Recipe(Device):
         ----------
         process : Process, optional
             The process.
-        rom : ReducedModel, optional
+        rom : ReducedModel or CoupledModel, optional
             The mechanics, by default `rom()` along the first axis that has
-            electrodes. For a mirror give ``rom(axis="about y")``.
+            electrodes. For a mirror give ``rom(axis="about y")``, or a model with several
+            modes from `reduction` whose electrodes have the names of the steps.
         lead : float
             Sheet resistance of the highly doped leads of a `resistor` [Ω], an
             assumption.

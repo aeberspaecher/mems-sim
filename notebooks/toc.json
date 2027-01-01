@@ -138,7 +138,8 @@
      "intro": "Lines, pads and the moving mass as a netlist for the circuit designer.",
      "notebooks": [
       "340_parasitics_from_the_layout",
-      "341_equivalent_circuits_in_spice"
+      "341_equivalent_circuits_in_spice",
+      "342_reduced_models_with_parasitics"
      ]
     }
    ]
