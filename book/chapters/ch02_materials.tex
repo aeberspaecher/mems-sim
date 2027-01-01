@@ -1,0 +1,287 @@
+\chapter{Silicon and its films}\label{ch:materials}
+
+Ask a mechanical engineer for a good spring, and the answer will hardly be a
+material that shatters like glass. Yet silicon is an excellent one. It is as
+stiff as steel and weighs a third of it. It has no dislocations that could wander, so up
+to the moment of fracture it returns exactly to where it was, after any number
+of cycles. It is the purest material that industry makes. And the factories for it
+exist already.
+
+This chapter collects the language in which the later chapters speak: stress and
+strain, Young's modulus and Poisson's ratio, in a crystal that is not equally stiff in
+all directions. It then turns to thin films and to a property that no handbook of bulk
+materials lists, the stress that is built into them. How materials break has to wait
+until \cref{ch:limits}.
+
+\section{Stress and strain}\label{sec:stress_strain}
+
+A force alone says little about how a body deforms: the same weight that a
+steel rope carries with ease tears a thread. What counts is force per area. This
+section defines stress and strain and the two numbers that connect them.
+
+\subsection{Pulling a bar}
+
+Pull a bar of the length $L$ and the cross section $A$ with the force $F$. The
+\emph{stress} is $\sigma = F/A$, measured in pascal, and the \emph{strain} $\eps =
+\Delta L/L$ is a pure number. For small strains they are proportional,
+\begin{equation}
+  \sigma = E\,\eps ,
+  \label{eq:hooke}
+\end{equation}
+which is Hooke's law, with \emph{Young's modulus} $E$ as the constant of the material.
+The bar also gets thinner: the strain across it is $-\nu\eps$ with \emph{Poisson's
+ratio} $\nu$, for most solids between 0.2 and 0.35. As a spring the bar
+has the stiffness $F/\Delta L = EA/L$.
+
+Written for all three directions, and with the strain of each stress added up,
+\begin{equation}
+  \eps_x = \frac1E\left[\sigma_x - \nu(\sigma_y + \sigma_z)\right] ,
+  \label{eq:hooke3}
+\end{equation}
+and likewise for $y$ and $z$. A \emph{shear stress} $\tau$ acts along a
+surface instead of across it and turns a square into a rhombus. The change
+of the right angle is $\tau/G$ with the shear modulus, which for a material without
+preferred directions is
+\begin{equation}
+  G = \frac{E}{2(1 + \nu)} .
+  \label{eq:shear_modulus}
+\end{equation}
+
+\begin{example}{A film that cannot contract}\label{ex:biaxial}
+A film on a thick wafer is stretched by the strain $\eps$ in $x$ and $y$; upwards it
+is free, $\sigma_z = 0$. With $\sigma_x = \sigma_y = \sigma$, \eqref{eq:hooke3}
+gives $\eps = \sigma(1 - \nu)/E$, or
+\begin{equation}
+  \sigma = \frac{E}{1 - \nu}\,\eps .
+  \label{eq:biaxial}
+\end{equation}
+The film is stiffer than the bar by the factor $1/(1 - \nu)$, because each direction
+hinders the contraction that the other one wants. Now cut a narrow strip
+along $x$ out of this film, clamped at its ends. It can contract sideways, and its
+stress falls to $E\eps = (1 - \nu)\sigma$. This factor will matter for every
+beam that is clamped at both ends.
+\end{example}
+
+\subsection{Six numbers and three directions}
+
+At a point inside a body, stress is not one number but six: three that pull or push
+along the axes, and three shears. They form a symmetric matrix,
+\begin{equation}
+  \mat S = \begin{bmatrix} \sigma_x & \tau_{xy} & \tau_{xz}\\ \tau_{xy} & \sigma_y &
+  \tau_{yz}\\ \tau_{xz} & \tau_{yz} & \sigma_z \end{bmatrix} ,
+\end{equation}
+and the force per area on a cut with the normal $\vec n$ is $\mat S\vec n$. A
+symmetric matrix has three eigenvectors at right angles. On cuts along them the force
+stands exactly perpendicular: there is no shear. The eigenvalues are the
+\emph{principal stresses} $\sigma_1 \ge \sigma_2 \ge \sigma_3$, and $\sigma_1$ is the largest
+tension that any cut through the point feels. Most MEMS surfaces are free, so
+only $\sigma_x$, $\sigma_y$ and $\tau$ remain, and
+\begin{equation}
+  \sigma_{1,2} = \frac{\sigma_x + \sigma_y}{2} \pm
+  \sqrt{\left(\frac{\sigma_x - \sigma_y}{2}\right)^2 + \tau^2} .
+  \label{eq:principal}
+\end{equation}
+
+The other combination in use is the \emph{von Mises stress}. It measures how much a
+state of stress changes the shape of a small cube and leaves out the part that only
+changes its volume,
+\begin{equation}
+  \sigma_\mathrm{M} = \sqrt{\tfrac12\left[(\sigma_1 - \sigma_2)^2 + (\sigma_2 - \sigma_3)^2
+  + (\sigma_3 - \sigma_1)^2\right]} .
+  \label{eq:mises}
+\end{equation}
+For a pulled bar both are equal to $\sigma$. Which one decides over failure depends on
+the material: a metal flows when $\sigma_\mathrm{M}$ reaches its yield strength, while
+silicon and glass crack across the largest tension $\sigma_1$ (\cref{ch:limits}).
+
+\section{Silicon is a crystal}\label{sec:silicon}
+
+A wafer is cut from a single crystal, in which the atoms sit in the same cubic
+pattern from one edge to the other. A cube does not look the same from every side,
+and neither does the stiffness of silicon.
+
+In a cubic crystal Hooke's law needs three constants instead of two, usually called
+$c_{11}$, $c_{12}$ and $c_{44}$. For silicon they are 165.5, 63.9 and
+\SI{79.5}{\giga\pascal} \parencite{Hall1967}. With
+\begin{equation}
+  s_{11} = \frac{c_{11} + c_{12}}{(c_{11} - c_{12})(c_{11} + 2c_{12})} ,\quad
+  s_{12} = \frac{-c_{12}}{(c_{11} - c_{12})(c_{11} + 2c_{12})} ,\quad
+  s_{44} = \frac1{c_{44}}
+\end{equation}
+Young's modulus along the unit vector $[l, m, n]$ is
+\begin{equation}
+  \frac1E = s_{11} - 2\left(s_{11} - s_{12} - \tfrac12 s_{44}\right)
+  \left(l^2m^2 + m^2n^2 + n^2l^2\right) .
+  \label{eq:E_direction}
+\end{equation}
+Along an edge of the cube, \hkl{100}, this gives \SI{130}{\giga\pascal}; along the diagonal of a
+face, \hkl{110}, \SI{169}{\giga\pascal}; along the diagonal of the cube, \hkl{111},
+\SI{188}{\giga\pascal}. \Cref{fig:anisotropy} draws it in the plane of the usual
+wafer, whose surface is a face of the cube, a (100) wafer. Its flat or notch marks a
+\hkl{110} direction, the stiff one, and beams are normally drawn along it.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch02_silicon}
+  \caption{(a) Young's modulus of silicon in the plane of a (100) wafer, in
+    \si{\giga\pascal}. (b) Stiffness against density for materials of microsystems and two
+    familiar ones. On the dashed lines $\sqrt{E/\rho}$, the speed of sound in a bar, is
+    constant, and with it the resonance of a beam of given dimensions.}
+  \label{fig:anisotropy}
+\end{figure}
+
+A designer meets this whenever a spring is turned. The same beam at \ang{45} to the flat
+is softer by $130/169$ and its resonance lower by \SI{12}{\percent}. A gyroscope,
+which compares two vibrations at right angles, must lie parallel to the flat for this
+reason alone. \textcite{Hopcroft2010} collect the values and the many wrong ones in
+circulation.
+
+\emph{Polysilicon}, a film of many small crystals in all directions, averages over them
+and has about \SI{160}{\giga\pascal} in every direction. Its value depends a little on how it was
+made, as do the values of all films. \Cref{tab:materials} lists the materials of this
+book.
+
+\begin{table}[t]
+  \small\centering
+  \caption{Typical properties at room temperature. Films differ from bulk material and
+    from one furnace to the next. $\alpha$ is the thermal expansion,
+    $\eps_\mathrm r$ the relative permittivity. Sources in \cref{app:formulas}.}
+  \label{tab:materials}
+  \begin{tabular}{@{}lrrrrr@{}}
+  \toprule
+  Material & $E$ [\si{\giga\pascal}] & $\nu$ & $\rho$ [\si{\kilogram\per\metre\cubed}]
+   & $\alpha$ [\si{\ppm\per\kelvin}] & $\eps_\mathrm r$ \\
+  \midrule
+  Silicon, \hkl{110} & 169 & 0.064 & 2330 & 2.6 & 11.7 \\
+  Polysilicon & 160 & 0.22 & 2330 & 2.8 & 11.7 \\
+  Silicon dioxide & 73 & 0.17 & 2200 & 0.55 & 3.9 \\
+  Silicon nitride & 290 & 0.27 & 3000 & 2.3 & 7.5 \\
+  Aluminium & 70 & 0.35 & 2700 & 23 & -- \\
+  Gold & 78 & 0.44 & 19300 & 14 & -- \\
+  Aluminium nitride & 283 & 0.29 & 3260 & 4.2 & 11 \\
+  \bottomrule
+  \end{tabular}
+\end{table}
+
+\section{The stress in a film}\label{sec:film_stress}
+
+A film is rarely at peace with the wafer below it. It was deposited hot and has cooled
+down, or it grew with atoms too close to each other or too far apart. As long as it
+sticks to the wafer nobody notices. Once it is set free, it stretches, buckles or curls.
+
+\subsection{Where it comes from}
+
+One cause can be calculated. A film is deposited without stress at the temperature
+$T_1$ and cools down to $T_0$. Alone it would shrink by $\alpha_\mathrm f(T_1 -
+T_0)$, but the thick wafer shrinks by its own $\alpha_\mathrm s$ and forces the film to
+follow. The difference is a strain, and by \eqref{eq:biaxial} a stress
+\begin{equation}
+  \sigma_\mathrm{th} = \frac{E_\mathrm f}{1 - \nu_\mathrm f}
+  (\alpha_\mathrm f - \alpha_\mathrm s)(T_1 - T_0) .
+  \label{eq:thermal_stress}
+\end{equation}
+
+\begin{example}{Oxide on silicon}\label{ex:oxide}
+Silicon dioxide grown at \SI{1000}{\celsius} expands less than silicon. With the
+numbers of \cref{tab:materials} and a cooling by \SI{975}{\kelvin},
+\begin{equation*}
+  \sigma = \frac{\SI{73}{\giga\pascal}}{0.83}\,(0.55 - 2.6)\cdot10^{-6}\times975
+  = \SI{-176}{\mega\pascal} .
+\end{equation*}
+The film is under compression. Measured values of thermal oxide are about
+\SI{-300}{\mega\pascal}: the growth itself adds its share, because the oxide needs more
+than twice the volume of the silicon that it replaces.
+\end{example}
+
+The other causes have no simple formula. Polysilicon from a furnace usually comes with
+compression, and hours at \SI{1000}{\celsius} or more bring it down to some
+\SI{10}{\mega\pascal}. Nitride with the usual composition is under a tension of a
+gigapascal and cracks when it is thicker than a few hundred nanometres; a composition
+with more silicon tames it. The stress of metals and of aluminium nitride can be
+set by the power and the gas pressure of the deposition.
+
+\subsection{How to see it}
+
+A film that pulls bends its wafer. For a film much thinner than the wafer,
+\textcite{Stoney1909} found
+\begin{equation}
+  \sigma_\mathrm f = \frac{E_\mathrm s t_\mathrm s^2}{6(1 - \nu_\mathrm s)\,t_\mathrm f R} ,
+  \label{eq:stoney}
+\end{equation}
+with the thickness $t_\mathrm s$ of the wafer, $t_\mathrm f$ of the film, and the radius
+$R$ of the curvature (\cref{pr:stoney}). Nothing about the stiffness of the film
+enters, which makes the method so useful: a laser measures the
+curvature of each wafer before and after the deposition.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch02_film_stress}
+  \caption{What film stress does. (a) A film under tension bends the wafer. (b) Freed
+    beams that were under compression, the long ones buckled. (c) A cantilever whose
+    stress changes through its thickness curls up. Heights exaggerated.}
+  \label{fig:film_stress}
+\end{figure}
+
+The wafer averages over its whole area. Small test structures next to the devices
+show the stress on the spot (\cref{fig:film_stress}). Of a row of bridges with growing
+length the long ones buckle; the first length that does so gives the compression
+(\cref{ch:limits}). A cantilever is free to expand, so the mean stress does not
+bend it. But if the stress changes through its thickness by $\sigma'$ per length, the
+free beam curls with the radius
+\begin{equation}
+  R = \frac{E}{\sigma'} ,\qquad \text{and its tip rises by}\quad h = \frac{L^2}{2R} .
+  \label{eq:curl}
+\end{equation}
+For polysilicon with a gradient of \SI{1}{\mega\pascal} per micrometre $R$ is
+\SI{160}{\milli\metre}, and the tip of a beam of \SI{300}{\micro\metre} rises by
+\SI{0.28}{\micro\metre}. That is a seventh of a usual film thickness, and enough to lift
+the fingers of a comb partly out of their neighbours.
+
+\subsection{What a designer does about it}
+
+One cure is to measure and tune the process. The other is to draw the structure so that it
+does not care. A beam between two anchors keeps its stress, and its resonance goes up
+and down with it. A spring that is folded back to its own side is free at its turn and
+lets the stress go. \Cref{ch:beams} explains the folded spring, and \cref{ch:scatter}
+shows that this drawing trick is worth more than any improvement of the furnace.
+
+\begin{computebox}
+\Notebook{001} holds the table of materials with all sources and turns silicon in the plane
+of the wafer. \Notebook{110} follows film stress into released beams, and \notebook{210}
+draws and reads the test structures of \cref{fig:film_stress}. \Notebook{130}
+calculates principal and von Mises stresses in a beam that is bent and twisted.
+\end{computebox}
+
+\section*{Further reading}
+
+\textcite{TimoshenkoGoodier} derive the theory of elasticity from the start.
+\textcite{Hopcroft2010} answer the question \enquote{What is the Young's modulus of
+silicon?} completely. For films and their stress see \textcite[Chapters~8 and~9]{Senturia}.
+
+\begin{problems}
+\item \emph{A spring of a bar.} A bar of polysilicon is \SI{100}{\micro\metre} long and
+  \SI{2}{\micro\metre}$\,\times\,$\SI{2}{\micro\metre} thick. What is its stiffness when pulled?
+  By how much does it stretch under \SI{100}{\micro\newton}, and what is the stress?
+
+\item \emph{Mohr's circle.} A surface has $\sigma_x = \SI{80}{\mega\pascal}$, $\sigma_y =
+  0$ and $\tau = \SI{30}{\mega\pascal}$. Find the principal stresses, the von Mises stress
+  and the angle of the first principal direction to the $x$ axis.
+
+\item \emph{Directions.} Show that \eqref{eq:E_direction} in the plane of a (100) wafer
+  depends on the angle $\phi$ to \hkl{100} only through $\sin^2 2\phi$. Where are the
+  directions of the largest and the smallest modulus?
+
+\item\label{pr:stoney} \emph{Stoney's formula.} A film with the force $\sigma_\mathrm f
+  t_\mathrm f$ per width pulls at the surface of a wafer. Calculate the bending
+  moment about the middle of the wafer, and use the relation $M = D'/R$ with $D' =
+  E_\mathrm st_\mathrm s^3/[12(1 - \nu_\mathrm s)]$ for a plate that is bent equally in both directions.
+  Derive \eqref{eq:stoney}.
+
+\item \emph{A bent wafer.} A film of \SI{0.5}{\micro\metre} with \SI{200}{\mega\pascal}
+  lies on a wafer of \SI{525}{\micro\metre}, \SI{100}{\milli\metre} in diameter. Take $E/(1 -
+  \nu) = \SI{180}{\giga\pascal}$ for silicon in the (100) plane. What is the radius of curvature,
+  and how high does the middle of the wafer stand above its rim?
+
+\item \emph{Heat.} A beam of polysilicon is clamped to silicon at both ends and heated alone by
+  \SI{100}{\kelvin}. Which stress develops? What is different if the wafer is heated with it?
+\end{problems}

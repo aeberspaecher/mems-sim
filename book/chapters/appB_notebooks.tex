@@ -1,0 +1,25 @@
+\chapter{The notebooks}\label{app:notebooks}
+
+The calculations of this book are available as Jupyter notebooks. They are part of \texttt{mems-sim}, an open Python package for the design and simulation of MEMS, at \url{https://github.com/aeberspaecher/mems-sim}. Its documentation shows all notebooks with their figures, so they can be read
+without installing anything: \url{https://aeberspaecher.github.io/mems-sim/}.
+
+To run them, install Python and the package and start Jupyter:
+
+\begin{quote}\small
+\texttt{git clone https://github.com/aeberspaecher/mems-sim}\\
+\texttt{cd mems-sim}\\
+\texttt{pip install -e ".[notebooks]"}\\
+\texttt{jupyter lab notebooks}
+\end{quote}
+
+The accelerometer of this book takes three lines:
+
+\begin{quote}\small
+\texttt{from mems\_sim import devices, process}\\
+\texttt{sensor = devices.Accelerometer()}\\
+\texttt{print(sensor.rom(process.load("surface\_poly")).frequency)}
+\end{quote}
+
+The following table lists all notebooks and the chapters of this book that refer to them.
+
+\input{tex/notebook_table}

@@ -1,0 +1,31 @@
+\solchapter{1}{Small machines}
+
+\sol{1.1}{An ant and an elephant}
+Strength goes with $L^2$, weight with $L^3$, so the load in units of the own weight goes with $1/L$. The large ant
+is 400 times longer and carries $10/400 = 0.025$ of its weight. Its legs could not even hold the ant itself. Large
+animals need other proportions: an elephant has thick legs.
+
+\sol{1.2}{Water and weight}
+From $\rho gL^3 = 4\gamma L$,
+\begin{equation*}
+  L = \sqrt{\frac{4\gamma}{\rho g}} = \sqrt{\frac{4\cdot0.072}{2330\cdot9.81}}\,\si{\metre} = \SI{3.5}{\milli\metre} .
+\end{equation*}
+Below some millimetres water wins. This is the length at which the green and the blue line of \cref{fig:scaling}a cross.
+
+\sol{1.3}{A rule for the sensor}
+The resonance must be at least \SI{5}{\kilo\hertz}, so \eqref{eq:x_a} gives at most
+$9.81/(2\pi\cdot5000)^2\,\si{\metre} = \SI{9.9}{\nano\metre}$ per $g$. The bandwidth alone has fixed it.
+
+\sol{1.4}{Lying on its back}
+The stretch under the own weight is $x = g/\omega_0^2$, which is \eqref{eq:x_a} with $a = g$. Hence $\omega_0 = \sqrt{g/x} =
+\SI{99}{\per\second}$ and $f_0 = \SI{15.8}{\hertz}$. A heavier mass would need a stiffer spring for the same stretch,
+and the ratio $k/m$ is all that counts.
+
+\sol{1.5}{Scaling a drive}
+The force is $\eps_0L^2V^2/[2(L/50)^2]$. The $L$ drops out: at a fixed voltage the force is the same for all sizes. The mass of the plate goes with $L^3$, so
+the acceleration goes with $L^{-3}$. Ten times smaller means a thousand times faster, as long as the gap does not break down.
+
+\sol{1.6}{Cooling}
+The time is heat content over heat flow, $L^3/L = L^2$. A hundredth of the size cools ten thousand times faster. An actuator of \SI{100}{\micro\metre}
+that bends because it gets hot therefore works within milliseconds or less, while the same principle needs minutes in a
+thermostat of some centimetres.

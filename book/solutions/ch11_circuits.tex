@@ -1,0 +1,16 @@
+\solchapter{11}{The device as a circuit}
+
+\sol{11.1}{$Q$ from both sides}
+$1/\sqrt{L_\mathrm mC_\mathrm m} = \sqrt{k/m}$, since $\eta^2$ cancels. A series circuit has $Q = \omega_0L_\mathrm m/R_\mathrm m = \omega_0m/b$, the same as the mechanics. A transducer without loss cannot change either of them.
+
+\sol{11.2}{Bias}
+$\eta$ is proportional to $V_0$, so $R_\mathrm m = b/\eta^2$ falls to a quarter. The voltage is limited by pull-in, for a comb by its snap to the side, by the breakdown of the gap, and by what the charge pump of the circuit can deliver.
+
+\sol{11.3}{Pads}
+Oxide and nitride are in series: $\SI{2}{\micro\metre}/3.9 + \SI{0.6}{\micro\metre}/7.5 = \SI{0.59}{\micro\metre}$ of air. The pad has $\eps_0\cdot\SI{6400}{\micro\metre\squared}/\SI{0.59}{\micro\metre} = \SI{96}{\femto\farad}$. The output is $2/(200 + 96) = \SI{6.8}{\milli\volt}$ instead of 10. A single pad takes a third.
+
+\sol{11.4}{Charge amplifier}
+The output is $V_\mathrm c\,\Delta C/C_\mathrm f = 0.052/50 = \SI{1.0}{\milli\volt}$ per $g$. A mismatch of \SI{1}{\percent} of \SI{96}{\femto\farad} is \SI{0.96}{\femto\farad} and causes \SI{19}{\milli\volt}. This looks like \SI{18}{\gee}. Offsets are the reason for stored corrections.
+
+\sol{11.5}{RC}
+The wire has 100 squares, \SI{3}{\kilo\ohm}. With \SI{1}{\pico\farad} the limit is $1/(2\pi RC) = \SI{53}{\mega\hertz}$. A carrier of \SI{1}{\mega\hertz} passes without loss. The resistance adds noise, however.

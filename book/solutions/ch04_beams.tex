@@ -1,0 +1,39 @@
+\solchapter{4}{Beams and springs}
+
+\sol{4.1}{Energy instead of integration}
+With $M = F(L - x)$ the energy is $U = \frac{F^2}{2EI}\int_0^L(L - x)^2\,\dd x = \frac{F^2L^3}{6EI}$. Its derivative is the deflection $u = FL^3/(3EI)$, so $k = 3EI/L^3$ as in \eqref{eq:cantilever}.
+
+\sol{4.2}{Sagging under a distributed load}
+The load beyond $x$ has the moment $M = q(L - x)^2/2$. The curvature $M/EI$ at $x$ turns the rest of the beam and moves the end by $(L - x)$ times this angle:
+\begin{equation*}
+  u = \int_0^L\frac{q(L - x)^2}{2EI}\,(L - x)\,\dd x = \frac{qL^4}{8EI} .
+\end{equation*}
+An acceleration $a$ loads the beam with $q = \rho Aa$.
+
+\sol{4.3}{A target}
+$k = m\omega_0^2 = \SI{e-9}{\kilogram}\cdot(2\pi\cdot10^4\,\si{\per\second})^2 = \SI{3.9}{\newton\per\metre}$. From \eqref{eq:folded}, $L = (24EI/k)^{1/3}$ with $I = 16/12\,\si{\micro\metre}^4$. This gives $L =
+\SI{109}{\micro\metre}$.
+
+\sol{4.4}{Crab leg}
+Let the forces $F_x$, $F_y$ and the moment $M_0$ act at the end at the plate. Leg 1 runs along $x$ to the corner, leg 2 from there along $y$ to the anchor. The moments are
+\begin{equation*}
+  M_1(s) = M_0 + F_ys ,\qquad M_2(s) = M_0 + F_yL - F_xs .
+\end{equation*}
+The plate does not turn, so $\partial U/\partial M_0 = 0$:
+$2M_0L + \frac32F_yL^2 - \frac12F_xL^2 = 0$, thus $M_0 = \frac14F_xL - \frac34F_yL$. The other two derivatives are the displacements. With this $M_0$ they become
+\begin{equation*}
+  \begin{bmatrix}u_x\\ u_y\end{bmatrix} = \frac{L^3}{EI}\begin{bmatrix}5/24 & -1/8\\ -1/8 & 5/24\end{bmatrix}\begin{bmatrix}F_x\\ F_y\end{bmatrix} .
+\end{equation*}
+The determinant of the matrix is $1/36$. Its inverse has $36\cdot5/24 = 7.5$ on the diagonal and $36/8 = 4.5$ beside it. Mirroring a spring at the $x$ or the $y$ axis changes the sign of $k_{xy}$. In a plate with four mirrored
+springs two have one sign and two the other, and the sum is zero. \Cref{sec:quadrature} shows what happens if they are not quite equal.
+
+\sol{4.5}{Shear}
+The additional deflection of the whole beam is $6FL/(5GA)$. Divide it by the bending $FL^3/(12EI)$ and use $I/A = h^2/12$ and $E/G = 2(1 + \nu)$:
+\begin{equation*}
+  \frac{72\,EI}{5\,GAL^2} = \frac{72}{5}\cdot2(1 + \nu)\cdot\frac{h^2}{12L^2} = \frac{12}{5}(1 + \nu)\frac{h^2}{L^2} .
+\end{equation*}
+For $h = \SI{2}{\micro\metre}$ and $L = \SI{97}{\micro\metre}$ this is \SI{0.12}{\percent}. Nobody needs it here. For a beam only five times as long as it is high it is \SI{12}{\percent}.
+
+\sol{4.6}{Equal stiffness, less scatter}
+The stiffness goes as $w^3/L^3$, so the length grows with the width: 1.5 times. Lines that are \SI{0.1}{\micro\metre} narrower change the stiffness by $1 - 0.95^3 = \SI{14}{\percent}$ and by $1 - (2.9/3)^3 = \SI{9.7}{\percent}$. The wider
+spring needs more area. Precision costs space.

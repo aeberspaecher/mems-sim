@@ -1,0 +1,18 @@
+\solchapter{17}{Pressure sensors}
+
+\sol{17.1}{Ten bar}
+The signal goes with $p/t^2$, so the thickness grows by $\sqrt{10}$ to \SI{63}{\micro\metre}. The deflection relative to the thickness goes with $p/t^4$. It is ten times smaller: thick membranes are more linear.
+
+\sol{17.2}{Altitude}
+One floor is \SI{36}{\pascal}. To be sure of the floor, \SI{10}{\pascal} are enough. The sensor gives $\SI{32}{\milli\volt\per\volt}\cdot\SI{3}{\volt}\cdot36\cdot10^{-5} = \SI{35}{\micro\volt}$ per floor. Its noise is a hundred times smaller. The weather changes the pressure by much more, and that is the true problem of an altimeter.
+
+\sol{17.3}{Reference vacuum}
+The remaining gas follows the absolute temperature: $10\cdot353/293 = \SI{12}{\milli\bar}$. The sensor reads the difference, so it reads \SI{2}{\milli\bar} too little. As an altitude this is 17 metres.
+
+\sol{17.4}{Averaging}
+A straight line has its mean in the middle, at \SI{33}{\micro\metre}: $1 - 33/140 = 0.76$. The left and the right resistor lose a quarter. The two others lie along their edge in the region of high stress and lose about an eighth. On average, and with the stress along the edge that also acts on the resistors, a complete
+calculation finds a sixth to a seventh.
+
+\sol{17.5}{Two directions}
+The large stress points across each edge: along $x$ at the left and right edge, along $y$ above and below. A resistor along $x$ thus lies along the stress at the left and across it at the top. If the two at the top and bottom were turned, all four would lie along the stress and rise together. The bridge would
+stay balanced and show nothing.

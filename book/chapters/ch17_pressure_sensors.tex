@@ -1,0 +1,97 @@
+\chapter{Pressure sensors}\label{ch:pressure_sensors}
+
+The oldest product of micromechanics is a hole with a thin floor. Gas presses on the floor, the floor bends, and four resistors in it feel the stress. Sensors of this kind have measured the air that engines breathe since the 1970s. They sit in tyres, in blood vessels and in every telephone,
+where they find the floor of a building from the pressure of the air.
+
+After plates (\cref{ch:plates}) and piezoresistors (\cref{ch:piezo}) there is little to add to the principle. This chapter designs such a sensor, shows the trade between signal and strength from which no membrane escapes, and explains why its worst enemy is not in the silicon at all.
+
+\section{A sensor for one bar}\label{sec:pressure_design}
+
+The sensor consists of a silicon membrane of $\SI{1}{\milli\metre}\times\SI{1}{\milli\metre}\times\SI{20}{\micro\metre}$, etched from the back of an SOI wafer. Four implanted resistors sit in the middle of its edges. All run in the same direction, so two
+of them lie along the large stress and two across it (\cref{fig:pressure}a).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch17_pressure}
+  \caption{(a) Masks of the pressure sensor: membrane, resistors, leads and metal. (b) Stress behind the edge at the surface at \SI{1}{\bar}. The left resistor reaches from 8 to \SI{58}{\micro\metre} and averages over a falling curve. (c) Output of the bridge.}
+  \label{fig:pressure}
+\end{figure}
+
+From \cref{ex:membrane} the stress at the edge is \SI{77}{\mega\pascal} at \SI{1}{\bar}, and from \cref{ex:bridge_signal} the bridge would give \SI{50}{\milli\volt\per\volt} with ideal resistors. Doping of $3\cdot10^{18}$ per cubic centimetre, for less
+temperature dependence, takes a quarter: 37. The size of the resistors and their distance to the edge cost another seventh, and \SI{32}{\milli\volt\per\volt} remain. In three dimensions, where the silicon around the opening gives way a little, it is \SI{30}{\milli\volt\per\volt}.
+
+How small a pressure can it see? The noise of its \SI{2}{\kilo\ohm} resistors in \SI{1}{\kilo\hertz} is \SI{0.2}{\micro\volt}, and at a supply of \SI{5}{\volt} the signal is \SI{1.6}{\micro\volt} per pascal. So the noise is \SI{0.13}{\pascal}, the pressure of a centimetre of air. Here the noise is not the
+problem.
+
+\section{Signal against strength}\label{sec:pressure_trade}
+
+Everybody wants more signal. A thinner membrane has it, since $\sigma = 0.308\,p(a/t)^2$. Two things stop the designer.
+
+The first is the \emph{straight line}. With the deflection in units of the thickness,
+\begin{equation}
+  \frac{w_0}{t} = 0.00126\cdot12(1 - \nu^2)\,\frac pE\left(\frac at\right)^4 ,
+\end{equation}
+the signal grows with the square of $a/t$, the deflection with the fourth power. At a fifth of the thickness the membrane starts to stretch, and the output bends.
+
+The second is \emph{fracture}. Signal and largest stress are the same quantity, except for a factor. Divide the two:
+\begin{equation}
+  \frac{V/V_\mathrm s}{\sigma_\mathrm{max}} = \frac{\pi_{44}}{2}(1 - \nu) .
+\end{equation}
+No dimension appears. Every flat membrane with a given signal at full scale has the same stress at full scale. A sensor must also survive a multiple of its range, often three times, without damage. So the strength decides how large the signal may be.
+
+\begin{example}{How much can it stand?}\label{ex:burst}
+The surface that feels the full stress is small, four strips at the edges, together as much as an area of \SI{0.035}{\milli\metre\squared} under full stress. With the strength of polished silicon in \cref{ex:weibull}, \SI{636}{\mega\pascal} on \SI{2.4}{\milli\metre\squared} and $m = 5.2$,
+\eqref{eq:allowed} allows for one failure in ten thousand
+\begin{equation*}
+  \sigma = 636\cdot\left(10^{-4}\cdot\frac{2.4}{0.035}\right)^{1/5.2} = \SI{244}{\mega\pascal} ,
+\end{equation*}
+that is \SI{3.2}{\bar}. Measured membranes did much better. Those of \textcite{Ngo2008} broke at two to three times the stress predicted in this way, and rounding the edge to \SI{5}{\micro\metre} more than doubled the
+pressure they could stand, from 3.2 to \SI{7.8}{\bar}. Strength belongs to a surface. Break some of your own.
+\end{example}
+
+The trick of better sensors is to break the symmetry of the problem: a thick \emph{boss} in the middle of the membrane, or ribs, concentrates the stress where the resistors are and keeps the deflection small.
+
+\section{What makes them differ}\label{sec:pressure_yield}
+
+The signal goes with $1/t^2$. A membrane of \SI{20\pm0.5}{\micro\metre} therefore scatters by \SI{5}{\percent}, and nearly all of the scatter of the sensitivity comes from there. This is why the thickness is made by an etch that stops by itself, at the
+oxide of an SOI wafer, rather than by the clock.
+
+The opening on the back is aligned through the wafer and may be off by \SI{5}{\micro\metre}. One would expect this to ruin the signal, since the stress falls by a twentieth over such a distance. It does not. What the resistor at the left edge loses the one at the right edge gains, and the bridge adds
+them. The symmetry of \cref{sec:correlation} is at work.
+
+The offset is worse. Resistors that should be equal differ by a few parts in a thousand, and this looks like a pressure. Hardly any sensor leaves the factory without having its offset measured and stored.
+
+\section{The package is part of the sensor}\label{sec:package}
+
+Silicon expands by 2.6 millionths per kelvin, plastic by fifty. If the chip is glued to a board, every change of temperature bends it, and the membrane cannot tell this bending from a pressure. A stress of \SI{1}{\mega\pascal} from the package is
+worth \SI{13}{\milli\bar}, the weight of a hundred metres of air.
+
+The remedies are mechanical: a thick block of glass with the same expansion as silicon between chip and package, a soft glue, a chip that is held at one end only. They cost more design time than the membrane. A sensor is finished when it is in its
+housing, not before, and the same holds for every device of this book.
+
+\section{Without resistors}
+
+A membrane can also be one plate of a capacitor. Then it needs no current, which is good for a sensor in a tyre that lives ten years on one battery, and it depends less on temperature. The price is a curved characteristic, since $1/g$ is not linear, and the trouble with parasitic capacitance of
+\cref{sec:parasitics}. If the membrane is allowed to touch the floor and roll onto it with rising pressure, the characteristic becomes straighter, and the sensor survives any overload.
+
+The silicon microphone is such a capacitor as well: a film under slight tension, \SI{1}{\milli\metre} wide, in front of a plate with holes. It moves by some nanometres when somebody speaks (\cref{ch:plates}, problems).
+
+\begin{computebox}
+\Notebook{510} designs the sensor of this chapter from the masks to the yield, and \notebook{511} compares burst pressures with measurements. \Notebook{320} replaces the four resistors by a single element. \Notebook{013} builds the sensor from two named parts.
+\end{computebox}
+
+\section*{Further reading}
+
+\textcite[Chapter~18]{Senturia} follows a commercial piezoresistive sensor through its design. \textcite{Ngo2008} measured what fracture does to real membranes.
+
+\begin{problems}
+\item \emph{Ten bar.} Redesign the sensor for \SI{10}{\bar} with the same membrane width. Which thickness gives the same signal at full scale? How large is the deflection relative to the thickness, compared with before?
+
+\item \emph{Altitude.} The pressure of the air falls by \SI{12}{\pascal} per metre. Which resolution does a telephone need to find the floor of a house? What is the output of the sensor of this chapter for one floor of \SI{3}{\metre} at \SI{3}{\volt}?
+
+\item \emph{Reference vacuum.} An absolute sensor has vacuum below its membrane, so \SI{1}{\bar} is always there. The cavity holds a remaining gas of \SI{10}{\milli\bar} at \SI{20}{\celsius}. By how much does the reading change at \SI{80}{\celsius}?
+
+\item \emph{Averaging.} Behind the edge the stress falls approximately linearly, from $\sigma_0$ at the edge to zero at $0.14\,a$. What part of $\sigma_0$ does a resistor see that reaches from 8 to \SI{58}{\micro\metre}? Compare with the seventh mentioned in the text.
+
+\item \emph{Two directions.} Why are all four resistors drawn in the same direction? What would happen if the two at the upper and lower edges were turned by \ang{90}?
+\end{problems}

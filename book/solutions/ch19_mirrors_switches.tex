@@ -1,0 +1,23 @@
+\solchapter{19}{Mirrors, switches and latches}
+
+\sol{19.1}{A scanner}
+The mirror covers \ang{20}, the beam \ang{40} or \SI{0.70}{\radian}. For red light, \SI{0.65}{\micro\metre}, the smallest angle is \SI{0.65}{\milli\radian}. This makes about 1100 spots, one line of a picture. The product of diameter and angle counts, and both make the mirror slow.
+
+\sol{19.2}{Gap of an electrostatic mirror}
+The edge dips by $200\sin\ang{5} = \SI{17}{\micro\metre}$. If less than half of the way is under control, the cavity must be deeper than \SI{35}{\micro\metre}. No sacrificial oxide is that thick, so the silicon below the mirror is etched away or the mirror wafer is bonded onto one with cavities. Combs of different height at
+the edge avoid the deep gap.
+
+\sol{19.3}{Dynamic bending}
+$(2\pi\cdot14000)^2\cdot0.0873\cdot\SI{0.35}{\milli\metre} = \SI{2.4e5}{\metre\per\second\squared}$, \num{24000} times $g$. This acts as a load that changes its sign across the mirror and bends it into an S. It is the reason for mirrors that are thick or have ribs on their back.
+
+\sol{19.4}{Opening force}
+The bridge is held at \SI{1.25}{\micro\metre}: it pulls with \SI{12.5}{\micro\newton}. It stores \SI{7.8}{\pico\joule}, which at \SI{0.1}{\pico\joule\per\micro\metre\squared} tears off a contact of \SI{78}{\micro\metre\squared}. A rough surface touches at far fewer places. Metals that weld under a current are another matter.
+
+\sol{19.5}{Latch}
+$h_0 = 1.5\cdot2.31\cdot\SI{2}{\micro\metre} = \SI{6.9}{\micro\metre}$. With $I = 2\cdot2^3/12 = \SI{1.33}{\micro\metre}^4$ one beam needs at most about $740\,EIh_0/L^3 = \SI{17}{\micro\newton}$. At this ratio, 3.5, the formula for large ratios is only a first guess. Combs or thermal actuators deliver such a force; the latch suits the film process
+well, provided two beams are joined in the middle and the film stress is small compared with the critical one.
+
+\sol{19.6}{The last one}
+One answer for the mirror. (1) Limits: angle, resonance, flatness, stress, voltage. (2) By hand: two masses and two springs; the computer then shows the modes of the arms. (3) Tolerances: thickness of the silicon, line width of the springs, stress and coefficient of the film; the last two are guesses. (4) Influences: the thickness rules the
+frequency. (5) Symmetry: four equal arms keep the two tilts equal, whatever the process does. (6) Centre: place the resonance in the middle of the range that the electronics can follow. (7) Lots: simulate the spread of the frequency between wafers. (8) Test structures: a cantilever with the film, whose
+bending per volt gives $e_{31,\mathrm f}$. This is the assumption to measure first, since the drive angle is proportional to it.

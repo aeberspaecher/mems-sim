@@ -1,0 +1,31 @@
+\solchapter{7}{Buckling, sticking, breaking}
+
+\sol{7.1}{A ruler}
+$I = 25\cdot0.5^3/12 = \SI{0.26}{\milli\metre}^4$, and $\pi^2EI/L^2 = \SI{5.7}{\newton}$. Pressing with one finger, the weight of half a kilogram, buckles it.
+
+\sol{7.2}{Stress from the note}
+By \eqref{eq:stress_tuning} $\sigma/\sigma_\mathrm c = (150/190)^2 - 1 = -0.38$. The critical stress \eqref{eq:euler} is \SI{23.4}{\mega\pascal}, so the beam has a compression of \SI{8.8}{\mega\pascal}.
+
+\sol{7.3}{Buckled height}
+$\sigma_\mathrm c = \SI{8.4}{\mega\pascal}$. Equation \eqref{eq:buckled_height} gives $u_0 = \frac{2\cdot2}{\sqrt3}\sqrt{12/8.42 - 1} = \SI{1.5}{\micro\metre}$.
+
+\sol{7.4}{Stiff enough?}
+Solve \eqref{eq:stiction_length} for the thickness,
+\begin{equation*}
+  t = \left(\frac{8\gamma L^4}{3Eg^2}\right)^{1/3} = \SI{3.5}{\micro\metre} .
+\end{equation*}
+Films of \SI{2}{\micro\metre} do not suffice, in spite of the coating.
+
+\sol{7.5}{Energy of a stop}
+The springs hold $\frac12kx^2 = \SI{2.8}{\pico\joule}$. An area of \SI{1}{\micro\metre\squared} costs \SI{0.1}{\pico\joule}. So the contact must be smaller than \SI{28}{\micro\metre\squared}, less than \SI{6}{\micro\metre} squared, and with a reserve much smaller.
+
+\sol{7.6}{Size}
+The area, or the length, grows 3.5 times. The mean strength falls by $3.5^{-1/16} = 0.925$ to \SI{2.5}{\giga\pascal}. A large $m$ means a small effect of size.
+
+\sol{7.7}{Bending is kinder}
+The exponent of \eqref{eq:weibull} adds up the surface, each piece with its own stress:
+\begin{equation*}
+  \int\left(\frac{\sigma(x)}{\sigma_0}\right)^m\frac{\dd A}{A_0} = \left(\frac{\sigma_\mathrm{max}}{\sigma_0}\right)^m\frac A{A_0}\int_0^1(1 - s)^m\,\dd s
+  = \left(\frac{\sigma_\mathrm{max}}{\sigma_0}\right)^m\frac{A}{(m + 1)A_0} .
+\end{equation*}
+For $m = 16$ only a seventeenth of the surface counts: the part close to the anchor. The bent beam stands $17^{1/16} = 1.19$ times the stress of a pulled one.

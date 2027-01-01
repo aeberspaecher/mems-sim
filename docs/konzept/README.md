@@ -206,7 +206,9 @@ Jedes Notebook beginnt mit einem Bild des Bauteils und zeigt das Ergebnis als Ab
 
 Das **Begleitbüchlein** lohnt sich nach Stufe 4, wenn ein Sensor vollständig durchgerechnet ist. Es erzählt dann dieses eine Bauteil von der Idee bis zum Yield und nutzt die Abbildungen der Notebooks.
 
-> **Nachtrag aus Stufe 7:** Das [Büchlein](../booklet.md) ist da ([PDF](../_static/mems-sim-booklet.pdf)). Es folgt dem kapazitiven Beschleunigungssensor auf elf Seiten und ist wie die Notebooks auf Englisch. Die Abbildungen zieht `scripts/make_booklet.py` direkt aus den Notebooks.
+> **Nachtrag aus Stufe 7:** Das [Büchlein](../booklet.md) ist da. Es folgt dem kapazitiven Beschleunigungssensor auf elf Seiten und ist wie die Notebooks auf Englisch. Die Abbildungen zieht `scripts/make_booklet.py` direkt aus den Notebooks.
+>
+> **Nachtrag aus 0.11.0:** Daraus ist ein Lehrbuch zum Selbststudium geworden, [*A Guided Tour of MEMS and MEMS Design*](../_static/mems-book.pdf) mit [Lösungen](../_static/mems-book-solutions.pdf), nach dem Vorbild von *A Guided Tour of Modern Optics*. Der Quelltext liegt in [`book/`](../../book/README.md). Das kurze Büchlein bleibt als Einstieg auf der Webseite.
 >
 > **Große Auslenkung und Kontakt** (`nonlinear`): beliebige Körper, auch mit Eigenspannung und Elektroden. Geprüft gegen die Elastica (0,6 %), veröffentlichte Pull-in-Spannungen (1,2 %), die Balkentheorie mit Anschlag (2 %) und die Formeln von Qiu, Lang und Slocum für bistabile Balken (3 % bei der größten Kraft, 12 % bei der Haltekraft). Wände sind eben, starr und reibungsfrei.
 >

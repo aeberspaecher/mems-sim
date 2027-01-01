@@ -1,0 +1,18 @@
+\solchapter{16}{Accelerometers}
+
+\sol{16.1}{Two limits}
+$a/\omega_0^2 = 2aT/(\pi\omega_0)$ gives $T = \pi/(2\omega_0)$, a quarter of a period. In \cref{fig:shock}a the dashed lines cross there.
+
+\sol{16.2}{A seesaw}
+The mass is $2330\cdot600\cdot400\cdot20\cdot10^{-18}\,\si{\kilogram} = \SI{11.2}{\micro\gram}$. At \SI{1}{\gee} it exerts the torque $mg\cdot\SI{50}{\micro\metre} = \SI{5.5e-12}{\newton\metre}$. For \ang{0.01}, which is \SI{1.75e-4}{\radian}, the bars need together
+\SI{3.1e-8}{\newton\metre} per radian. At the edge, \SI{300}{\micro\metre} from the middle, the plate then moves by about \SI{50}{\nano\metre}.
+
+\sol{16.3}{Inclination}
+The sensor reads $g\sin\theta \approx g\theta$. An error of 0.02 is \SI{0.02}{\radian} or \ang{1.1}. A good spirit level is twenty times better.
+
+\sol{16.4}{Counting steps}
+The amplitude of the way is $a/\omega^2 = 2.94/(4\pi)^2\,\si{\metre} = \SI{19}{\milli\metre}$, so the body rises and falls by \SI{37}{\milli\metre}. The mass of the sensor moves by $0.3\cdot\SI{28}{\nano\metre} = \SI{8}{\nano\metre}$.
+
+\sol{16.5}{Navigation}
+$\frac12\cdot\SI{0.00981}{\metre\per\second\squared}\cdot(\SI{60}{\second})^2 = \SI{18}{\metre}$, and the error grows with the square of the time. After ten minutes it is almost two kilometres. The direction of gravity must also be known from a gyroscope, whose error adds. Telephones therefore
+correct themselves with satellites and radio stations.

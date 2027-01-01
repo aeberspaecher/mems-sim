@@ -1,0 +1,224 @@
+\chapter{Vibration}\label{ch:vibration}
+
+Strike a wine glass and it answers with one note. The note belongs to the glass and not to the
+spoon, and it dies away after a second or two. These two facts, a frequency of its own
+and a time to fade, describe the glass completely as far as the ear is
+concerned. They describe a MEMS device as well. For a sensor the first resonance is the
+end of its range; for a gyroscope or a clock it is the working point.
+
+This chapter begins with one mass on one spring and what it does when it is shaken, at low
+frequency, at resonance and above. Two masses that are coupled come next, since they explain
+gyroscopes and mirrors. Beams and plates have infinitely many modes, and the chapter shows how to find the lowest
+ones by hand.
+
+\section{One mass on a spring}\label{sec:oscillator}
+
+Almost every device of this book is, in its most important mode, an oscillator with the three numbers
+$m$, $b$ and $k$. This section collects what there is to know about it.
+
+\subsection{Free and driven}
+
+A mass $m$ on a spring $k$, braked by a force $b\dot x$ and pushed by $F(t)$, obeys
+\begin{equation}
+  m\ddot x + b\dot x + kx = F(t) .
+  \label{eq:oscillator}
+\end{equation}
+Left alone without damping it swings with $\omega_0 = \sqrt{k/m}$. Pushed with the force
+$\Re\{F\ee^{\ii\omega t}\}$ it follows at the same frequency, with the complex amplitude
+\begin{equation}
+  x = \frac{F}{k}\,H(\omega) ,\qquad
+  H(\omega) = \frac{1}{1 - \omega^2/\omega_0^2 + \ii\,\omega/(Q\omega_0)} ,\qquad
+  Q = \frac{m\omega_0}{b} .
+  \label{eq:response}
+\end{equation}
+Its modulus is the size of the motion and its phase the delay. The \emph{quality factor} $Q$
+is the number that measures how little the oscillator is damped.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch06_response}
+  \caption{Response of an oscillator for several quality factors. (a) Size, relative to the
+    motion under a constant force. (b) Phase. (c) Answer to a step of the force.}
+  \label{fig:response}
+\end{figure}
+
+\Cref{fig:response} shows three regions. Well below resonance the spring decides: $H =
+1$, and the mass follows the force. This is where accelerometers work. At
+resonance spring and inertia cancel and only the damping limits the motion: $\abs H = Q$, and the phase
+is \ang{90} behind. Here resonators and mirrors work. Far above, inertia decides, and the
+motion falls with $1/\omega^2$.
+
+\subsection{What $Q$ means}
+
+The quality factor appears in several places, all of them equivalent for small damping. A free
+oscillation loses the fraction $2\pi/Q$ of its energy in each period, so its amplitude falls as
+$\ee^{-\omega_0t/2Q}$; it needs about $Q$ periods to fall to \SI{4}{\percent}. The resonance
+peak has the width
+\begin{equation}
+  \Delta f = \frac{f_0}{Q}
+  \label{eq:width}
+\end{equation}
+between the points where the energy is half of the maximum. For $Q = \frac12$ the
+mass returns without overshoot, and for $Q = 1/\sqrt2$ the response stays flat as long as
+possible.
+
+The step in \cref{fig:response}c shows why a large $Q$ is no virtue for an accelerometer: it rings. Its
+first overshoot is nearly as high as the signal. Our example sensor has $Q = 6.9$ in air and
+needs some \SI{0.1}{\milli\second} to calm down after a blow, which the filter of its electronics hides.
+
+\begin{example}{A resonator in vacuum}\label{ex:resonator}
+A gyroscope vibrates at \SI{15}{\kilo\hertz} with $Q = \num{50000}$. Its peak is \SI{0.3}{\hertz}
+wide. The time constant $2Q/\omega_0$ is \SI{1.1}{\second}: once started, it rings for seconds. A force that
+moves it by \SI{0.1}{\nano\metre} when applied slowly moves it by \SI{5}{\micro\metre} at
+resonance. And the designer needs a circuit that finds this peak and stays on it while the temperature changes.
+\end{example}
+
+\section{Two masses}\label{sec:coupled}
+
+Two equal pendulums, joined by a weak spring, behave strangely: push one, and after a while it
+stands still while the other one swings, and back again. The explanation is that the single
+pendulum is the wrong thing to look at.
+
+Take two masses $m$, each on a spring $k$, joined by a third spring $k_\mathrm c$:
+\begin{equation}
+  m\ddot x_1 = -kx_1 - k_\mathrm c(x_1 - x_2) ,\qquad
+  m\ddot x_2 = -kx_2 - k_\mathrm c(x_2 - x_1) .
+\end{equation}
+The sum and the difference of these equations are free of each other. The sum $x_1 + x_2$
+swings with $\omega_1^2 = k/m$: both masses move in step, and the coupling spring does nothing. The difference
+swings with
+\begin{equation}
+  \omega_2^2 = \frac{k + 2k_\mathrm c}{m} ;
+  \label{eq:coupled}
+\end{equation}
+the masses move against each other and pull at the coupling spring. These two patterns are the
+\emph{modes} of the system. Each is a simple oscillator, and every motion is a sum of both. The wandering of the
+motion from one pendulum to the other is the beat between them.
+
+In general, with a mass matrix $\mat M$ and a stiffness matrix $\mat K$, modes are the solutions of
+\begin{equation}
+  \mat K\vec v = \omega^2\,\mat M\vec v .
+  \label{eq:eigenproblem}
+\end{equation}
+This is the eigenvalue problem that every simulation program solves, with a hundred thousand
+unknowns instead of two. Each mode has its own frequency and its own \emph{modal mass},
+and it can be treated as an oscillator \eqref{eq:oscillator} by itself.
+
+If the two springs differ a little, an interesting thing happens (\cref{fig:coupled}). Plot both frequencies
+against the difference: the curves approach, but they do not cross. They turn away from each other at a distance set by the
+coupling, and there the modes are mixtures. A gyroscope designer wants two modes close together and
+\emph{unmixed}; \cref{ch:gyroscopes} shows how hard that is.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch06_coupled}
+  \caption{(a) The two modes of two equal masses. (b) Frequencies of two coupled oscillators when one spring is detuned.
+    They avoid each other. Dashed: without coupling. (c) The first three modes of a cantilever and their frequencies relative to the first.}
+  \label{fig:coupled}
+\end{figure}
+
+\section{Beams and plates as oscillators}\label{sec:beam_modes}
+
+A beam has its mass spread over its length, and so it has infinitely many modes. Only the lowest
+ones matter in most cases.
+
+\subsection{The exact frequencies}
+
+The load on a vibrating beam is its own inertia, $\rho A\omega^2u$ per length. Equation \eqref{eq:beam}, differentiated
+twice, becomes $EIu'''' = \rho A\omega^2u$. Its solutions are sines, cosines and their
+hyperbolic relatives, and the boundary conditions select
+\begin{equation}
+  f_n = \frac{\beta_n^2}{2\pi L^2}\sqrt{\frac{EI}{\rho A}} ,
+  \label{eq:beam_modes}
+\end{equation}
+with $\beta_n = 1.875, 4.694, 7.855, \dots$ for the cantilever and $4.730, 7.853, \dots$ for a
+beam clamped at both ends. For a rectangular section this is
+\begin{equation}
+  f_1 = 0.162\,\frac{h}{L^2}\sqrt{\frac E\rho}\ \text{(cantilever)} ,\qquad
+  f_1 = 1.03\,\frac{h}{L^2}\sqrt{\frac E\rho}\ \text{(clamped at both ends)} .
+  \label{eq:beam_f}
+\end{equation}
+The width across the motion cancels. In silicon $\sqrt{E/\rho}$ is about
+\SI{8300}{\metre\per\second}, the speed of sound in the beam. The cantilever of \cref{ex:cantilever}
+vibrates at \SI{67}{\kilo\hertz}.
+
+For plates the same form holds with $\sqrt{D/(\rho t)}$ in place of $\sqrt{EI/(\rho A)}$:
+\begin{equation}
+  f_1 = \frac{35.99}{2\pi a^2}\sqrt{\frac{D}{\rho t}}\ \text{(clamped square)} ,\qquad
+  f_1 = \frac{10.22}{2\pi R^2}\sqrt{\frac{D}{\rho t}}\ \text{(clamped round)} .
+  \label{eq:plate_f}
+\end{equation}
+The membrane of \cref{ex:membrane} rings at \SI{282}{\kilo\hertz}, far above any change of pressure it
+has to follow.
+
+\subsection{Rayleigh's shortcut}
+
+Lord Rayleigh found a way around the differential equation. In a vibration without loss the largest kinetic energy equals
+the largest potential energy. Guess the shape $u(x)$, calculate both, and solve for the frequency:
+\begin{equation}
+  \omega^2 \approx \frac{\int EI\,u''^2\,\dd x}{\int\rho A\,u^2\,\dd x} .
+  \label{eq:rayleigh}
+\end{equation}
+The result is never too low, and it is close even for a rough guess, because the energy is at a minimum for the
+true shape. The same idea tells how much of a spring's own mass swings along. A guided beam between an
+anchor and a plate has the shape $u(s) = u_0(3s^2 - 2s^3)$ with $s = x/L$, and its kinetic energy is that of
+\begin{equation}
+  \int_0^1(3s^2 - 2s^3)^2\,\dd s = \frac{13}{35} = 0.37
+  \label{eq:spring_mass}
+\end{equation}
+of its mass, moving with the plate. For a cantilever with a mass at its end the share is $33/140 =
+0.24$.
+
+\begin{example}{Mass of the springs}\label{ex:spring_mass}
+The eight beams in the folded springs of the accelerometer have together the mass $8\cdot\SI{2330}{\kilogram\per\metre\cubed}
+\cdot97\cdot2\cdot\SI{2}{\micro\metre\cubed} = \SI{0.0072}{\micro\gram}$. Even if all of it moved with the plate, it
+would change the \SI{0.199}{\micro\gram} by \SI{4}{\percent} and the frequency by half of that. In small
+resonators with long springs the share is a quarter and more.
+\end{example}
+
+\section{Large amplitudes}\label{sec:duffing}
+
+A spring that hardens, as in \eqref{eq:cubic}, makes the frequency depend on the amplitude. At the amplitude
+$A$ the mean stiffness over one swing is $k + \frac34k_3A^2$, and
+\begin{equation}
+  f \approx f_0\left(1 + \frac{3k_3}{8k}A^2\right) .
+  \label{eq:backbone}
+\end{equation}
+The resonance curve leans over to higher frequencies, until between two frequencies three amplitudes satisfy the
+equation, of which two are stable. Sweeping the frequency up, the amplitude grows and grows and then falls off a cliff;
+sweeping down it jumps at another place. This is \emph{Duffing}'s oscillator. For a clock it is a nuisance, since noise in the
+amplitude becomes noise in the frequency. Folded springs put the cliff far away.
+
+\begin{computebox}
+\Notebook{101} shows the modes of a resonator in motion and checks their frequencies with two programs.
+\Notebook{140} draws the leaning resonance of a clamped beam, and \notebook{520} takes a mirror apart into two
+coupled masses. \Notebook{110} tunes beams by their stress like the strings of a guitar.
+\end{computebox}
+
+\section*{Further reading}
+
+\textcite{Rao} teaches vibrations from one mass to plates with many examples. For nonlinear
+resonators see the review of \textcite{LifshitzCross2008}.
+
+\begin{problems}
+\item \emph{Reading a curve.} A resonator has its peak at \SI{32.768}{\kilo\hertz}, and the
+  amplitude falls to $1/\sqrt2$ of the maximum at a distance of \SI{0.8}{\hertz} on both sides. What is $Q$? After
+  which time has the free amplitude fallen to one half?
+
+\item \emph{Flat response.} Show from \eqref{eq:response} that $\abs H$ has a maximum above 1 only for $Q >
+  1/\sqrt2$, and find its place.
+
+\item \emph{The error at low frequency.} By how much does an accelerometer with $f_0 = \SI{5}{\kilo\hertz}$ and
+  small damping read too high at \SI{500}{\hertz}?
+
+\item \emph{Three masses.} Three equal masses in a row are joined by two equal springs and are free
+  otherwise, like a molecule of carbon dioxide. Find the three modes along the line and their frequencies. Which one
+  has the frequency zero, and why?
+
+\item \emph{Rayleigh.} Use $u = u_0(1 - \cos\frac{2\pi x}{L})/2$ in \eqref{eq:rayleigh} for a beam
+  clamped at both ends. How far is the frequency from the exact one?
+
+\item \emph{Tuning by mass.} A cantilever of silicon, $100\times20\times\SI{1}{\micro\metre\cubed}$,
+  serves as a balance. Its effective mass at the tip is a quarter of its own. How much does its frequency change when a
+  bacterium of \SI{1}{\pico\gram} lands on its tip? Which $Q$ makes the shift as large as the width of the peak?
+\end{problems}

@@ -1,0 +1,213 @@
+\chapter{Materials that feel}\label{ch:piezo}
+
+A capacitor needs two conductors and a gap. Some materials do without: press them, and they answer by
+themselves. In doped silicon the electrical resistance changes, which is called \emph{piezoresistance}. In a crystal such as
+quartz or aluminium nitride charge appears on the surface, the \emph{piezoelectric} effect, and it also works
+the other way round, from voltage to motion. The names are similar, the effects are not related.
+
+This chapter explains both as far as a designer needs them. The first gives the simplest sensor of all, four resistors on a
+membrane. The second moves mirrors and makes sound, and it is used in the filters of every mobile telephone.
+
+\section{Resistors under stress}\label{sec:piezoresistance}
+
+Stretch a metal wire and its resistance rises, since it gets longer and thinner. In silicon something stronger happens: the
+stress shifts the energy of the electrons and changes how easily they move.
+
+\subsection{Gauge factors}
+
+A wire of the length $L$ has the resistance $R = \rho L/A$. Stretched by $\eps$, its length grows and its
+section shrinks, so
+\begin{equation}
+  \frac{\Delta R}{R} = (1 + 2\nu)\,\eps + \frac{\Delta\rho}{\rho} .
+\end{equation}
+The first part is geometry and gives a factor of 1.5 to 2; metals have little more. In silicon the second part is about a hundred times
+the strain, and the sign depends on direction and doping.
+
+\subsection{Along and across}
+
+For a resistor in the surface, with the stress $\sigma_\mathrm l$ along the current and $\sigma_\mathrm t$ across it,
+\begin{equation}
+  \frac{\Delta R}{R} = \pi_\mathrm l\,\sigma_\mathrm l + \pi_\mathrm t\,\sigma_\mathrm t .
+  \label{eq:piezoresistance}
+\end{equation}
+\textcite{Smith1954} measured the three constants of the cubic crystal, \cref{tab:smith}. For a resistor along \hkl{110}, parallel
+to the flat of a (100) wafer, they combine to
+\begin{equation}
+  \pi_\mathrm l = \tfrac12(\pi_{11} + \pi_{12} + \pi_{44}) ,\qquad
+  \pi_\mathrm t = \tfrac12(\pi_{11} + \pi_{12} - \pi_{44}) .
+  \label{eq:pi110}
+\end{equation}
+
+\begin{table}[t]
+  \small\centering
+  \caption{Piezoresistive coefficients of weakly doped silicon at room temperature
+    \parencite{Smith1954}, and the values along \hkl{110} that follow, in \SI{e-11}{\per\pascal}.}
+  \label{tab:smith}
+  \begin{tabular}{@{}lrrrrr@{}}
+  \toprule
+  Doping & $\pi_{11}$ & $\pi_{12}$ & $\pi_{44}$ & $\pi_\mathrm l$ & $\pi_\mathrm t$ \\
+  \midrule
+  p (boron) & 6.6 & $-1.1$ & 138.1 & 71.8 & $-66.3$ \\
+  n (phosphorus) & $-102.2$ & 53.4 & $-13.6$ & $-31.2$ & $-17.6$ \\
+  \bottomrule
+  \end{tabular}
+\end{table}
+
+The p-type values along \hkl{110} are a gift of nature. A resistor along the stress rises by \SI{7.2}{\percent} for
+\SI{100}{\mega\pascal}, and one across it falls by nearly the same. Two kinds of resistor with opposite answers are just what a bridge
+needs. At \ang{45}, along \hkl{100}, p-type silicon feels almost nothing (\cref{fig:piezoresistance}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch09_piezoresistance}
+  \caption{(a) Longitudinal (blue) and transverse (orange) coefficient of p-type silicon in the plane of a (100)
+    wafer. Dashed parts are negative. Both are large along the flat and vanish nearly at \ang{45}.
+    (b) Four resistors in a bridge. Two rise with the pressure and two fall.}
+  \label{fig:piezoresistance}
+\end{figure}
+
+Strong doping makes the coefficients smaller, by a quarter at $3\cdot10^{18}$ boron atoms per cubic centimetre, but also less dependent on
+temperature. Most sensors choose the strong doping and give up some signal.
+
+\subsection{The bridge}
+
+A single resistor changes by a few per cent under stress and by more than that between winter and summer. The remedy is a hundred and
+eighty years old, Wheatstone's bridge. Four equal resistors form two voltage dividers between the supply $V_\mathrm s$ and ground. If $R_1$ and
+$R_3$ rise by the fraction $r$ and $R_2$ and $R_4$ fall by it, the voltage between the two middle points is
+\begin{equation}
+  V = V_\mathrm s\,r .
+  \label{eq:bridge}
+\end{equation}
+Whatever changes all four in the same way, such as the temperature, cancels. What does not cancel is a mismatch between the
+resistors: a difference of \SI{0.1}{\percent} in one of them looks like a signal of $V_\mathrm s/4000$. And the
+coefficients $\pi$ themselves fall with temperature, by about \SI{0.2}{\percent} per kelvin, which the electronics must correct.
+
+\begin{example}{The signal of a pressure sensor}\label{ex:bridge_signal}
+Put the four resistors on the membrane of \cref{ex:membrane}, each in the middle of an edge and all parallel to one direction, so that two lie along the large stress
+and two across it. At an edge the stress across the edge is $\sigma = \SI{77}{\mega\pascal}$ and along it $\nu\sigma$. Because $\pi_\mathrm l
+\approx -\pi_\mathrm t \approx \pi_{44}/2$, each resistor changes by nearly
+\begin{equation*}
+  r = \frac{\pi_{44}}{2}(1 - \nu)\,\sigma = \SI{69e-11}{\per\pascal}\cdot0.936\cdot\SI{77}{\mega\pascal}
+  = 0.050 .
+\end{equation*}
+At \SI{1}{\bar} the bridge gives \SI{50}{\milli\volt} per volt of supply, if the resistors are very small and weakly doped.
+Strong doping takes a quarter and real resistors, which reach into regions of lower stress, another seventh. \SI{32}{\milli\volt\per\volt} remain.
+\end{example}
+
+\section{Piezoelectric films}\label{sec:piezoelectric}
+
+In some crystals the centres of positive and negative charge do not coincide. Squeeze the crystal, and the centres shift against each
+other; the surfaces become charged. Apply a voltage, and the crystal changes its length.
+
+\subsection{Two equations}
+
+For a thin film with electrodes on both sides the field $\mathcal E = V/t_\mathrm f$ points through the thickness, and what matters is what happens
+in the plane. The film wants to change its length by the strain
+\begin{equation}
+  \eps = d_{31}\,\mathcal E .
+  \label{eq:d31}
+\end{equation}
+If it is held by a thick substrate, it cannot, and a stress develops instead. It is the same in both directions of the plane,
+\begin{equation}
+  \sigma = -e_{31,\mathrm f}\,\mathcal E ,\qquad
+  e_{31,\mathrm f} = \frac{E}{1 - \nu}\,d_{31}\ \text{(for a film with equal stiffness in all directions).}
+  \label{eq:e31}
+\end{equation}
+Reading it backwards, a strain $\eps_x + \eps_y$ of a shorted film releases the charge $e_{31,\mathrm f}(\eps_x + \eps_y)$ per area. One constant serves both
+directions, actuator and sensor, and that is no accident: it follows from the conservation of energy.
+
+Aluminium nitride has $e_{31,\mathrm f}$ of about \SI{-1}{\coulomb\per\metre\squared}. It can be sputtered at low temperature, and its
+electrical losses are small. Lead zirconate titanate, PZT, reaches $-15$ and more \parencite{Muralt2000}, but it needs
+\SI{600}{\celsius}, contains lead, and shows hysteresis. AlN is the first choice for sensors and filters, PZT
+for strong actuators.
+
+\subsection{Bending by a voltage}
+
+The strain is tiny: \SI{10}{\volt} across \SI{0.5}{\micro\metre} of AlN change its length by 45 millionths. But as in a bimetal
+strip, a thin film on a passive plate turns a small strain into a large deflection. The film exerts the force $e_{31,\mathrm f}V$ per width, whatever
+its thickness, and its lever is the distance $z$ to the neutral plane. With the results of \cref{sec:laminates} the curvature is
+\begin{equation}
+  \kappa = \frac{\abs{e_{31,\mathrm f}}\,V\,z}{D} ,
+  \label{eq:piezo_curvature}
+\end{equation}
+and a cantilever of the length $L$ moves its end by $\kappa L^2/2$.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch09_piezofilm}
+  \caption{(a) A film that shrinks bends its plate like a bimetal strip. (b) Curvature per volt for a
+    film of \SI{0.5}{\micro\metre} of AlN on silicon, against the thickness of the silicon. If the silicon is too thin,
+    the neutral plane moves into the film. (c) Curvature along the radius of a clamped round plate under pressure: an electrode over the whole plate collects nothing.}
+  \label{fig:piezofilm}
+\end{figure}
+
+\begin{example}{A piezoelectric cantilever}\label{ex:piezo_cantilever}
+A strip of silicon, \SI{1}{\milli\metre} long and \SI{10}{\micro\metre} thick, carries \SI{0.5}{\micro\metre} of AlN. The lever is about
+\SI{4.8}{\micro\metre}. For a narrow strip we take the stiffness per width $Et^3/12 = \SI{1.4e-5}{\newton\metre}$, increased by the film to about
+\SI{1.8e-5}{\newton\metre}. With $\abs{e_{31,\mathrm f}} = \SI{0.92}{\coulomb\per\metre\squared}$ and \SI{10}{\volt}, $\kappa = \SI{2.5}{\per\metre}$, and the end moves by
+\SI{1.3}{\micro\metre}. A plate of a capacitor would need a gap of several micrometres and much more voltage for this.
+\end{example}
+
+\subsection{Where to put the electrode}
+
+On a plate that is clamped all around, the surface is stretched in the centre and pressed near the edge, or the reverse. An electrode over
+all of it collects charges of both signs, and they cancel, exactly so for a plate with a clamped edge (\cref{pr:electrode}). The electrode of a
+microphone or an ultrasound transducer therefore covers the inner part only, up to where the curvature changes its sign, at
+$r = R/\sqrt2$ for the sum of both curvatures under pressure.
+
+\section{Which transducer?}\label{sec:which}
+
+\Cref{tab:transducers} compares the three ways to read and drive. There is no winner. Capacitive devices need no special
+material and no power, but small gaps, and their electronics must sit next to them. Piezoresistors give a strong signal at a low impedance that can travel through
+a cable, but they consume current and drift with temperature. Piezoelectric films give large forces at low voltage, but they cannot measure a constant load, since their
+charge leaks away within seconds.
+
+\begin{table}[t]
+  \small\centering
+  \caption{Three transducers compared.}
+  \label{tab:transducers}
+  \begin{tabularx}{\linewidth}{@{}lXXX@{}}
+  \toprule
+  & Capacitive & Piezoresistive & Piezoelectric \\
+  \midrule
+  Needs & a narrow gap & doped silicon under stress & a special film \\
+  Measures at rest & yes & yes & no \\
+  Drives & yes, with $V^2$ & no & yes, linear \\
+  Power & none at rest & milliwatts & none at rest \\
+  Temperature & weak & strong, must be corrected & moderate \\
+  Typical use & inertial sensors, microphones & pressure sensors & filters, mirrors, ultrasound \\
+  \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{computebox}
+\Notebook{320} turns the coefficients of silicon to any direction, solves the bridge and compares one element with a commercial sensor.
+\Notebook{330} treats piezoelectric films with beams and with finite elements and compares with a measured
+bimorph.
+\end{computebox}
+
+\section*{Further reading}
+
+\textcite{Smith1954} is short and readable. \textcite{Kanda1982} draws the coefficients for all directions. \textcite{Muralt2000} reviews
+piezoelectric thin films for microsystems.
+
+\begin{problems}
+\item \emph{Gauge factor.} What is the gauge factor $(\Delta R/R)/\eps$ of a p-type resistor along \hkl{110} under a stress along its length, with $E =
+  \SI{169}{\giga\pascal}$? Compare with a metal.
+
+\item \emph{Half a bridge.} Only two of the four resistors feel the stress, and they have opposite signs and sit in the same branch. What is the output?
+  What if both are in different branches and have the same sign?
+
+\item \emph{Shear.} Smith's constants hold for the axes of the crystal. Derive \eqref{eq:pi110}: a stress along \hkl{110} is, in the crystal axes, half of it along
+  $x$, half along $y$, and a shear of half of it.
+
+\item \emph{Noise of a resistor.} A bridge of \SI{2}{\kilo\ohm} resistors has the thermal noise voltage $\sqrt{4k_\mathrm BTR}$ per
+  $\sqrt{\si{\hertz}}$. What pressure does this correspond to for the sensor of \cref{ex:bridge_signal} at \SI{5}{\volt} and a
+  bandwidth of \SI{1}{\kilo\hertz}?
+
+\item\label{pr:electrode} \emph{The useless electrode.} The charge on a full electrode is proportional to $\int(\kappa_x + \kappa_y)\,\dd A = -\int\nabla^2w\,\dd A$. Use Gauss's theorem
+  to show that it vanishes for a plate with a clamped edge. Use \eqref{eq:round_plate} to find the radius at which $\nabla^2w$ changes its sign.
+
+\item \emph{Film against film.} Two equal films of AlN of \SI{100}{\nano\metre} are bonded together and driven with opposite fields. How large is the curvature at
+  \SI{1}{\volt} across each film, with $E/(1 - \nu) = \SI{400}{\giga\pascal}$ and free bending in both directions?
+\end{problems}

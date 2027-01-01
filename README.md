@@ -146,8 +146,11 @@ Start with the notebook
 or pick one from the [list of 47 notebooks](notebooks/README.md). They are
 stored with their figures.
 
-The [booklet](https://aeberspaecher.github.io/mems-sim/booklet.html) ([PDF, 11 pages](docs/_static/mems-sim-booklet.pdf)) tells the story of one accelerometer from the
-idea to the yield, with few formulas and many figures.
+The book [*A Guided Tour of MEMS and MEMS Design*](docs/_static/mems-book.pdf) (125 pages, with
+[solutions](docs/_static/mems-book-solutions.pdf)) teaches the subject from the beginning: materials, fabrication,
+mechanics, transducers, design, yield and devices. It needs neither a computer nor the notebooks. Its source is in
+[`book/`](book/README.md). For a first read of a quarter of an hour there is
+[one sensor, from idea to yield](https://aeberspaecher.github.io/mems-sim/booklet.html).
 
 ## How far to trust it
 
@@ -207,7 +210,7 @@ real masks.
 Stages 0 to 7 of the [concept (in German)](docs/konzept/README.md) are built:
 foundation, mechanics, process and masks, electrostatics, yield, piezoresistive
 and piezoelectric devices, strength and stability, gyroscopes, and the advanced topics:
-large deflection, contact, optimization for yield, more devices and the booklet.
+large deflection, contact, optimization for yield, more devices and the book.
 Planned formats that do not exist yet: Verilog-A and FMU.
 
 ## License

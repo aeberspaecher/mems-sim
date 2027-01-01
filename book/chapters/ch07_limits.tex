@@ -1,0 +1,229 @@
+\chapter{Buckling, sticking, breaking}\label{ch:limits}
+
+A pressed ruler stays straight, and then, at a certain force, it suddenly bows out to one side. A
+wet sheet of glass cannot be lifted off a smooth table. A cup falls, and this time it breaks.
+In all three cases nothing moves for a long time and then everything at once. These are
+the limits of a structure, and a design must keep away from them, or use them on purpose.
+
+This chapter treats them in turn. Buckling comes from compression, and in a thin film
+compression is always near. Sticking comes from surfaces, which rule small things. Breaking,
+finally, is a matter of chance: brittle materials have no strength in the sense of one number, only a
+probability.
+
+\section{Buckling}\label{sec:buckling}
+
+Compression makes a beam softer sideways. At a critical value its stiffness is gone, and it has a choice between two bent
+shapes. This section finds the critical stress, looks at what comes after, and builds a latch out of it.
+
+\subsection{Euler's load}
+
+A beam with the axial force $N$, tension positive, resists a deflection not only by its bending but also like
+a string. Use the energy method with the shape $u = \frac{u_0}{2}(1 - \cos2\pi x/L)$ of a beam clamped at both ends. The bending
+energy is $\pi^4EIu_0^2/L^3$. The force does the work $N\Delta L$ with the $\Delta L =
+\pi^2u_0^2/(4L)$ of \eqref{eq:stretch}. In sum
+\begin{equation}
+  U = \frac{\pi^2u_0^2}{4L}\left(\frac{4\pi^2EI}{L^2} + N\right) .
+  \label{eq:buckling_energy}
+\end{equation}
+For $N < -4\pi^2EI/L^2$ the bracket is negative: bending then lowers the energy, and the straight
+beam is unstable. Divided by the area, this is the critical compression
+\begin{equation}
+  \sigma_\mathrm c = \frac{\pi^2}{3}\,\frac{E h^2}{L^2} ,
+  \label{eq:euler}
+\end{equation}
+with the smaller dimension $h$ of the section. Since the guessed shape is the true one, this is exact.
+
+\begin{example}{How long may a bridge be?}\label{ex:bridge}
+Polysilicon 1 of \cref{tab:mumps} has a compression of \SI{10}{\mega\pascal}, up to 20 on a bad day.
+In a narrow beam $(1 - \nu)$ of it remains (\cref{ex:biaxial}), \SI{7.8}{\mega\pascal}. With $h =
+\SI{2}{\micro\metre}$, \eqref{eq:euler} allows $L = \SI{520}{\micro\metre}$; on the bad day it is
+\SI{367}{\micro\metre}. In a row of bridges from 200 to \SI{600}{\micro\metre} the first buckled one
+therefore shows the stress of the film.
+\end{example}
+
+Below the critical stress the resonance already shifts. The bracket in \eqref{eq:buckling_energy} is the effective stiffness, so
+\begin{equation}
+  f = f_0\sqrt{1 + \frac{\sigma}{\sigma_\mathrm c}} ,
+  \label{eq:stress_tuning}
+\end{equation}
+with $\sigma$ positive for tension. Compression lowers the note until it reaches zero at the buckling load
+(\cref{fig:buckling}a). A beam at half of its critical stress scatters in frequency with every
+variation of the furnace.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch07_buckling}
+  \caption{(a) Resonance of a clamped beam against its axial stress. (b) Height of the buckled beam, which
+    may go up or down. (c) Force to push a beam that was etched in a curve through to the other
+    side. Where the force is negative, the beam moves on by itself: it has two places to
+    rest.}
+  \label{fig:buckling}
+\end{figure}
+
+\subsection{After buckling}
+
+A buckled beam does not break. It bows out until the extra length has taken up the compression beyond the
+critical one. From \eqref{eq:stretch}, $(\abs\sigma - \sigma_\mathrm c)/E = \pi^2u_0^2/(4L^2)$, and with
+\eqref{eq:euler}
+\begin{equation}
+  u_0 = \frac{2h}{\sqrt3}\,\sqrt{\frac{\abs\sigma}{\sigma_\mathrm c} - 1} .
+  \label{eq:buckled_height}
+\end{equation}
+The height rises steeply at first (\cref{fig:buckling}b): \SI{10}{\percent} beyond the critical
+stress it is already $0.37\,h$.
+
+\subsection{A beam with two places to rest}\label{sec:bistable}
+
+A beam that is \emph{etched} in the shape of the buckled curve, without any stress, can be pushed
+through to the other side. If it is high enough compared with its thickness it stays there. Such a latch holds its
+position without power. \textcite{Qiu2004} derived its force: with the height $h_0$ of the curve at the middle and
+the thickness $t$, two places to rest exist for
+\begin{equation}
+  \frac{h_0}{t} > 2.31 ,
+  \label{eq:bistable}
+\end{equation}
+provided the middle of the beam cannot tilt, which they ensured by two parallel beams joined in the centre. For large ratios the beam needs the
+force $F_\mathrm{top} \approx 740\,EIh_0/L^3$ on the way out and holds with half of it on the
+way back. \Cref{ch:mirrors_switches} returns to this device.
+
+\section{Sticking}\label{sec:stiction}
+
+Two clean, smooth surfaces attract each other. In our world they never come close enough, since roughness
+keeps them apart; on a chip, where surfaces are smooth to a few nanometres and springs are weak, the attraction can win. The trade
+calls it \emph{stiction}.
+
+\subsection{Adhesion as an energy}
+
+The force of adhesion is hard to measure and harder to predict. Its energy is easier. Separating two surfaces of the area $A$ costs
+the work $\gamma A$, with the \emph{adhesion energy} $\gamma$. For polysilicon that has dried from water it is
+of the order of \SI{100}{\milli\joule\per\metre\squared}, twice the surface tension of water. Coated with a film of organic
+molecules it falls to ten or less.
+
+\subsection{When does a beam come up again?}
+
+Suppose a cantilever of the thickness $t$ over the gap $g$ was pulled down and its end sticks to the
+ground. At the distance $s$ from the anchor it lifts off. The free part is bent like a guided beam with the deflection $g$
+and holds the energy $\frac12\cdot12EIg^2/s^3$. If the beam peels off by a small piece, $s$ grows, and this energy
+falls. It comes to rest where the gain no longer pays for the adhesion,
+\begin{equation}
+  \gamma = -\frac1w\,\frac{\dd U}{\dd s} = \frac{18EIg^2}{ws^4}
+  = \frac32\,\frac{Et^3g^2}{s^4} .
+  \label{eq:peel}
+\end{equation}
+Measuring $s$ under a microscope gives $\gamma$; this is how the values above were found
+\parencite{DeBoer1999}. A short beam touches with its tip only, which can tilt, so it has the energy of a cantilever, four times less.
+It comes free if its length is below
+\begin{equation}
+  L_\mathrm{max} = \left(\frac38\,\frac{Et^3g^2}{\gamma}\right)^{1/4}
+  \label{eq:stiction_length}
+\end{equation}
+\parencite{Mastrangelo1993, Tas1996}. For a film of \SI{2}{\micro\metre} over a gap of \SI{2}{\micro\metre} and
+$\gamma = \SI{100}{\milli\joule\per\metre\squared}$ this is only \SI{66}{\micro\metre}. A beam held at both ends may be 2.8 times as long.
+
+Because of the fourth root, a coating that lowers $\gamma$ ten times makes $L_\mathrm{max}$ only 1.8 times longer. It is
+better not to let surfaces touch at all. Where they must, small bumps called \emph{dimples} keep the area
+small. \Cref{fig:stiction} shows the lengths.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch07_stiction}
+  \caption{(a) A cantilever that sticks to the ground. (b) The longest cantilever that frees itself, against its
+    thickness, for three adhesion energies and a gap of \SI{2}{\micro\metre}.}
+  \label{fig:stiction}
+\end{figure}
+
+\section{Breaking}\label{sec:fracture}
+
+Metals warn before they fail: they bend. Silicon does not. It is elastic up to a strain of a per
+cent or more, and then it is in pieces. This section explains why the question \enquote{what is its strength?}
+has no answer, and how one designs anyway.
+
+\subsection{The worst flaw}
+
+A crack starts where a flaw raises the stress: a scratch, a pit from the etch, a grain that sticks out. The atoms could
+carry some \SI{20}{\giga\pascal}, but the flaws decide, and they differ from part to part. Two bars from
+the same wafer break at different loads, by tens of per cent.
+
+Think of a chain that is as strong as its weakest link. If each link survives the stress $\sigma$ with
+the probability $S$, a chain of $n$ survives with $S^n$. \textcite{Weibull1951} wrote this for a continuous
+surface as
+\begin{equation}
+  P_\mathrm f = 1 - \exp\left[-\int\left(\frac{\sigma_1}{\sigma_0}\right)^{m}\frac{\dd A}{A_0}\right]
+  \label{eq:weibull}
+\end{equation}
+for the probability of fracture. $\sigma_0$ is the \emph{characteristic strength}: an area
+$A_0$ under it breaks with the probability $1 - 1/\ee = \SI{63}{\percent}$. The \emph{modulus} $m$ says how much the strength
+scatters: about 5 for rough and 15 or more for well made surfaces. Tension counts, compression does not.
+
+Two consequences look odd at first. A large part is weaker than a small one of the same material,
+by the factor $(A_1/A_2)^{1/m}$. And a bent beam stands more than a pulled one, because only a small part of its
+surface feels the largest stress.
+
+\subsection{How much stress is allowed?}
+
+For a part that may fail once in a million cases, \eqref{eq:weibull} with a small $P_\mathrm f$ gives
+\begin{equation}
+  \sigma_\mathrm{allowed} \approx \sigma_0\left(P_\mathrm f\,\frac{A_0}{A}\right)^{1/m} .
+  \label{eq:allowed}
+\end{equation}
+
+\begin{example}{Two surfaces}\label{ex:weibull}
+Polysilicon bars with an area of \SI{0.041}{\milli\metre\squared} had $\sigma_0 =
+\SI{1431}{\mega\pascal}$ and $m = 16.3$ \parencite{Gaspar2008}. For the same area one failure in a million allows
+$1431\cdot10^{-6/16.3} = \SI{613}{\mega\pascal}$. Polished silicon in a bending test had $\sigma_0 =
+\SI{636}{\mega\pascal}$ on \SI{2.4}{\milli\metre\squared} \parencite{Fitzgerald2008}, and with $m = 5.2$ only
+\SI{45}{\mega\pascal} remain. The scatter costs more than the mean: a surface with $m = 5$ must be loaded with a
+fourteenth of its strength.
+\end{example}
+
+The springs of our accelerometer feel \SI{0.02}{\mega\pascal} at \SI{1}{\gee}, and \SI{51}{\mega\pascal} at a stop
+\SI{1}{\micro\metre} away. There is no danger. Pressure sensors, switches and mirrors with large angles come closer
+to the limit.
+
+\subsection{Corners}
+
+At a sharp inner corner the stress in a linear calculation is infinite. A finite element program returns a finite number
+which grows with every refinement of the mesh: it says something about the mesh and nothing about the corner. Real corners are
+round, by design or by the etch. For a round hole in a wide plate the stress at its rim is three times the applied one, and for a corner
+with the radius $r$ the factor falls roughly as $1/\sqrt r$. A drawn radius of a few micrometres costs nothing and is
+the cheapest protection there is.
+
+Metals are easier. They are checked with \eqref{eq:mises} against the yield strength, which for a thin film may be many times that of
+the bulk. Gold and aluminium, however, creep: under constant stress they
+give way slowly. This is why precise springs are made of silicon and not of metal.
+
+\begin{computebox}
+\Notebook{110} follows \cref{fig:buckling}a with finite elements and real anchors, and \notebook{540} pushes a
+bistable beam through. \Notebook{141} lets a beam peel off the ground and compares with measured adhesion.
+\Notebook{131} tests Weibull's law on published fracture data, and \notebook{511} applies it to a membrane.
+\end{computebox}
+
+\section*{Further reading}
+
+\textcite{TimoshenkoGere} is the classic on buckling. \textcite{Tas1996} explain stiction and its
+remedies clearly. \textcite{Fitzgerald2008} show how a strength measured on one shape is carried over to another.
+
+\begin{problems}
+\item \emph{A ruler.} A steel ruler, \SI{30}{\centi\metre} long, \SI{25}{\milli\metre} wide and
+  \SI{0.5}{\milli\metre} thick, stands upright with both ends free to turn. Then the critical force is $\pi^2EI/L^2$. Calculate it for
+  $E = \SI{200}{\giga\pascal}$ and try it.
+
+\item \emph{Stress from the note.} A clamped beam of polysilicon, \SI{300}{\micro\metre} long and
+  \SI{2}{\micro\metre} thick, should vibrate at \SI{190}{\kilo\hertz} without stress and is measured at
+  \SI{150}{\kilo\hertz}. What is its stress?
+
+\item \emph{Buckled height.} A bridge of \SI{500}{\micro\metre} with $h = \SI{2}{\micro\metre}$ has an axial
+  compression of \SI{12}{\mega\pascal}. How high does it stand?
+
+\item \emph{Stiff enough?} A cantilever of \SI{150}{\micro\metre} over a gap of \SI{2}{\micro\metre} shall free itself
+  at $\gamma = \SI{20}{\milli\joule\per\metre\squared}$. Which thickness does it need?
+
+\item \emph{Energy of a stop.} A plate on springs with $k = \SI{5.55}{\newton\per\metre}$ hits a stop after
+  \SI{1}{\micro\metre}. For which contact area can the energy of the springs overcome an adhesion of \SI{100}{\milli\joule\per\metre\squared}?
+
+\item \emph{Size.} Bars of \SI{20}{\micro\metre} length have a mean strength of \SI{2.7}{\giga\pascal} with
+  $m = 16$. What do you expect for bars of \SI{70}{\micro\metre} with the same section?
+
+\item \emph{Bending is kinder.} A cantilever with a force at its end has the surface stress $\sigma(x) =
+  \sigma_\mathrm{max}(1 - x/L)$. Show that its effective area in \eqref{eq:weibull} is $A/(m + 1)$.
+\end{problems}

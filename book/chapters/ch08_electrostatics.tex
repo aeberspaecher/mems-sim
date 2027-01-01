@@ -1,0 +1,212 @@
+\chapter{Forces of a voltage}\label{ch:electrostatics}
+
+Rub a balloon, and it sticks to the wall. The force that holds it is electrostatic, and in the world of our
+hands it is good for little more than such tricks. On a chip, where distances are a thousand times smaller, it is the
+favourite way to move things and to measure how far they moved. It needs nothing but two conductors and a
+gap. No special material, no heat, no current at rest.
+
+This chapter derives the force between charged plates from the energy, finds the voltage at which
+every gap closes by itself, and shows how comb fingers avoid it. At the end the same capacitor serves
+as a sensor, with the numbers of our accelerometer.
+
+\section{Two plates}\label{sec:plates_force}
+
+Everything in this chapter follows from the capacitance, as a function of position. For two
+parallel plates with the area $A$ and the distance $g$, much smaller than their size, it is
+\begin{equation}
+  C = \frac{\eps_0A}{g} .
+  \label{eq:plate_C}
+\end{equation}
+
+\subsection{Force from energy}
+
+A capacitor at the voltage $V$ holds the energy $\frac12CV^2$. Let one plate move by $\dd x$ in a direction in which
+$C$ grows by $\dd C$. Then the charge $CV$ grows by $V\dd C$, and the source delivers the energy $V\cdot V\dd C$. Half of it goes into the capacitor,
+$\frac12V^2\dd C$. The other half must be the mechanical work $F\,\dd x$:
+\begin{equation}
+  F = \frac12V^2\,\frac{\dd C}{\dd x} .
+  \label{eq:force_dC}
+\end{equation}
+This holds for conductors of any shape. The force always pulls towards larger capacitance, and since it goes with $V^2$,
+its direction does not depend on the sign of the voltage. For the two plates, with $x$ closing the gap,
+\begin{equation}
+  F = \frac{\eps_0AV^2}{2(g - x)^2} .
+  \label{eq:plate_force}
+\end{equation}
+
+Small gaps make the force large. A plate of $\SI{100}{\micro\metre}\times\SI{100}{\micro\metre}$ with a gap of
+\SI{2}{\micro\metre} is pulled by \SI{1.1}{\micro\newton} at \SI{10}{\volt}, more than two thousand times the weight of a
+\SI{2}{\micro\metre} film of its size. What limits the force is the breakdown of the gap. In a large gap air
+breaks down at \SI{3}{\volt\per\micro\metre}; in gaps of a few micrometres there are too few molecules to start an
+avalanche, and fields of ten times that are safe. Small gaps are good in two ways.
+
+\subsection{Pull-in}\label{sec:pullin}
+
+Hang one plate on a spring. The spring pulls back with $kx$, a straight line; the electric
+force \eqref{eq:plate_force} is a curve that bends upwards (\cref{fig:pullin}a). At a low voltage they cross twice. The first
+crossing is stable, the second is not. With a higher voltage the two crossings move towards each other, and at one voltage they meet. Beyond it
+there is no balance any more: the plate runs into the electrode. This is \emph{pull-in}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch08_pullin}
+  \caption{(a) Spring against electric force at 70, 100 and \SI{120}{\percent} of the pull-in voltage.
+    (b) Positions of balance. The upper branch is unstable; at a third of the gap the two meet.
+    (c) The resonance falls to zero on the way there.}
+  \label{fig:pullin}
+\end{figure}
+
+At the critical point force and slope of both are equal, $kx = F$ and $k = \dd F/\dd x = 2F/(g - x)$. Dividing one by the other
+gives $x = (g - x)/2$, so
+\begin{equation}
+  x_\mathrm{PI} = \frac g3 ,\qquad
+  V_\mathrm{PI} = \sqrt{\frac{8\,k\,g^3}{27\,\eps_0A}} .
+  \label{eq:pullin}
+\end{equation}
+A plate that closes its gap can use only the first third of it under control. This single result shapes half of all
+electrostatic devices. Mirrors need gaps three times as deep as they move, sensors must be read at low voltages, and
+switches use pull-in as the thing that makes them snap.
+
+For a beam clamped at both ends over an electrode the same happens, with a shape instead of a single
+displacement. \textcite{OsterbergSenturia1997} gave a closed formula, \eqref{eq:mtest} in the appendix, and turned it
+around: the pull-in voltages of a row of beams measure modulus and stress of the film.
+
+\subsection{The electric spring}
+
+Even far below pull-in the voltage changes the mechanics. Near rest the force \eqref{eq:plate_force} grows by
+$\eps_0AV^2x/g^3$ with the displacement, in the direction of the displacement. That is a spring with the wrong
+sign,
+\begin{equation}
+  k_\mathrm{el} = -\frac{\eps_0AV^2}{g^3} ,\qquad f = f_0\sqrt{1 + \frac{k_\mathrm{el}}{k}} .
+  \label{eq:softening}
+\end{equation}
+The resonance falls. Gyroscopes use this to bring two modes to the same frequency. With equal electrodes on both sides the forces cancel
+in the middle, but the springs add up. Then pull-in happens not at a displacement but when $\abs{k_\mathrm{el}}$ of both sides reaches $k$:
+\begin{equation}
+  V = \sqrt{\frac{k g^2}{2C_0}} ,\qquad C_0 = \frac{\eps_0A}{g}\ \text{per side.}
+  \label{eq:pullin_both}
+\end{equation}
+
+\section{Combs}\label{sec:combs}
+
+A way around pull-in is to let the plates slide past each other instead of towards each other. Then the gap
+stays, and the force no longer depends on the position.
+
+\subsection{The force of a comb}
+
+Two combs are pushed into each other like the fingers of two hands (\cref{fig:comb}). A finger with the height $t$
+dips by the overlap $\ell$ between its neighbours and has the gap $g$ on both sides, so its capacitance is $2\eps_0t\ell/g$. For
+$n$ fingers \eqref{eq:force_dC} gives
+\begin{equation}
+  F = n\,\frac{\eps_0t}{g}\,V^2 .
+  \label{eq:comb}
+\end{equation}
+The overlap has dropped out: the force is constant along the whole stroke. It is small. Fifty fingers of
+\SI{2}{\micro\metre} height and gap pull with \SI{0.40}{\micro\newton} at \SI{30}{\volt} by this formula.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch08_comb}
+  \caption{(a) Fingers of a comb drive from above. The capacitance grows with the overlap, so the force
+    pulls the moving comb in. (b) Potential around a thin finger in a cut across the comb, above a grounded
+    wafer, calculated. Much of the field runs outside of the gaps.}
+  \label{fig:comb}
+\end{figure}
+
+\subsection{Fields that bulge}
+
+For thin films \eqref{eq:comb} is too pessimistic. The field does not stop at the upper edge of a finger but bulges out above
+and below (\cref{fig:comb}b), and that adds capacitance. For fingers as high as wide and as far apart, over
+a wafer on ground, the field calculation gives \num{1.7} times the simple force. For fingers of \SI{25}{\micro\metre} height the
+correction is a few per cent. Capacitances in this book include it where the text says so.
+
+\subsection{Sideways}
+
+A finger in the middle of its two gaps is pulled equally to both sides. A little off the middle, the nearer side
+wins. Across the gaps each finger feels the negative spring of \eqref{eq:softening} twice, in all
+\begin{equation}
+  k_\mathrm{side} = -\frac{2n\,\eps_0t\ell}{g^3}\,V^2 ,
+  \label{eq:comb_side}
+\end{equation}
+and the suspension must be stiffer. Folded beams are, by the factor \eqref{eq:stiffness_ratio}. But when they are deflected
+far, this advantage shrinks, and a comb drive that works well at small strokes snaps sideways at a large one.
+
+\begin{example}{How far does a comb drive go?}\label{ex:comb}
+The comb above, with its bulging field, pulls with \SI{0.68}{\micro\newton} at \SI{30}{\volt}. On the folded springs of
+\cref{ex:folded} it moves a plate by only \SI{0.12}{\micro\metre}. With beams of \SI{200}{\micro\metre} the stiffness is
+\SI{0.64}{\newton\per\metre} and the way \SI{1.06}{\micro\metre}. Driven at resonance with $Q = 50$ it is fifty times
+farther. Combs are at their best in resonators, and the first was built for that purpose \parencite{Tang1989}.
+\end{example}
+
+\section{The capacitor as a ruler}\label{sec:capacitive_sensing}
+
+The same structure read backwards is a sensor: measure $C$, and you know the distance. This section follows the
+signal of our accelerometer down to single electrons.
+
+\subsection{Two capacitors are better than one}
+
+A moving finger between two fixed ones belongs to two capacitors. When it moves by $x$,
+\begin{equation}
+  C_{1,2} = \frac{\eps_0A}{g \mp x} ,\qquad
+  \Delta C = C_1 - C_2 \approx 2C_0\,\frac xg ,
+  \label{eq:differential}
+\end{equation}
+Anything that changes both of them, such as temperature or humidity, cancels in the difference. And for ideal plates
+\begin{equation}
+  \frac{C_1 - C_2}{C_1 + C_2} = \frac xg
+  \label{eq:ratio}
+\end{equation}
+is exact: the ratio is linear although each capacitor alone is not. Most capacitive sensors are built and read in this way.
+
+\begin{example}{The signal of the accelerometer}\label{ex:signal}
+Forty-two moving fingers, each between two fixed ones at a distance of \SI{1.3}{\micro\metre}, have about \SI{60}{\femto\farad} per side by
+the simple formula and $C_0 = \SI{96}{\femto\farad}$ with the bulging field. At \SI{1}{\gee} the mass
+moves by $x = \SI{0.35}{\nano\metre}$ (\cref{ch:small_machines}), so
+\begin{equation*}
+  \Delta C = 2\cdot\SI{96}{\femto\farad}\cdot\frac{0.35}{1300} = \SI{52}{\atto\farad} .
+\end{equation*}
+At \SI{1}{\volt} this is a charge of \SI{5.2e-17}{\coulomb}, some \num{330} electrons. It can be measured, because the measurement is
+repeated hundreds of thousands of times per second and averaged.
+
+The voltage for this must stay low. With \eqref{eq:pullin}, $k = \SI{5.55}{\newton\per\metre}$ and $\eps_0A/g = C_0$, one side alone pulls in at
+\SI{5.4}{\volt}; with both sides at the same voltage \eqref{eq:pullin_both} gives \SI{7.0}{\volt}.
+\end{example}
+
+\subsection{A voltage that imitates an acceleration}
+
+A sensor for airbags must prove at every start of the car that it still works. Nobody can shake the car for it. But a voltage
+on a few extra fingers pulls at the mass as an acceleration would, with $a = F/m$, and the output must answer. This
+\emph{self-test} checks mechanics and electronics in one go, and it is one reason why capacitive accelerometers won the market.
+
+\begin{computebox}
+\Notebook{300} draws \cref{fig:pullin} for a real plate, also in time, and computes fringing fields. \Notebook{301} builds
+comb drives and their correction factors. \Notebook{541} brings the M-TEST formula and finite elements together.
+\end{computebox}
+
+\section*{Further reading}
+
+\textcite[Chapters~6 and~7]{Senturia} treats energy, co-energy and pull-in with care. \textcite{Nathanson1967} described
+pull-in first. \textcite{Tang1989} introduced the comb drive.
+
+\begin{problems}
+\item \emph{Constant charge.} A plate is charged and then disconnected. How does the force depend on the gap? Does pull-in occur?
+
+\item \emph{Pull-in by hand.} A plate of $200\times\SI{200}{\micro\metre\squared}$ hangs on springs of \SI{2}{\newton\per\metre} over a gap
+  of \SI{2}{\micro\metre}. At which voltage does it pull in? At which voltage has its resonance
+  fallen by \SI{5}{\percent} (neglect the shift of the rest position)?
+
+\item \emph{Oxide.} An electrode carries \SI{0.6}{\micro\metre} of nitride with $\eps_\mathrm r = 7.5$. Show that the gap in
+  \eqref{eq:pullin} is to be replaced by $g + d/\eps_\mathrm r$. May such a plate move over the whole air gap under control?
+
+\item \emph{Bias and drive.} A comb is driven with $V = V_0 + v\cos\omega t$. Which frequencies does the force contain? Why does a designer choose
+  $V_0 \gg v$? How can two combs on opposite sides make the force exactly linear in $v$?
+
+\item \emph{Side stability.} The comb of \cref{ex:comb} has an overlap of \SI{20}{\micro\metre}. At \SI{30}{\volt}, how stiff must
+  the suspension be across the motion? Is that a problem for the folded spring with \SI{200}{\micro\metre}?
+
+\item \emph{Self-test.} Twelve cells with \SI{27}{\femto\farad} in total pull at the mass of \cref{ex:signal}, $m =
+  \SI{0.199}{\micro\gram}$, $g = \SI{1.3}{\micro\metre}$. Which voltage imitates \SI{20}{\gee}?
+
+\item \emph{Work of the battery.} In the derivation of \eqref{eq:force_dC} half of the energy of the source becomes mechanical. Repeat it for a
+  capacitor that is charged and disconnected, and show that the force is the same for the same charge.
+\end{problems}

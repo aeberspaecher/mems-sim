@@ -1,0 +1,22 @@
+\solchapter{14}{No two chips are equal}
+
+\sol{14.1}{Adding up}
+$\sqrt{16 + 4 + 1 + 1} = 4.7$. With the first halved $\sqrt{4 + 4 + 1 + 1} = 3.2$, a third less. Without the last two $\sqrt{20} = 4.5$, \SI{5}{\percent} less. Work on the small ones is wasted.
+
+\sol{14.2}{Pressure sensor}
+The side contributes $2\cdot\SI{1}{\percent}$, the thickness $2\cdot\SI{2.5}{\percent}$. Together $\sqrt{4 + 25} = \SI{5.4}{\percent}$ as $3\sigma$. The influences are $4/29 = \SI{14}{\percent}$ and $25/29 = \SI{86}{\percent}$.
+
+\sol{14.3}{Pull-in}
+Up and down $k \propto wt^3$, so $V \propto \sqrt{kg^3} \propto w^{1/2}t^{3/2}g^{3/2}$. With $\pm0.15$ of \SI{2}{\micro\metre} for width and thickness and $\pm0.25$ of \SI{2}{\micro\metre} for the oxide that makes the gap, the shares are \num{3.8}, \num{11} and \SI{19}{\percent}. The gap matters most. In the variance
+it has three quarters.
+
+\sol{14.4}{Dice}
+From \eqref{eq:binomial} $N = p(1 - p)/\sigma_p^2 = 0.99\cdot0.01/10^{-6} = \num{9900}$.
+
+\sol{14.5}{Product of errors}
+$\operatorname{Var}(ab) = \operatorname{E}[a^2]\operatorname{E}[b^2] = 1$. If $a$ is known, the mean of $y$ is $a\cdot0 = 0$ for every $a$. Its variance is zero, and so is the first index, although $a$ is as guilty as anybody. With interactions the index is 1: if $b$ is known, all the scatter that remains
+comes from $a$. The same is true for $b$, so these indices add up to 2 and not to 1.
+
+\sol{14.6}{A spare resonator}
+The common part cancels in the ratio. What remains is $\sqrt2\cdot\SI{0.2}{\percent} = \SI{0.28}{\percent}$. Let only one of the two feel the quantity of interest: one on folded springs and one on straight beams make a stress gauge, and straight beams held by a frame of another material make a
+thermometer. The ratio shows the signal, and the line width drops out.

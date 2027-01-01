@@ -1,0 +1,26 @@
+\solchapter{18}{Gyroscopes}
+
+\sol{18.1}{The merry-go-round}
+$\Omega = 2\pi/\SI{6}{\second} = \SI{1.05}{\per\second}$, and $2mv\Omega = \SI{147}{\newton}$. This is a fifth of the person's weight, to the side. One has to lean against it.
+
+\sol{18.2}{The factor 0.54}
+The forces at $\omega_\mathrm d \pm \omega$ have the distances $\Delta\omega \mp \omega$ from the sense resonance. By \eqref{eq:gyro_response} their answers add to
+\begin{equation*}
+  \frac12\left(\frac1{\Delta\omega - \omega} + \frac1{\Delta\omega + \omega}\right) = \frac{\Delta\omega}{\Delta\omega^2 - \omega^2} .
+\end{equation*}
+It has grown by $\sqrt2$ against $1/\Delta\omega$ at $\omega^2 = \Delta\omega^2(1 - 1/\sqrt2)$, $\omega = 0.54\,\Delta\omega$.
+
+\sol{18.3}{Matched modes}
+At resonance the response is $Q$ times the static one. With the sense mass $m_\mathrm s = k/\omega_\mathrm d^2$ and the force $2\lambda m_\mathrm s\omega_\mathrm dX\Omega$,
+\begin{equation*}
+  Y = Q\,\frac{2\lambda m_\mathrm s\omega_\mathrm dX\Omega}{m_\mathrm s\omega_\mathrm d^2} = \frac{2\lambda XQ}{\omega_\mathrm d}\,\Omega .
+\end{equation*}
+The amplitude of a resonator follows a change with the time $2Q/\omega_\mathrm d$, which means a bandwidth of $\omega_\mathrm d/(2Q)$ or $f_\mathrm d/(2Q)$ in hertz. Here it is \SI{0.75}{\hertz}, against \SI{108}{\hertz} at a distance of \SI{200}{\hertz}. The signal is $2Q\Delta f/f_\mathrm d = 270$ times larger. The product
+of both is about the same. Matched modes need a control loop that wins the bandwidth back.
+
+\sol{18.4}{Crystal}
+Along $x$ and $y$ the crystal is equal, before and after the turn. Both modes change together by $\sqrt{130/169} = 0.88$ and keep their ratio. At \hkl{110} the modulus has a maximum, so its slope there is zero: one degree changes nothing to first order. In numbers it is a thousandth of the difference of the moduli. Misalignment of the
+wafer is harmless here for the frequencies.
+
+\sol{18.5}{Level}
+$k_{xy}/k = 10/\num{2.7e6} = 3.7\cdot10^{-6}$. No lithography delivers this, so the coupling must be cancelled by symmetry and by a voltage. Of the remaining \SI{10}{\degree\per\second} a thousandth may get through: the phase must be right within \SI{1}{\milli\radian}, \ang{0.06}.

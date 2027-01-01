@@ -1,0 +1,257 @@
+\chapter{Beams and springs}\label{ch:beams}
+
+There are no coil springs on a chip, no hinges and no ball bearings. Everything that
+moves is held by beams, thin strips of the same film as the moving part, and it moves because they
+bend. So the theory of bending beams, worked out by Euler and the Bernoullis around 1750,
+is the daily bread of the MEMS designer. It is also unusually good here: beams on a
+chip are long and slender, and their deflections are tiny.
+
+This chapter derives the stiffness of a beam, uses it for the four or five springs that
+occur again and again, and explains how to hold a plate so that it moves in one
+direction only. The results fit on half a page (\cref{app:formulas}), and the rest of the book
+uses them everywhere.
+
+\section{How a beam bends}\label{sec:bending}
+
+Bend a strip of rubber and its outer side gets longer, its inner side shorter. Somewhere
+in between lies a line that keeps its length. This picture, with Hooke's law added, is
+the whole theory.
+
+\subsection{Curvature and moment}
+
+Let the middle line of the beam be bent to a circle of the radius $R$. A fibre at the
+distance $\zeta$ outside of it is longer by the factor $1 + \zeta/R$, so its strain is $\zeta/R$
+and its stress $E\zeta/R$. The stresses above and below the middle line have opposite signs.
+Their sum is zero, but they have a moment,
+\begin{equation}
+  M = \int \frac{E\zeta}{R}\,\zeta\,\dd A = \frac{EI}{R} ,\qquad
+  I = \int\zeta^2\,\dd A .
+  \label{eq:moment_curvature}
+\end{equation}
+The \emph{second moment of area} $I$ holds the whole influence of the cross section. For
+a rectangle that bends across its width $w$, as a beam does that moves in the plane of the wafer,
+\begin{equation}
+  I = \frac{t\,w^3}{12} ,
+  \label{eq:I}
+\end{equation}
+and for a motion up and down $I = wt^3/12$: always the cube of the dimension along the
+motion. Twice the width gives eight times the stiffness. No other formula in this book has
+so many consequences.
+
+For small slopes the curvature $1/R$ is the second derivative of the deflection $u(x)$, and
+\eqref{eq:moment_curvature} becomes
+\begin{equation}
+  EI\,u''(x) = M(x) .
+  \label{eq:beam}
+\end{equation}
+The largest stress is found at the surface, $\zeta = w/2$:
+\begin{equation}
+  \sigma_\mathrm{max} = \frac{M}{I}\,\frac w2 .
+  \label{eq:bending_stress}
+\end{equation}
+
+\subsection{The cantilever}
+
+Clamp a beam at $x = 0$ and push its free end with the force $F$. At the distance $x$ from the clamp the
+lever is $L - x$, so $M = F(L - x)$. Integrating \eqref{eq:beam} twice with $u(0) = u'(0) = 0$
+gives
+\begin{equation}
+  u(x) = \frac{F}{EI}\left(\frac{Lx^2}{2} - \frac{x^3}{6}\right) ,\qquad
+  u(L) = \frac{FL^3}{3EI} .
+  \label{eq:cantilever}
+\end{equation}
+The stiffness at the tip is $k = 3EI/L^3$, and the end turns by the angle $FL^2/(2EI)$.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch04_beams}
+  \caption{Three ways to hold a beam, the moment along it, and the stiffness that follows. (a)
+    Cantilever. (b) Guided beam, whose end moves but does not turn. (c) Beam clamped at both
+    ends and pushed in the middle: two guided beams of half the length, back to back.}
+  \label{fig:beams}
+\end{figure}
+
+\subsection{The guided beam}
+
+In most springs the end of the beam is fixed to a plate that moves without turning. The beam
+takes the shape of an S (\cref{fig:beams}b). By symmetry its middle carries no moment: there
+the S has its turning point. So each half is a cantilever of the length $L/2$ that carries the full force
+and gives half of the deflection,
+\begin{equation}
+  u = 2\,\frac{F(L/2)^3}{3EI} = \frac{FL^3}{12EI} ,\qquad k = \frac{12EI}{L^3} .
+  \label{eq:guided}
+\end{equation}
+A guided beam is four times as stiff as a cantilever. Its largest moment, at both ends, is $FL/2$; with
+\eqref{eq:bending_stress} a deflection $u$ costs the stress
+\begin{equation}
+  \sigma_\mathrm{max} = \frac{3Ewu}{L^2} .
+  \label{eq:guided_stress}
+\end{equation}
+By the same argument a beam that is clamped at both ends and pushed in its middle consists
+of two guided beams side by side, each of the length $L/2$. Its stiffness is $2\times12EI/(L/2)^3 =
+192EI/L^3$.
+
+\begin{example}{A cantilever in numbers}\label{ex:cantilever}
+A beam of polysilicon is $L = \SI{200}{\micro\metre}$ long, $w = \SI{10}{\micro\metre}$ wide
+and $t = \SI{2}{\micro\metre}$ thick and bends up and down. $I = wt^3/12 =
+\SI{6.67}{\micro\metre^4}$ and $k = 3EI/L^3 = \SI{0.40}{\newton\per\metre}$. A force of
+\SI{1}{\micro\newton}, the weight of a grain of sand of \SI{0.4}{\milli\metre}, bends its end by
+\SI{2.5}{\micro\metre}. Under its own weight it sags by only $\rho gtwL^4/(8EI) =
+\SI{0.09}{\nano\metre}$: gravity does not exist for this beam.
+\end{example}
+
+\section{Springs for a plate}\label{sec:springs}
+
+A plate should move in one direction and stay stiff in all others. Arranging a few beams
+in the right way does this. The rules for combining them are those of resistors,
+turned around.
+
+\subsection{Side by side and one after the other}
+
+Springs side by side share the force and have the same deflection: their stiffnesses add up. Springs one
+after the other carry the same force, and their deflections add up, so the
+inverse stiffnesses do:
+\begin{equation}
+  k_\mathrm{parallel} = k_1 + k_2 ,\qquad
+  \frac1{k_\mathrm{series}} = \frac1{k_1} + \frac1{k_2} .
+  \label{eq:combine}
+\end{equation}
+
+\subsection{Four straight beams}
+
+The simplest suspension holds a plate by four straight beams, two at each side. All four
+are guided, so $k = 48EI/L^3$. It is stiff against all other motions. Its flaw is hidden:
+the beams run from anchor to anchor, with the plate in between. Film stress cannot escape, and it
+adds to the stiffness or takes from it (\cref{ch:limits}). When the plate moves far, the beams must also get longer,
+and the spring hardens.
+
+\subsection{The folded spring}
+
+Fold each beam back (\cref{fig:springs}). From the anchor a first beam runs outwards to a small
+crossbar, the \emph{truss}, and a second one runs back to the plate. The truss floats. When the plate moves by
+$u$, the truss moves by $u/2$, and each beam takes half. Two guided beams in series have
+$6EI/L^3$, and four such pairs in parallel carry the plate:
+\begin{equation}
+  k = \frac{24EI}{L^3} = \frac{2Etw^3}{L^3} .
+  \label{eq:folded}
+\end{equation}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch04_springs}
+  \caption{Suspensions of a plate, at rest (dashed) and displaced (blue). (a) Four
+    straight beams. (b) Folded beams: the truss moves half as far as the plate. (c) Stiffness
+    of both against the residual stress of the film. The straight beams are tuned
+    by it, the folded ones are not.}
+  \label{fig:springs}
+\end{figure}
+
+If the film wants to expand, both beams of a pair get longer by the same amount, and the truss just moves
+outwards. The stress is gone. The spring also stays linear over a wide range, since nothing needs to
+stretch. \textcite{Tang1989} used it for the first resonators with comb drives, and it has been the standard ever
+since.
+
+\begin{example}{The spring of the accelerometer}\label{ex:folded}
+Our accelerometer has four folded springs of polysilicon with $L = \SI{97}{\micro\metre}$ and $w
+= t = \SI{2}{\micro\metre}$. \Cref{eq:folded} gives
+\begin{equation*}
+  k = \frac{2\cdot\SI{160}{\giga\pascal}\cdot\SI{2}{\micro\metre}\cdot(\SI{2}{\micro\metre})^3}
+  {(\SI{97}{\micro\metre})^3} = \SI{5.6}{\newton\per\metre} .
+\end{equation*}
+A model of all beams, including the truss, gives 5.55. A published value for an early
+commercial sensor of this kind is about 5.6 \parencite{MIT6777}; the length was chosen to meet it. With the mass of
+\SI{0.199}{\micro\gram} the resonance is $\sqrt{k/m}/2\pi = \SI{26.6}{\kilo\hertz}$.
+\end{example}
+
+\subsection{How much stiffer sideways?}
+
+Push the same plate along its beams instead of across them. Each straight beam is now pulled or pressed as
+a bar, with $EA/L$. The ratio to the bending stiffness is
+\begin{equation}
+  \frac{EA/L}{12EI/L^3} = \frac{L^2}{w^2} ,
+  \label{eq:stiffness_ratio}
+\end{equation}
+more than two thousand for the beams of \cref{ex:folded}. Up and down, the ratio is $t^2/w^2$:
+one for a square beam, and \num{39} for the beam of $4\times\SI{25}{\micro\metre\squared}$ of the SOI process in
+\cref{ch:fabrication}. This is why films make poor guides against vertical motion, and why thick
+silicon is worth its price.
+
+\section{Twist}\label{sec:torsion}
+
+Mirrors tilt on two thin bars that twist. A bar of the length $L$ under a torque $T$ turns by
+\begin{equation}
+  \theta = \frac{TL}{GJ} .
+  \label{eq:torsion}
+\end{equation}
+For a round bar $J$ is the polar moment $\pi r^4/2$. A rectangular section does not stay flat when it twists, and
+Saint-Venant's theory replaces $J$ by a series, which a simple fit gives to half a per cent:
+\begin{equation}
+  J \approx \frac{a b^3}{3}\left[1 - 0.63\,\frac ba\left(1 - \frac{b^4}{12a^4}\right)\right]
+  ,\qquad a \ge b .
+  \label{eq:torsion_constant}
+\end{equation}
+Again the cube of the smaller side counts.
+
+Two torsion bars of polysilicon with $L = \SI{50}{\micro\metre}$ and a section of $2\times\SI{2}{\micro\metre\squared}$
+have $J = \SI{2.25}{\micro\metre^4}$ and together the stiffness $2GJ/L =
+\SI{5.9e-9}{\newton\metre}$ per radian. A force of \SI{1}{\micro\newton} at a lever of
+\SI{100}{\micro\metre} tilts the mirror by about \ang{1}.
+
+\section{Where the simple theory ends}\label{sec:beam_limits}
+
+The formulas above leave out four things, each with a simple test.
+
+\emph{Shear.} A short, high beam is also sheared. The error is of the order of $(h/L)^2$, with the
+dimension $h$ along the motion: \SI{1}{\percent} at a ratio of ten. For a guided beam the deflection
+grows by the factor $1 + \frac{12}{5}(1 + \nu)\,h^2/L^2$ (\cref{pr:shear}).
+
+\emph{Soft anchors.} A clamp that does not turn at all exists on paper only. The film bends a
+little at the post, as if the beam were longer by a part of its thickness.
+
+\emph{Wide beams.} A beam much wider than thick cannot bow across its width, and behaves as a plate:
+$E$ becomes $E/(1 - \nu^2)$.
+
+\emph{Large deflections.} A beam between two fixed ends must stretch in order to bend, and this costs
+force as soon as the deflection reaches its thickness (\cref{sec:stretching}). A cantilever
+is free of this problem. Its linear theory holds until the end turns by some ten degrees.
+
+Within these limits the numbers by hand are good to a few per cent, as \cref{ch:finite_elements} will
+show by comparison with the full theory of elasticity.
+
+\begin{computebox}
+\Notebook{100} compares crab legs, folded beams and serpentines by formula, beam model and finite elements.
+\Notebook{101} designs a folded-beam resonator for \SI{30}{\kilo\hertz}. \Notebook{110} produces
+\cref{fig:springs}c for real dimensions, and \notebook{010} builds devices from springs, plates and
+combs as named parts.
+\end{computebox}
+
+\section*{Further reading}
+
+\textcite{Roark} is the collection of formulas on the desk of every mechanical engineer, and most
+questions about beams are answered there. \textcite[Chapter~9]{Senturia} derives beams
+with residual stress. \textcite{Tang1989} is the paper that introduced the folded beam and the comb drive.
+
+\begin{problems}
+\item \emph{Energy instead of integration.} The bending energy of a beam is $U = \int M^2/(2EI)\,\dd x$.
+  Castigliano's theorem says that the deflection under a force is $\partial U/\partial F$. Derive the
+  stiffness of the cantilever in this way.
+
+\item\label{pr:sag} \emph{Sagging under a distributed load.} A cantilever carries the load $q$ per length. Show that its
+  end moves by $qL^4/(8EI)$. Which load does an acceleration $a$ cause?
+
+\item \emph{A target.} A plate of \SI{1}{\micro\gram} shall have a resonance of
+  \SI{10}{\kilo\hertz} on four folded springs with $w = t = \SI{2}{\micro\metre}$. How long must the beams be?
+
+\item \emph{Crab leg.} An L-shaped spring has two legs of equal length $L$ and stiffness $EI$. It is clamped at
+  one end; the other end is fixed to a plate that does not turn. Show with the energy method that it has $k_x = k_y =
+  7.5\,EI/L^3$ and a coupling $k_{xy} = 4.5\,EI/L^3$. Why do four such springs around a
+  plate not push it sideways?
+
+\item\label{pr:shear} \emph{Shear.} In a beam of rectangular section a side force $F$ adds the slope
+  $6F/(5GA)$. Derive the factor $1 + \frac{12}{5}(1 + \nu)h^2/L^2$ for the guided beam.
+  How large is it for the accelerometer?
+
+\item \emph{Equal stiffness, less scatter.} Two folded springs have the same stiffness, one with $w =
+  \SI{2}{\micro\metre}$ and one with $w = \SI{3}{\micro\metre}$. How do their lengths compare? By how much does
+  the stiffness of each change if the lines come out \SI{0.1}{\micro\metre} narrower?
+\end{problems}

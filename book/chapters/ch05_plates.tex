@@ -1,0 +1,214 @@
+\chapter{Plates and membranes}\label{ch:plates}
+
+A drum and a dinner plate are both round and thin, and both can be made to sound. But the
+drumskin is held by its tension, and it would hang limp without it, while the plate is
+stiff by itself. Both occur on chips. The membrane of a pressure sensor is a plate; a film of
+nitride a tenth of a micrometre thick is a drumskin; and many devices lie in
+between.
+
+This chapter extends the bending of beams to two directions. It gives the deflection and the
+stress of a plate under pressure, the two results on which every pressure sensor
+rests, then adds tension and large deflections, and ends with plates that consist of several films.
+
+\section{Bending in two directions}\label{sec:plate_theory}
+
+A beam that bends is free to bow the other way across its width. A plate is not, and it bends
+in both directions at once. Apart from this, the picture of the stretched and pressed fibres stays the same.
+
+\subsection{The stiffness of a plate}
+
+Let $w(x, y)$ be the deflection, with the curvatures $\kappa_x = -\partial_x^2w$ and
+$\kappa_y = -\partial_y^2w$. A layer at the height $\zeta$ above the middle has the strains
+$\zeta\kappa_x$ and $\zeta\kappa_y$. Hooke's law with a free surface, $\sigma_z = 0$, turns them into stresses, and the moments per
+width follow by integration over the thickness as in \eqref{eq:moment_curvature}:
+\begin{equation}
+  M_x = D(\kappa_x + \nu\kappa_y) ,\qquad M_y = D(\kappa_y + \nu\kappa_x) ,\qquad
+  D = \frac{Et^3}{12(1 - \nu^2)} .
+  \label{eq:plate_D}
+\end{equation}
+The \emph{bending stiffness} $D$ plays the role of $EI$, per width, with the small factor
+$1/(1 - \nu^2)$ for the hindered bowing. The balance of forces on a small piece of the plate
+under the pressure $p$ and, if there is one, a tension $N = \sigma t$ per width then gives
+\begin{equation}
+  D\,\nabla^4 w - N\,\nabla^2 w = p .
+  \label{eq:plate}
+\end{equation}
+
+\subsection{Round and square plates under pressure}
+
+For a round plate of the radius $R$ with a clamped edge the solution is a polynomial. Without tension,
+\begin{equation}
+  w(r) = \frac{pR^4}{64D}\left(1 - \frac{r^2}{R^2}\right)^2 ,
+  \label{eq:round_plate}
+\end{equation}
+as one can check by inserting it (\cref{pr:round}). For a square plate no closed formula
+exists. The series of \textcite{TimoshenkoWoinowsky} give, for a clamped square of the side $a$, the
+deflection in the middle and the largest stress,
+\begin{equation}
+  w_0 = 0.00126\,\frac{pa^4}{D} ,\qquad
+  \sigma_\mathrm{max} = 0.308\,p\,\frac{a^2}{t^2} .
+  \label{eq:square_plate}
+\end{equation}
+The largest stress sits at the surface in the middle of each edge (\cref{fig:plate}). The upper surface,
+if the pressure comes from above, is stretched at the edge and pressed in the centre, where the stress is
+less than half as large. Between them it passes through zero.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch05_plate}
+  \caption{A square membrane of silicon, \SI{1}{\milli\metre} wide and \SI{20}{\micro\metre}
+    thick, under \SI{1}{\bar} from above, calculated. (a) Deflection. (b) Stress along $x$ at the
+    upper surface. (c) Both along the middle line. The resistors of a pressure sensor belong at the red
+    edges.}
+  \label{fig:plate}
+\end{figure}
+
+Two things deserve attention. The stress depends on the \emph{ratio} $a/t$ only; the
+deflection depends on the size as well. And \eqref{eq:square_plate} contains no property of the material in the stress: a
+membrane of glass and one of silicon feel the same stress under the same pressure.
+
+\begin{example}{A pressure sensor}\label{ex:membrane}
+A silicon membrane with $a = \SI{1}{\milli\metre}$ and $t = \SI{20}{\micro\metre}$ carries
+\SI{1}{\bar}, \SI{e5}{\pascal}. With $E = \SI{169}{\giga\pascal}$ and $\nu =
+0.064$, $D = \SI{1.13e-4}{\newton\metre}$, and so $w_0 = \SI{1.1}{\micro\metre}$ and
+$\sigma_\mathrm{max} = 0.308\cdot\SI{0.1}{\mega\pascal}\cdot2500 = \SI{77}{\mega\pascal}$. Finite
+elements with the true crystal give \SI{1.22}{\micro\metre} and \SI{79}{\mega\pascal}. The
+deflection by hand is too small because silicon is softer at \ang{45}, which
+$E$ along \hkl{110} ignores.
+\end{example}
+
+\section{When tension takes over}\label{sec:membrane}
+
+Now pull the edge of the plate outwards. The term $N\nabla^2w$ in \eqref{eq:plate} resists
+the deflection like the skin of a drum. Comparing it with the bending term for a shape of the size $a$ gives the number
+that decides,
+\begin{equation}
+  \frac{Na^2}{D} = 12(1 - \nu^2)\,\frac{\sigma}{E}\,\frac{a^2}{t^2} .
+  \label{eq:tension_number}
+\end{equation}
+For values much below ten the plate is a plate. Far above a hundred it is a \emph{membrane} in the strict
+sense, and its thickness enters through the tension only. In the
+middle of a round membrane $w_0 = pR^2/(4\sigma t)$.
+
+A nitride film of \SI{100}{\nano\metre} over \SI{500}{\micro\metre} with \SI{200}{\mega\pascal}
+has $Na^2/D = \num{2e5}$: a perfect drum. The sensor of \cref{ex:membrane} would need \SI{56}{\mega\pascal} to
+come to ten. This is why pressure sensors are made of thick crystal and not of films: the
+signal shall depend on the geometry, not on the history of the furnace.
+
+\section{Large deflections}\label{sec:stretching}
+
+Equation \eqref{eq:plate} is linear: twice the pressure gives twice the deflection. That ends
+when the deflection comes near the thickness, much earlier than one might think.
+
+\subsection{Why bending needs stretching}
+
+A flat sheet cannot be bent into a bowl without stretching; anybody who has tried to wrap a ball
+knows it. The same holds for a beam between two fixed ends, where the
+reason is easy to see. Take the shape $u = \frac{u_0}{2}(1 - \cos2\pi x/L)$. The curved line is longer than the
+straight one by
+\begin{equation}
+  \Delta L = \frac12\int_0^L u'^2\,\dd x = \frac{\pi^2u_0^2}{4L} .
+  \label{eq:stretch}
+\end{equation}
+The strain $\Delta L/L$ stores the energy $\frac12EAL(\Delta L/L)^2$, which grows
+with $u_0^4$, next to the bending energy that grows with $u_0^2$. Their derivative is the force,
+\begin{equation}
+  F = k u_0 + k_3u_0^3 ,\qquad k = \frac{2\pi^4EI}{L^3} ,\quad
+  k_3 = \frac{\pi^4EA}{8L^3} ,\quad \frac{k_3}{k} = \frac{3}{4h^2} ,
+  \label{eq:cubic}
+\end{equation}
+with the thickness $h$ of the beam along the motion. The guess of the shape costs little:
+$2\pi^4 = 195$ instead of the exact 192.
+
+The limit of linear theory is therefore the \emph{thickness}, not the length. At $u_0 =
+1.15\,h$ the force is twice the linear one. At a fifth of the thickness the error is \SI{3}{\percent}.
+
+\subsection{Plates}
+
+The same balance holds for plates. For a round one with a fixed edge and $\nu = 0.3$,
+\begin{equation}
+  \frac{pR^4}{Et^4} = 5.86\,\frac{w_0}{t} + 2.86\left(\frac{w_0}{t}\right)^3
+  \label{eq:round_large}
+\end{equation}
+\parencite{Roark}. The first term is \eqref{eq:round_plate}; the second is the
+balloon. \Cref{fig:large} compares such a formula for the square plate with a numerical solution. A designer of a pressure sensor keeps the
+deflection below about a fifth of the thickness, because a curved
+characteristic is a nuisance in the electronics.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch05_large}
+  \caption{(a) Force against deflection in the middle of a beam clamped at both ends. Above a quarter
+    of the thickness the stretching counts. (b) The same for a clamped square plate under
+    pressure: linear theory, a balloon without bending stiffness, and the numerical
+    solution, which passes from one to the other.}
+  \label{fig:large}
+\end{figure}
+
+\section{Plates of several films}\label{sec:laminates}
+
+Real membranes carry films: oxide, nitride, metal, or a piezoelectric layer that shall bend
+them. All films bend together, and the theory needs only two changes.
+
+First, the surface without strain, the \emph{neutral plane}, moves towards the stiffer films. With
+$E_i' = E_i/(1 - \nu_i^2)$ and the middle $z_i$ of each film,
+\begin{equation}
+  z_0 = \frac{\sum E_i't_iz_i}{\sum E_i't_i} .
+  \label{eq:neutral}
+\end{equation}
+Second, the bending stiffness is the sum
+\begin{equation}
+  D = \sum_i E_i'\left[\frac{t_i^3}{12} + t_i(z_i - z_0)^2\right] .
+  \label{eq:laminate_D}
+\end{equation}
+A film that is far from the neutral plane counts with the square of the distance.
+
+If one film has the stress $\sigma_i$, it exerts the moment $\sigma_it_i(z_i - z_0)$ per width and bends a
+free plate with the curvature $M/D$. Everything that bends a stack on purpose or by accident is this
+formula: the wafer of Stoney in \cref{ch:materials}, a bimetal strip, and the
+piezoelectric actuator of \cref{ch:piezo}.
+
+\begin{example}{A mirror with a coat}\label{ex:coat}
+A plate of silicon, \SI{10}{\micro\metre} thick, gets \SI{0.1}{\micro\metre} of gold with
+\SI{50}{\mega\pascal} of tension to reflect light. The neutral plane stays near the middle of the silicon,
+so the lever is \SI{5.05}{\micro\metre} and the moment \SI{25}{\micro\newton} per width. Bending is equal
+in both directions, so the stiffness is $Et^3/[12(1 - \nu)]$, \SI{1.5e-5}{\newton\metre} with $E/(1 - \nu) =
+\SI{180}{\giga\pascal}$. The radius is $D/M = \SI{0.59}{\metre}$. Over a mirror of
+\SI{1}{\milli\metre} the rim stands \SI{0.21}{\micro\metre} higher than the middle, a third of a
+wavelength of red light. That is too much for a good mirror, and so mirrors are coated on both sides
+or made thicker: the radius grows with the square of the thickness.
+\end{example}
+
+\begin{computebox}
+\Notebook{120} solves plates with any outline and any stack of films and compares them with the
+tables of Timoshenko. \Notebook{132} follows plates to large deflections and beyond buckling, and
+\notebook{140} does the same for beams.
+\end{computebox}
+
+\section*{Further reading}
+
+\textcite{TimoshenkoWoinowsky} remains the standard work on plates; its tables are used
+in this chapter. \textcite{Roark} lists formulas for nearly every shape and support.
+
+\begin{problems}
+\item\label{pr:round} \emph{The round plate.} For a deflection that depends on $r$ only, $\nabla^2w =
+  \frac1r(rw')'$. Show that \eqref{eq:round_plate} solves $D\nabla^4w = p$ and has a
+  clamped edge. Find the largest stress at the edge.
+
+\item \emph{Round against square.} Which round plate has the same area as a square one of the side $a$? Compare deflection
+  and largest stress of the two.
+
+\item \emph{Designing a membrane.} A sensor for \SI{10}{\bar} shall have
+  \SI{100}{\mega\pascal} at the edge of a square membrane of \SI{15}{\micro\metre}. How wide is it, and how large is the
+  deflection compared with the thickness?
+
+\item \emph{Drum or plate?} A microphone has a round membrane of polysilicon, \SI{1}{\micro\metre} thick and \SI{1}{\milli\metre} in
+  diameter, with \SI{20}{\mega\pascal} of tension. Is it a plate or a drum? How far
+  does its middle move for a loud voice, \SI{1}{\pascal}?
+
+\item \emph{Stretching.} Derive \eqref{eq:cubic} from the energies. At which deflection is a beam with
+  $h = \SI{2}{\micro\metre}$ \SI{10}{\percent} stiffer than in linear theory?
+
+\item \emph{Two films.} A plate consists of \SI{1}{\micro\metre} of silicon and \SI{1}{\micro\metre} of
+  silicon dioxide. Where is its neutral plane? How much softer is it than \SI{2}{\micro\metre} of silicon?
+\end{problems}

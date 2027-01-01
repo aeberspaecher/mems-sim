@@ -677,7 +677,7 @@ class PiezoMirror(Device):
     vanes of a pinwheel. A meander spring joins the tip of each to the rim of
     the mirror. Opposite actuators driven against each other tilt it.
 
-    The arrangement follows Meinel et al., Micromachines 2020
+    The arrangement follows Meinel et al., Sensors 2020
     (PMC7698969): mirror of 700 µm, four actuators, S-shaped springs, 18.5 µm
     of silicon. That paper does not give the length and width of the
     actuators and springs. The defaults were fitted to three simulated

@@ -1,0 +1,105 @@
+\chapter{Formulas and data}\label{app:formulas}
+
+\section*{Springs}
+
+$h$ is the dimension of the beam along the motion, $b$ the other one, $I = bh^3/12$, $A = bh$.
+
+\noindent\begin{tabularx}{\linewidth}{@{}Xll@{}}
+\toprule
+Spring & Stiffness & Largest stress at the deflection $u$ \\
+\midrule
+Cantilever, force at the end & $3EI/L^3$ & $3Ehu/(2L^2)$ \\
+Guided beam & $12EI/L^3$ & $3Ehu/L^2$ \\
+Clamped at both ends, force in the middle & $192EI/L^3$ & $12Ehu/L^2$ \\
+Plate on four straight beams & $48EI/L^3$ & $3Ehu/L^2$ \\
+Plate on four folded springs & $24EI/L^3$ & $3Ehu/(2L^2)$ \\
+Bar, pulled & $EA/L$ & $Eu/L$ \\
+Torsion bar & $GJ/L$ per radian, \eqref{eq:torsion_constant} & \\
+\bottomrule
+\end{tabularx}
+
+\section*{Plates under the pressure $p$}
+
+$D = Et^3/[12(1 - \nu^2)]$.
+
+\noindent\begin{tabularx}{\linewidth}{@{}Xlll@{}}
+\toprule
+Plate & Deflection of the middle & Largest stress & Lowest frequency \\
+\midrule
+Clamped, round, radius $R$ & $pR^4/(64D)$ & $\frac34\,pR^2/t^2$ & $\frac{10.22}{2\pi R^2}\sqrt{D/\rho t}$ \\[4pt]
+Clamped, square, side $a$ & $0.00126\,pa^4/D$ & $0.308\,pa^2/t^2$ & $\frac{35.99}{2\pi a^2}\sqrt{D/\rho t}$ \\[4pt]
+Round membrane, stress $\sigma$ & $pR^2/(4\sigma t)$ & & $\frac{2.405}{2\pi R}\sqrt{\sigma/\rho}$ \\
+\bottomrule
+\end{tabularx}
+
+\section*{Limits}
+
+\noindent\begin{tabularx}{\linewidth}{@{}Xl@{}}
+\toprule
+Critical compression of a clamped beam & $\sigma_\mathrm c = \pi^2Eh^2/(3L^2)$ \\
+Critical compression of a clamped square plate, equal in both directions & $\sigma_\mathrm c = 5.30\,\pi^2D/(a^2t)$ \\
+Longest cantilever that does not stick & $L = (3Et^3g^2/8\gamma)^{1/4}$ \\
+Linear theory of a clamped beam & deflection below $h/5$ for \SI{3}{\percent} of error \\
+Probability of fracture & $1 - \exp[-(\sigma/\sigma_0)^mA/A_0]$ \\
+\bottomrule
+\end{tabularx}
+
+\section*{Transducers}
+
+\noindent\begin{tabularx}{\linewidth}{@{}Xl@{}}
+\toprule
+Force of a capacitor & $\frac12V^2\,\dd C/\dd x$ \\
+Pull-in of a plate on a spring & $x = g/3$, $V = \sqrt{8kg^3/(27\eps_0A)}$ \\
+Electric spring of a closing gap & $-\eps_0AV^2/g^3$ \\
+Force of a comb with $n$ fingers & $n\eps_0tV^2/g$ \\
+Signal of a differential capacitor & $\Delta C = 2C_0x/g$ \\
+Bridge, all four resistors active & $V = V_\mathrm s\,\Delta R/R$ \\
+Curvature by a piezoelectric film & $e_{31,\mathrm f}Vz/D$ \\
+\bottomrule
+\end{tabularx}
+
+\medskip
+The pull-in voltage of a beam clamped at both ends over an electrode, with the width $b$, the thickness $t$, the residual stress $\sigma$ and the gap $g$, is \parencite{OsterbergSenturia1997}
+\begin{equation}
+  V_\mathrm{PI} = \sqrt{\frac{\gamma_1\,S_\mathrm n}{\eps_0L^2\,c(\gamma_2, K)\left[1 + \gamma_3\,g/b\right]}} ,\quad
+  c = 1 + \frac{2\left[1 - \cosh(\gamma_2KL/2)\right]}{(\gamma_2KL/2)\sinh(\gamma_2KL/2)} ,\quad K = \sqrt{\frac{12S_\mathrm n}{B_\mathrm n}} ,
+  \label{eq:mtest}
+\end{equation}
+with $S_\mathrm n = \sigma tg^3$, $B_\mathrm n = Et^3g^3$, $\gamma_1 = 2.79$, $\gamma_2 = 0.97$ and $\gamma_3 = 0.42$.
+
+\section*{Oscillators and noise}
+
+\noindent\begin{tabularx}{\linewidth}{@{}Xl@{}}
+\toprule
+Displacement under an acceleration & $x = a/\omega_0^2$ \\
+Quality factor & $Q = m\omega_0/b = f_0/\Delta f$ \\
+Time for the amplitude to fall to $1/\ee$ & $2Q/\omega_0$ \\
+Squeeze film, long plate & $b = \mu LW^3/g^3$ \\
+Sliding film & $b = \mu A/g$ \\
+Trembling at rest & $x_\mathrm{rms} = \sqrt{k_\mathrm BT/k}$ \\
+Acceleration noise & $\sqrt{4k_\mathrm BTb}/m$ \\
+Rate noise of a gyroscope & $\sqrt{4k_\mathrm BTb}/(2m_\mathrm p\omega_\mathrm dX)$ \\
+\bottomrule
+\end{tabularx}
+
+\section*{Sources of the material data}
+
+\Cref{tab:materials}: the stiffness of silicon is that of \textcite{Hall1967}. Polysilicon, oxide and nitride are typical values for films from furnaces; the values of metals are those of bulk material. The values of aluminium nitride follow from its elastic constants for a film in its plane.
+\Cref{tab:strength} lists strengths. Each belongs to one process, and another can differ by a factor of two.
+
+\begin{table}[!ht]
+  \small\centering
+  \caption{Strength of materials. $\sigma_0$ and $m$ of \eqref{eq:weibull} for the area $A_0$; for metals the yield strength.}
+  \label{tab:strength}
+  \begin{tabularx}{\linewidth}{@{}lrrrX@{}}
+  \toprule
+  Material & $\sigma_0$ [\si{\mega\pascal}] & $m$ & $A_0$ [\si{\milli\metre\squared}] & Specimen and source \\
+  \midrule
+  Silicon, polished & 636 & 5.2 & 2.4 & bending test \parencite{Fitzgerald2008}; $m$ estimated \\
+  Polysilicon & 1431 & 16.3 & 0.041 & film of \SI{1.75}{\micro\metre} \parencite{Gaspar2008} \\
+  Silicon nitride & 2100 & 6.1 & 0.041 & film of \SI{0.66}{\micro\metre} \parencite{Gaspar2008} \\
+  Aluminium & 351 & -- & -- & film of \SI{2.1}{\micro\metre} \parencite{Gaspar2008} \\
+  Gold & 55 & -- & -- & film of \SI{1}{\micro\metre} \parencite{Espinosa2003} \\
+  \bottomrule
+  \end{tabularx}
+\end{table}

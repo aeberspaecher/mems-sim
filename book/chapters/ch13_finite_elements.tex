@@ -1,0 +1,151 @@
+\chapter{Finite elements, and when to believe them}\label{ch:finite_elements}
+
+A simulation program always answers. Give it a beam, and it returns a deflection with seven digits. Give it the same beam with a wrong unit, a forgotten anchor or a mesh that is too coarse, and
+it returns seven digits again, in the same friendly colours. Learning to use such a program takes a week. Learning when to believe it takes longer, and it is the more valuable skill.
+
+This chapter opens the box. It explains the idea of finite elements with an example that fits on half a page, shows how the error depends on the mesh, and describes the traps that are typical for thin
+structures. The second half is about trust: which checks to make, in which order, and what they prove.
+
+\section{The idea}\label{sec:fem_idea}
+
+Elasticity is a minimum principle. Of all shapes that a loaded body could take, it takes the one that makes the total energy, elastic energy minus work of the load, as small as possible. Searching among all shapes is
+hopeless. So one searches among a limited family: cut the body into small pieces, the \emph{elements}, and allow only simple shapes inside each, described by the displacement of its corners, the \emph{nodes}.
+
+\subsection{A bar with two elements}\label{sec:bar}
+
+A bar of the length $L$ and the stiffness $EA$ is fixed at the left end and pulled by a load $q$ per length, like a rope that hangs under its own weight. Divide it into two elements of the length $h = L/2$, with
+the unknown displacements $u_1$ in the middle and $u_2$ at the end. Inside each the displacement shall be linear. Each element is then a spring of the stiffness $c = EA/h$, and the energy is
+\begin{equation}
+  U = \tfrac12c\,u_1^2 + \tfrac12c\,(u_2 - u_1)^2 - qh\,u_1 - \tfrac12qh\,u_2 .
+\end{equation}
+Each element has given half of its load to each of its nodes. Setting the derivatives to zero gives two equations,
+\begin{equation}
+  c\begin{bmatrix} 2 & -1\\ -1 & 1\end{bmatrix}\begin{bmatrix} u_1\\ u_2\end{bmatrix}
+  = qh\begin{bmatrix} 1\\ \tfrac12\end{bmatrix}
+  \quad\Rightarrow\quad u_1 = \frac{3qL^2}{8EA} ,\quad u_2 = \frac{qL^2}{2EA} .
+  \label{eq:two_elements}
+\end{equation}
+The exact solution is $u = q(Lx - x^2/2)/(EA)$, and the nodes lie exactly on it. Between them the straight lines miss the parabola. The stress is worse: it is constant in each element, $\frac34qL/A$ and $\frac14qL/A$, where
+the true one falls evenly from $qL/A$ to zero. This is typical. \emph{Displacements are good, stresses are one order worse}, and the largest stress is found at an edge, where it is worst.
+
+That is the whole method. The matrix is the \emph{stiffness matrix}; each element adds its small part to it. A real model has bricks or tetrahedra instead of bars and a hundred thousand unknowns instead of two, and for vibrations a mass matrix is
+added and \eqref{eq:eigenproblem} solved.
+
+\subsection{Refining}
+
+Because the family of shapes is limited, the computed body is a little too stiff. Its deflections are too small, its frequencies too high, and both improve when the elements get smaller. The error falls with a power of the element size $h$: for the frequency of elements with linear
+shapes with $h^2$, for quadratic ones, with an extra node on each edge, with $h^4$ (\cref{fig:fem}a). For the lowest vibration of the bar above, one element gives \SI{10}{\percent} too much, two give \SI{2.6}{\percent}, and four
+\SI{0.6}{\percent}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch13_fem}
+  \caption{(a) Error of the lowest frequency of a bar against the number of linear and quadratic elements. (b) The bar with two elements: displacement and stress. (c) The
+    largest stress at a sharp inner corner never settles; at a rounded one it does. Calculated for a bracket with arms of \SI{20}{\micro\metre}.}
+  \label{fig:fem}
+\end{figure}
+
+This gives the most useful test of all: halve the element size and look at what changes. If the frequency moves by \SI{1}{\percent}, the remaining error is a third of that for linear elements. If it moves by
+\SI{20}{\percent}, the first answer was worthless.
+
+\subsection{Traps of thin structures}
+
+MEMS parts are thin, and elements with linear shapes do badly in bending: a brick with straight edges cannot become curved, and it takes up a spurious shear instead. A single layer of such bricks makes a thin beam
+many times too stiff. This is called \emph{locking}. Elements with quadratic shapes do not suffer from it, and one layer of them through the thickness is enough.
+
+Flat and long elements are allowed, which saves the day: a plate of $500\times500\times\SI{2}{\micro\metre\cubed}$ in cubes of \SI{1}{\micro\metre} would need half a million elements; with flat bricks of \SI{20}{\micro\metre} side a few hundred do.
+
+And a sharp corner has no answer. In the theory of elasticity the stress there is infinite, so the result grows with every refinement (\cref{fig:fem}c). Draw the radius, or read the stress a small distance away.
+
+\section{Cheap models and dear ones}\label{sec:levels}
+
+The same spring can be calculated on four levels (\cref{tab:levels}). None is best. A good design uses the cheap ones to explore and the dear ones to check, and each check tests both.
+
+\begin{table}[t]
+  \small\centering
+  \caption{Four levels of a mechanical model.}
+  \label{tab:levels}
+  \begin{tabularx}{\linewidth}{@{}lrXX@{}}
+  \toprule
+  Model & Time & Knows & Leaves out \\
+  \midrule
+  Formula & seconds & the main dependence & corners, coupling, other modes \\
+  Network of beams & milliseconds & all rigid-plate modes, film stress & bending of the plate, soft anchors \\
+  Plate theory & a tenth of a second & membranes with films & shear, sharp features \\
+  Solid elements & seconds to minutes & the whole structure & what was not drawn \\
+  \bottomrule
+  \end{tabularx}
+\end{table}
+
+At the top of the hierarchy stands the \emph{reduced model}: after the modes are known, the device is described by mass, stiffness and damping of one or two of them, together with its capacitors as functions of the displacement. This is the box of
+\cref{ch:circuits}. It takes microseconds and serves for shocks, circuits, and the hundred thousand chips of the next two chapters.
+
+\section{When to believe it}\label{sec:trust}
+
+Two different questions are often mixed up. Does the program solve the equations correctly? That is \emph{verification}. Are they the right equations, with the right numbers? That is \emph{validation}.
+Comparing with a formula or with another program answers the first. Only a measurement answers the second.
+
+\subsection{Five checks, cheapest first}
+
+\begin{enumerate}
+\item \emph{Look at the shape.} Move the picture of the mode. An anchor that moves, a part that is not attached or a beam that bends the wrong way is seen in a second.
+\item \emph{Balance.} The mass must be volume times density, and the reaction at the anchors must equal the load. An error by a factor of $10^3$ or $10^6$ is a unit.
+\item \emph{Compare with a formula.} Simplify until one applies. A deviation of \SI{5}{\percent} with an explanation is a success; an agreement to four digits with a formula that cannot be that good is suspicious.
+\item \emph{Refine the mesh.}
+\item \emph{Ask a second program.} This finds errors in the program, hardly ever in the model.
+\end{enumerate}
+
+\subsection{What the numbers in this book are worth}
+
+Applied to ourselves: \cref{tab:worth} lists what stands behind the numbers of this book.
+
+\begin{table}[t]
+  \small\centering
+  \caption{Checks of the models behind this book.}
+  \label{tab:worth}
+  \begin{tabularx}{\linewidth}{@{}lXX@{}}
+  \toprule
+  Claim & Checked against & Result \\
+  \midrule
+  Springs & beam theory, finite elements & within a few per cent \\
+  Finite elements & a second program, CalculiX & within \SI{0.5}{\percent} \\
+  Pull-in of beams & published calculations in three dimensions & within \SI{1.2}{\percent} \\
+  Damping & six measured plates \parencite{DePasquale2008} & 6 to \SI{21}{\percent} too low \\
+  Fracture at holes & NASA tests \parencite{NASA2006} & 7 and \SI{11}{\percent} too low \\
+  Strength of a membrane & measured burst pressure \parencite{Ngo2008} & literature values far too careful \\
+  Mirror & measured design \parencite{Meinel2020} & second design predicted from the first within \SI{6}{\percent} \\
+  Tolerances of \cref{part:IV} & nothing & assumptions \\
+  \bottomrule
+  \end{tabularx}
+\end{table}
+
+The last line is the most important. A model can tell what follows from a tolerance. It cannot know the tolerances of your factory.
+
+\begin{example}{A wrong answer that looked right}\label{ex:wrong}
+In an early version of the beam model used here, plates with holes kept the mass that was drawn, even when all lines came out narrower. Every check against formulas passed, since the formulas were for the nominal dimensions.
+The mistake showed up only when a design was sought whose frequency does not depend on the line width (\cref{sec:compensation}), and a second model disagreed. Correcting it moved a yield from 89 to \SI{92}{\percent}. Check a model where it will be used, not
+where it is easy.
+\end{example}
+
+\begin{computebox}
+\Notebook{101} refines a mesh and asks a second program. \Notebook{130} shows a sharp and a rounded corner. \Notebook{120} finds out how thick a plate may be before plate theory fails.
+\Notebook{530} compares three levels of a model for a gyroscope.
+\end{computebox}
+
+\section*{Further reading}
+
+\textcite{Bathe} is a complete course on the method. \textcite[Chapter~19]{Senturia} speaks about modelling as a whole.
+
+\begin{problems}
+\item \emph{Three elements.} Repeat \cref{sec:bar} with three elements. Are the nodes still exact? How large is the error of the stress at the fixed end?
+
+\item \emph{Lowest vibration.} One linear element, fixed at the left, has the stiffness $EA/L$ and the modal mass $\rho AL/3$. Compare its frequency with the exact $\frac{1}{4L}\sqrt{E/\rho}$.
+
+\item \emph{Extrapolation.} A frequency is 105.0, 101.3 and 100.3 for elements of the size $h$, $h/2$ and $h/4$. Estimate the limit. Which order does the method have?
+
+\item \emph{Count.} How many unknowns has a model of a plate of $500\times500\times\SI{2}{\micro\metre\cubed}$ with one layer of bricks of \SI{10}{\micro\metre} side with 20 nodes each? Count the nodes shared by neighbours only once.
+
+\item \emph{A detective story.} A program reports \SI{840}{\hertz} for a beam for which \eqref{eq:beam_f} gives \SI{26.6}{\kilo\hertz}. What has happened? (Hint: density in which unit?)
+
+\item \emph{Symmetry.} Only a quarter of a square membrane is modelled, with mirror conditions on the cut edges. Which modes does this model miss?
+\end{problems}

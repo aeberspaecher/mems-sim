@@ -1,0 +1,29 @@
+\solchapter{9}{Materials that feel}
+
+\sol{9.1}{Gauge factor}
+$\pi_\mathrm lE = \SI{71.8e-11}{\per\pascal}\cdot\SI{169}{\giga\pascal} = 121$. A metal has about 2. The price is the temperature: silicon resistors change by some tenths of a per cent per degree.
+
+\sol{9.2}{Half a bridge}
+In the same branch $R(1 + r)$ and $R(1 - r)$ divide the voltage in the ratio $(1 - r)/2$ or $(1 + r)/2$, the other branch gives one half. The output is $rV_\mathrm s/2$, exactly linear. With equal signs they must sit at diagonal places of the bridge, one
+above in one branch and one below in the other. Each branch then changes by nearly $r/4$, in opposite directions, and the output is again about $rV_\mathrm s/2$, but slightly curved. Two equal ones side by side give nothing.
+
+\sol{9.3}{Shear}
+For a stress $\sigma$ along \hkl{110} the components in the crystal axes are $\sigma_x = \sigma_y = \tau_{xy} = \sigma/2$. By the definition of Smith's constants the relative changes of the resistivity are
+\begin{equation*}
+  \Delta_x = \Delta_y = \tfrac12(\pi_{11} + \pi_{12})\,\sigma ,\qquad \Delta_{xy} = \tfrac12\pi_{44}\,\sigma .
+\end{equation*}
+A current along \hkl{110} has equal components along $x$ and $y$ and feels $\frac12(\Delta_x + \Delta_y) + \Delta_{xy}$, which is $\pi_\mathrm l\sigma$. Across it one of the components has the other sign, and the last term is subtracted: $\pi_\mathrm t\sigma$.
+
+\sol{9.4}{Noise of a resistor}
+$\sqrt{4k_\mathrm BT\cdot\SI{2}{\kilo\ohm}\cdot\SI{1}{\kilo\hertz}} = \SI{0.18}{\micro\volt}$. The sensor gives $5\cdot\SI{32}{\milli\volt}$ for \SI{1}{\bar}, which is \SI{1.6}{\micro\volt\per\pascal}. The noise corresponds to \SI{0.11}{\pascal}, a millionth of the range.
+
+\sol{9.5}{The useless electrode}
+By Gauss's theorem $\int\nabla^2w\,\dd A = \oint\partial w/\partial n\,\dd s$ along the edge. At a clamped edge the slope is zero, and so is the integral, whatever the shape of the plate and the load. For the round plate
+\begin{equation*}
+  \nabla^2w = w_0\left(-\frac8{R^2} + \frac{16r^2}{R^4}\right) ,
+\end{equation*}
+which changes its sign at $r = R/\sqrt2$. The circle inside covers half of the area. So one makes two electrodes of equal size, a disc and a ring, and takes the difference of their charges.
+
+\sol{9.6}{Film against film}
+If held, each film would have the stress $s = \abs{e_{31,\mathrm f}}V/t = \SI{10}{\mega\pascal}$, one under tension and one under compression. The two forces $st$ per width have the distance $t$, so the moment is $st^2 = \SI{e-7}{\newton}$. The stiffness is
+$400\cdot10^9\cdot(2t)^3/12 = \SI{2.7e-10}{\newton\metre}$. The curvature is \SI{375}{\per\metre}, a radius of \SI{2.7}{\milli\metre}. A strip of \SI{100}{\micro\metre} moves its end by $\kappa L^2/2 = \SI{1.9}{\micro\metre}$ with one volt. Thin films are strong benders, but they are also soft.
