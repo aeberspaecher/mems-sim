@@ -35,6 +35,7 @@ test = ["pytest>=8.2", "pytest-xdist", "matplotlib", "meshio", "klayout"]  # kla
 
 [project.urls]
 Homepage = "https://github.com/aeberspaecher/mems-sim"
+Documentation = "https://aeberspaecher.github.io/mems-sim/"
 
 [tool.pytest.ini_options]
 testpaths = ["test"]
