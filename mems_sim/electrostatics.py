@@ -5,7 +5,7 @@ the displacement, with first and second derivative:
 
 - `ParallelPlate`: a plate above an electrode, or a finger beside another,
 - `CombDrive`: fingers that slide into each other,
-- `Sum`: several of them on one electrode.
+- `Sum`: several of them on one electrode, `Scaled`: a share of one.
 
 The force at the voltage V is V²C'(x)/2 and the spring constant changes by
 -V²C''(x)/2. `equilibrium()` and `pull_in()` solve the balance with a
@@ -257,6 +257,41 @@ class Sum(Capacitor):
         """See `ParallelPlate.spice()`."""
         C, d = zip(*(p.spice(x) for p in self.parts))
         return "(" + "+".join(C) + ")", "(" + "+".join(d) + ")"
+
+
+@dataclass
+class Scaled(Capacitor):
+    """A share or a multiple of a capacitor.
+
+    Parameters
+    ----------
+    part : Capacitor
+        The capacitor.
+    factor : float
+        Factor on its capacitance.
+    """
+
+    part: Capacitor
+    factor: float
+
+    def __post_init__(self):
+        self.limit = self.part.limit
+
+    def C(self, x=0.0):
+        """See `Capacitor.C()`."""
+        return self.factor*self.part.C(x)
+
+    def dC(self, x=0.0):
+        """See `Capacitor.dC()`."""
+        return self.factor*self.part.dC(x)
+
+    def d2C(self, x=0.0):
+        """See `Capacitor.d2C()`."""
+        return self.factor*self.part.d2C(x)
+
+    def spice(self, x):
+        """See `ParallelPlate.spice()`."""
+        return tuple(f"({self.factor:.9g}*{q})" for q in self.part.spice(x))
 
 
 # ---------------------------------------------------------------- balance with a spring

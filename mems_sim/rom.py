@@ -145,7 +145,7 @@ class ReducedModel:
     # ------------------------------------------------------------ voltages
     def _total(self, voltages):
         """One capacitor that stands for all electrodes at their voltages."""
-        parts = [_Scaled(self.electrodes[n], V**2) for n, V in voltages.items() if V]
+        parts = [es.Scaled(self.electrodes[n], V**2) for n, V in voltages.items() if V]
         return es.Sum(parts) if parts else None
 
     def equilibrium(self, acceleration=0.0, **voltages):
@@ -367,26 +367,10 @@ class ReducedModel:
         return text
 
 
-class _Scaled(es.Capacitor):
-    """A capacitor times V², so that one unit voltage gives the force."""
-
-    def __init__(self, part, factor):
-        self.part, self.factor, self.limit = part, factor, part.limit
-
-    def C(self, x=0.0):
-        return self.factor*self.part.C(x)
-
-    def dC(self, x=0.0):
-        return self.factor*self.part.dC(x)
-
-    def d2C(self, x=0.0):
-        return self.factor*self.part.d2C(x)
-
-
 def _limit(capacitor, sign):
     """Distance to the nearest electrode in one direction."""
     if isinstance(capacitor, es.Sum):
         return min((_limit(p, sign) for p in capacitor.parts), default=np.inf)
-    if isinstance(capacitor, _Scaled):
+    if isinstance(capacitor, es.Scaled):
         return _limit(capacitor.part, sign)
     return capacitor.gap if isinstance(capacitor, es.ParallelPlate) and capacitor.direction == sign else np.inf

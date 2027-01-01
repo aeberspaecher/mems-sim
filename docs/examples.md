@@ -103,7 +103,7 @@ notebooks/210_test_structures_for_stress
 
 ## 3xx Transducers
 
-Electrostatic, piezoresistive and piezoelectric transducers, and the gas that damps the motion.
+Electrostatic, piezoresistive and piezoelectric transducers, the gas that damps the motion, and the circuit that a sensor is for its electronics.
 
 ### Electrostatics (300–301)
 
@@ -130,6 +130,13 @@ Voltage becomes motion, and motion becomes charge.
 
 - {doc}`330 Piezoelectric films <notebooks/330_piezoelectric_films>`
 
+### Equivalent circuits (340–341)
+
+Lines, pads and the moving mass as a netlist for the circuit designer.
+
+- {doc}`340 Parasitics from the layout <notebooks/340_parasitics_from_the_layout>`
+- {doc}`341 Equivalent circuits in SPICE <notebooks/341_equivalent_circuits_in_spice>`
+
 ```{toctree}
 :hidden:
 :caption: 3xx Transducers
@@ -139,6 +146,8 @@ notebooks/301_comb_drive
 notebooks/310_damping_and_thermal_noise
 notebooks/320_piezoresistors_and_bridge
 notebooks/330_piezoelectric_films
+notebooks/340_parasitics_from_the_layout
+notebooks/341_equivalent_circuits_in_spice
 ```
 
 ## 4xx Variation and yield

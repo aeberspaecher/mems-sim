@@ -13,6 +13,8 @@ wherever a file format fits.
 | `fem.Modes` | `ElasticModel.modes()`, `Frame.modes()` | `rom` |
 | `rom.ReducedModel` | `ReducedModel.from_modes()`, `devices` | SPICE, state space |
 | `gyro.RateSensor` | `gyro.analyse()` from a `Frame` or an `ElasticModel`, `devices.Gyroscope` | time signals, SPICE, `surrogate` |
+| `circuit.Extraction` | `circuit.extract()` from a `Layout` and a `Process` | `plot.nets()`, `Extraction.circuit()` |
+| `circuit.Circuit` | `Extraction.circuit()`, `Device.circuit()` | schematic, SPICE |
 | table of deviations | `Variation.sample()`, `design()`, `wafers()`, `read_runs()` | `surrogate`, `yields`, CSV |
 
 ## Two models of the mechanics
@@ -53,6 +55,18 @@ select the nodes of the drive part and of the sense part. It holds the drive
 motion, adds the Coriolis force and returns a `RateSensor` with few numbers:
 frequencies, mass, coupling, quadrature. Measured numbers can go in directly,
 ``RateSensor(15400, 16600, 1.7e-7, .38, 3.5)``.
+
+## From masks to a circuit
+
+`circuit.extract()` needs only a `Layout` and a `Process`, also for a layout from
+a GDSII file. Films with a `resistivity` conduct, films that touch are one
+conductor, and a bond pad in `Layout.contacts` gives it its name. Two pads on
+one conductor that should be apart show a short circuit. `Extraction.circuit()`
+adds the mechanics of a `ReducedModel`; the names of its electrodes are matched
+with conductors. Implanted resistors are given as `circuit.Implant`.
+
+`Circuit.to_spice()` writes the nonlinear subcircuit for ngspice,
+`Circuit.small_signal()` the linear one around a bias for any SPICE.
 
 ## Names in layouts
 

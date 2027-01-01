@@ -56,6 +56,9 @@ class Deposit:
         grows upwards.
     tol_thickness, tol_stress : float
         Tolerances (3σ) [µm], [MPa].
+    resistivity : float, optional
+        Resistivity [Ω µm], the sheet resistance times the thickness; by
+        default the film is an insulator. Only `circuit` uses it.
     """
 
     film: str
@@ -66,6 +69,7 @@ class Deposit:
     conformal: bool = True
     tol_thickness: float = 0.0
     tol_stress: float = 0.0
+    resistivity: float | None = None
 
 
 @dataclass(frozen=True)
@@ -327,18 +331,7 @@ class Process:
             One body per film, height and residual stress; the wafer is the
             film ``"substrate"``.
         """
-        x0, y0, x1, y1 = window or np.add(layout.bbox, [-margin, -margin, margin, margin])
-        world = [rect((x0 + x1)/2, (y0 + y1)/2, x1 - x0, y1 - y0)]
-        # regions: (polygons, stack), stack = tuple of (film, z0, z1) from the bottom up
-        regions = [(world, (("substrate", -self.wafer, 0.0),) if self.wafer else ())]
-        for step in self.steps[:upto]:
-            if isinstance(step, Deposit):
-                regions = self._deposit(regions, step)
-            elif isinstance(step, Etch):
-                regions = self._etch(regions, step, layout, slices)
-            else:
-                regions = self._release(regions, step)
-            regions = _merge(regions)
+        regions = self.stacks(layout, margin, window, slices, upto)
         pieces = {}
         for poly, stack in regions:
             for film, a, b in stack:
@@ -351,6 +344,34 @@ class Process:
             bodies.append(Body(boolean(poly, [], "or"), a, b, m, film, s.stress if s else 0.0,
                                s.gradient if s else 0.0))
         return Solid(bodies)
+
+    def stacks(self, layout, margin=10.0, window=None, slices=4, upto=None):
+        """What lies on top of what: the wafer split into regions with the same films.
+
+        Parameters
+        ----------
+        layout, margin, window, slices, upto
+            As in `build()`.
+
+        Returns
+        -------
+        regions : list of (list of ndarray, tuple of (str, float, float))
+            Polygons of each region and its films from the bottom up, with
+            lower and upper surface [µm].
+        """
+        x0, y0, x1, y1 = window or np.add(layout.bbox, [-margin, -margin, margin, margin])
+        world = [rect((x0 + x1)/2, (y0 + y1)/2, x1 - x0, y1 - y0)]
+        # regions: (polygons, stack), stack = tuple of (film, z0, z1) from the bottom up
+        regions = [(world, (("substrate", -self.wafer, 0.0),) if self.wafer else ())]
+        for step in self.steps[:upto]:
+            if isinstance(step, Deposit):
+                regions = self._deposit(regions, step)
+            elif isinstance(step, Etch):
+                regions = self._etch(regions, step, layout, slices)
+            else:
+                regions = self._release(regions, step)
+            regions = _merge(regions)
+        return regions
 
     def _deposit(self, regions, step):
         d = step.thickness

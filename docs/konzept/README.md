@@ -60,7 +60,7 @@ Drei Regeln sichern das ab:
 
 Schon ausprobiert: GDSII und OASIS aus gdstk liest KLayout maßhaltig. Ein Hexaedernetz übersteht den Weg über VTU, INP und MSH. 
 
-Nachtrag zu den Stufen 0 bis 3: STEP (OpenCascade), die CalculiX-Eingabe und SPICE (ngspice) sind jetzt gebaut und haben Rundlauftests. Verilog-A und FMU bleiben geplant.
+Nachtrag zu den Stufen 0 bis 3: STEP (OpenCascade), die CalculiX-Eingabe und SPICE (ngspice) sind jetzt gebaut und haben Rundlauftests. Verilog-A und FMU bleiben geplant. Seit 0.8.0 entstehen aus Masken und Schichtaufbau auch Ersatzschaltbilder mit Parasiten (`circuit`).
 
 | Aufgabe | Wahl | Lizenz laut PyPI | Rolle |
 |---|---|---|---|

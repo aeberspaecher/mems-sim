@@ -837,3 +837,281 @@ def gains(ax, items, n=6):
     ax.set(xlim=(min(g.min(), 0)*1.1, max(g.max(), .5)*1.45), xlabel="change of the yield [percentage points]")
     ax.grid(axis="y", visible=False)
     return ax
+
+
+# ---------------------------------------------------------------- circuits
+def quantity(value, unit, digits=3):
+    """A number with a prefix, e.g. ``"59.8 fF"``.
+
+    Parameters
+    ----------
+    value : float
+        Value in the unit.
+    unit : str
+        E.g. ``"F"``.
+    digits : int
+        Significant digits.
+
+    Returns
+    -------
+    text : str
+        The text.
+    """
+    if not value or not np.isfinite(value):
+        return f"{value:g} {unit}"
+    k = int(np.clip(np.floor(np.log10(abs(value)*(1 + .5*10.0**-digits))/3), -6, 3))
+    return f"{float(f'{value/1e3**k:.{digits}g}'):g} {['a', 'f', 'p', 'n', 'µ', 'm', '', 'k', 'M', 'G'][k + 6]}{unit}"
+
+
+def nets(ax, extraction, films=None, values=True, substrate="substrate"):
+    """Draw the conductors of a layout, each in its own colour.
+
+    Parameters
+    ----------
+    ax : matplotlib axes
+        Where to draw.
+    extraction : circuit.Extraction
+        From `circuit.extract()`.
+    films : sequence of str, optional
+        Films to show, by default all but the wafer.
+    values : bool
+        Write the capacitance to the substrate below each name.
+    substrate : str
+        Conductor these values count against.
+
+    Returns
+    -------
+    ax : matplotlib axes
+        The axis.
+    """
+    from matplotlib.collections import PolyCollection
+    colors = [BLUE, ORANGE, AQUA, YELLOW, "#ee7fac", GREEN, VIOLET, RED, "#6aabf1", "#8a8f98"]
+    boxes, n = [], 0
+    for net in extraction.nets.values():
+        if net.name == substrate:
+            continue
+        c = colors[n % len(colors)] if net.contacts else "#c9ccd1"
+        n += bool(net.contacts)
+        for f, p in net.films.items():
+            if f not in ("substrate", "handle") and (films is None or f in films):
+                ax.add_collection(PolyCollection(p, facecolor=c, edgecolor="none", alpha=.55))
+                boxes += [[*q.min(0), *q.max(0)] for q in p]
+        for name, xy in net.contacts.items():
+            text = name
+            if values and substrate in extraction.nets and name == next(iter(net.contacts)):
+                text += f"\n{quantity(extraction.capacitance(net.name, substrate)*1e-12, 'F')}"
+            tag(ax, text, *xy)
+    boxes = np.array(boxes)
+    lo, hi = boxes[:, :2].min(0), boxes[:, 2:].max(0)
+    m = .04*(hi - lo).max()
+    ax.set(xlim=(lo[0] - m, hi[0] + m), ylim=(lo[1] - m, hi[1] + m), aspect="equal")
+    _bare(ax)
+    _scale(ax, lo[0], lo[1] - m/2, hi[0] - lo[0])
+    return ax
+
+
+def _resistor(ax, x, y, text, upright=False, color=INK):
+    from matplotlib.patches import Rectangle
+    w, h = (.24, .6) if upright else (.6, .24)
+    ax.add_patch(Rectangle((x - w/2, y - h/2), w, h, fc="white", ec=color, lw=1.5, zorder=4))
+    _value(ax, x + (.2 if upright else 0), y + (0 if upright else .2), text, upright)
+
+
+def _capacitor(ax, x, y, text, upright=True, color=INK, arrow=False):
+    d, h = .07, .22
+    a = np.array([[-h, d], [h, d]])
+    for s in (1, -1):
+        p = a*[1, s]
+        p = p if upright else p[:, ::-1]
+        ax.plot(x + p[:, 0], y + p[:, 1], color=color, lw=2.5, solid_capstyle="butt", zorder=5)
+    w, v = (h, 2*d - .02) if upright else (2*d - .02, h)
+    ax.add_patch(_blank(x, y, w if upright else .12, .12 if upright else v))
+    if arrow:
+        ax.annotate("", (x + .26, y + .3), (x - .26, y - .3), arrowprops={"arrowstyle": "-|>", "color": color, "lw": 1.2},
+                    zorder=6)
+    _value(ax, x + (.3 if upright else 0), y + (0 if upright else .32), text, upright, color)
+
+
+def _blank(x, y, w, h):
+    from matplotlib.patches import Rectangle
+    return Rectangle((x - w/2, y - h/2), w, h, fc="white", ec="none", zorder=4)
+
+
+def _value(ax, x, y, text, right, color=INK):
+    from matplotlib.patheffects import withStroke
+    ax.text(x, y, text, fontsize=8, ha="left" if right else "center", va="center" if right else "bottom", color=color,
+            zorder=7, path_effects=[withStroke(linewidth=2.5, foreground="white")])
+
+
+def _wire(ax, *points, color=INK):
+    ax.plot(*np.array(points, float).T, color=color, lw=1.3, solid_capstyle="round", zorder=3)
+
+
+def _dot(ax, x, y):
+    ax.plot([x], [y], "o", color=INK, ms=4, zorder=6)
+
+
+def _earth(ax, x, y):
+    for w, d in ((.16, 0), (.1, .06), (.04, .12)):
+        ax.plot([x - w, x + w], [y - d, y - d], color=INK, lw=1.3, zorder=3)
+
+
+def schematic(ax, circuit, least=None):
+    """Draw an equivalent circuit.
+
+    Each pin is a row with its resistor; the conductor of the mass, or
+    without one the conductor with the largest capacitances, is the line at
+    the right. Capacitors between the same two conductors are drawn as one,
+    only those to the substrate stay apart at both ends of a resistor.
+    Moving capacitors are blue with an arrow, their value is that at rest.
+    The symbol with three bars is the substrate.
+
+    Parameters
+    ----------
+    ax : matplotlib axes
+        Where to draw; about 0.55 inch of height per row is enough.
+    circuit : circuit.Circuit
+        The circuit.
+    least : float, optional
+        Leave out fixed capacitors below this [pF], by default a thousandth
+        of the largest.
+
+    Returns
+    -------
+    ax : matplotlib axes
+        The axis.
+    """
+    c, sub = circuit, "substrate"
+    pin = {n: n[:-2] if n.endswith("_i") and n[:-2] in c.pins else n for n in c.nodes}
+    inner = {p: n for n, p in pin.items() if n != p}
+    largest = max((C for *_, C in c.capacitors), default=0.0)
+    least = largest*1e-3 if least is None else least
+    ground, pairs = {}, {}
+    for a, b, C in c.capacitors:
+        if sub in (a, b):
+            n = b if a == sub else a
+            ground[n] = ground.get(n, 0.0) + C
+        else:
+            k = frozenset((pin[a], pin[b]))
+            pairs[k] = pairs.get(k, 0.0) + C
+    moving = {pin[n]: float(cap.C(0.0)) for n, (_, cap) in c.moving.items()}
+    names = [n for n in dict.fromkeys(pin.values()) if n != sub]
+    sums = {n: sum(C for k, C in pairs.items() if n in k) for n in names}
+    linked = {n for a, b, _ in c.resistors if pin[a] != pin[b] for n in (pin[a], pin[b])}
+    hub = pin[c.mass] if c.mass else max((n for n in names if n not in linked), key=sums.get, default=None)
+    if hub and not sums[hub] and not c.mass:
+        hub = None
+    left_out = sum(C < least for C in pairs.values()) + sum(C < least for C in ground.values())
+    pairs = {k: C for k, C in pairs.items() if C >= least}
+    # neighbours in the drawing are those with the strongest coupling
+    links = {tuple(k): ("C", C) for k, C in pairs.items() if hub not in k}
+    links.update({(pin[a], pin[b]): ("R", R) for a, b, R in c.resistors if pin[a] != pin[b]})
+    rows, todo = [], [n for n in names if n != hub]
+    while todo:
+        last = rows[-1] if rows else None
+        rank = {n: max((v if t == "C" else 1e6/v for k, (t, v) in links.items() if last in k and n in k), default=0)
+                for n in todo}
+        rows.append(max(todo, key=rank.get))
+        todo.remove(rows[-1])
+    both = any(pairs.get(frozenset((n, hub)), 0) and moving.get(n) for n in rows)
+    step, y = 1.6 if both else 1.25, {}
+    for i, n in enumerate(rows):
+        y[n] = -i*step
+    order = sorted(links, key=lambda k: abs(y[k[0]] - y[k[1]]))
+    columns = []                                     # each link gets the first column that is free between its rows
+    place = {}
+    for k in order:
+        lo, hi = sorted((y[k[0]], y[k[1]]))
+        col = next((i for i, used in enumerate(columns) if all(hi <= a or lo >= b for a, b in used)), None)
+        if col is None:
+            columns.append([])
+            col = len(columns) - 1
+        columns[col].append((lo, hi))
+        place[k] = col
+    x_link, wide = 4.3, 1.2
+    x_hub = x_link + wide*len(columns) + 1.3
+    low = -step*(len(rows) - 1) - (1.5 if hub else .6)
+
+    def shunt(n, x, yy):
+        if ground.get(n, 0) >= least and ground.get(n, 0) > 0:
+            _dot(ax, x, yy)
+            _wire(ax, (x, yy), (x, yy - .62))
+            _capacitor(ax, x, yy - .36, quantity(ground[n]*1e-12, "F"))
+            _earth(ax, x, yy - .62)
+
+    def line(n, yy, end):
+        """A pin with its resistor, drawn from the left up to `end`."""
+        ax.plot([0], [yy], "o", mfc="white", mec=INK, ms=6, zorder=6)
+        ax.text(-.15, yy, c.labels.get(n, n), ha="right", va="center", fontsize=9, fontweight="bold", color=INK)
+        _wire(ax, (.07, yy), (end, yy))
+        shunt(n, .6, yy)
+        if n in inner:
+            R = next(R for a, b, R in c.resistors if {a, b} == {n, inner[n]})
+            _resistor(ax, 2.0, yy, quantity(R, "Ω"))
+            shunt(inner[n], 3.0, yy)
+    for n in rows:
+        C, m = pairs.get(frozenset((n, hub)), 0.0), moving.get(n, 0.0)
+        ends = [x_link + wide*place[k] for k in links if n in k]
+        line(n, y[n], x_hub if C or m else max(ends + [3.0 if n in inner else .6]))
+        x = x_hub - .75
+        if m:
+            _capacitor(ax, x, y[n], quantity(m*1e-12, "F"), False, BLUE, True)
+            if C:
+                # the fixed part in parallel, below the moving one
+                yy = y[n] - .55
+                _wire(ax, (x - .45, y[n]), (x - .45, yy), (x + .45, yy), (x + .45, y[n]))
+                _dot(ax, x - .45, y[n])
+                _dot(ax, x + .45, y[n])
+                _capacitor(ax, x, yy, "", False)
+                _value(ax, x, yy - .5, quantity(C*1e-12, "F"), False)
+        elif C:
+            _capacitor(ax, x, y[n], quantity(C*1e-12, "F"), False)
+        if C or m:
+            _dot(ax, x_hub, y[n])
+    for k, (kind, v) in links.items():
+        x, (a, b) = x_link + wide*place[k], (y[k[0]], y[k[1]])
+        _wire(ax, (x, a), (x, b))
+        _dot(ax, x, a)
+        _dot(ax, x, b)
+        mid = max(a, b) - step/2
+        if kind == "C":
+            _capacitor(ax, x, mid, quantity(v*1e-12, "F"))
+        else:
+            _resistor(ax, x, mid, quantity(v, "Ω"), True)
+    right = x_hub + .3
+    if hub:
+        yy = low + .55
+        line(hub, yy, x_hub)
+        _wire(ax, (x_hub, yy), (x_hub, 0))
+    if c.rom is not None:
+        right = _mechanics(ax, c.rom, x_hub, -step*(len(rows) - 1)/2)
+    if left_out:
+        ax.text(x_hub, low - .5, f"{left_out} capacitors below {quantity(least*1e-12, 'F')} are not drawn", fontsize=8,
+                color=GREY, ha="right")
+    ax.set(xlim=(-1.9, right), ylim=(low - .65, .65), aspect="equal")
+    _bare(ax)
+    return ax
+
+
+def _mechanics(ax, rom, x0, y0):
+    """Mass, spring and damper beside the circuit; returns the right end."""
+    from matplotlib.patches import Rectangle
+    x = x0 + .9
+    ax.plot([x0 + .05, x - .05], [y0, y0], color=BLUE, lw=1.3, ls=":", zorder=3)
+    ax.add_patch(Rectangle((x, y0 - .45), .8, .9, fc="#e3effc", ec=BLUE, lw=1.5, zorder=4))
+    ax.text(x + .4, y0, "mass", ha="center", va="center", fontsize=8, color=INK, zorder=6)
+    s, wall = x + .8, x + 2.1
+    z = np.r_[0, .2, np.linspace(.27, 1.03, 8), 1.1, 1.3]
+    ax.plot(s + z, y0 + .25 + np.r_[0, 0, .1*(-1)**np.arange(8), 0, 0], color=BLUE, lw=1.3)
+    d = y0 - .25
+    _wire(ax, (s, d), (s + .6, d), color=BLUE)
+    _wire(ax, (s + .6, d - .1), (s + .6, d + .1), color=BLUE)
+    _wire(ax, (s + .45, d + .15), (s + .8, d + .15), (s + .8, d - .15), (s + .45, d - .15), color=BLUE)
+    _wire(ax, (s + .8, d), (wall, d), color=BLUE)
+    ax.plot([wall, wall], [y0 - .5, y0 + .5], color=INK, lw=2.5)
+    ax.annotate("", (x + .75, y0 + .7), (x + .05, y0 + .7), arrowprops={"arrowstyle": "-|>", "color": BLUE, "lw": 1.3})
+    ax.text(x + .4, y0 + .75, "x, acc", ha="center", va="bottom", fontsize=8, color=BLUE)
+    lines = [f"m = {quantity(rom.mass*1e3, 'g')}", f"k = {rom.stiffness:.3g} N/m",
+             f"f₀ = {quantity(abs(rom.frequency), 'Hz')}", f"Q = {float(f'{rom.quality:.3g}'):g}"]
+    ax.text(x, y0 - .65, "\n".join(lines), va="top", fontsize=8, color=INK, linespacing=1.4)
+    return wall + .2

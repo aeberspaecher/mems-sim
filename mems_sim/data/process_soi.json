@@ -7,7 +7,8 @@
    "material": "Si",
    "thickness": 400.0,
    "conformal": false,
-   "tol_thickness": 5.0
+   "tol_thickness": 5.0,
+   "resistivity": 100
   },
   {
    "step": "deposit",
@@ -25,7 +26,8 @@
    "material": "Si",
    "thickness": 25.0,
    "conformal": false,
-   "tol_thickness": 0.5
+   "tol_thickness": 0.5,
+   "resistivity": 100
   },
   {
    "step": "deposit",
@@ -35,7 +37,8 @@
    "stress": 50,
    "conformal": false,
    "tol_thickness": 0.05,
-   "tol_stress": 50
+   "tol_stress": 50,
+   "resistivity": 0.03
   },
   {
    "step": "etch",
@@ -150,5 +153,5 @@
  ],
  "substrate": "Si",
  "wafer": 0.0,
- "source": "Generic deep etching of a silicon-on-insulator wafer. All numbers are plausible assumptions of mems-sim, not those of a foundry."
+ "source": "Generic deep etching of a silicon-on-insulator wafer. All numbers are plausible assumptions of mems-sim, not those of a foundry. Silicon is taken as 0.01 ohm cm, aluminium as 0.03 ohm um."
 }
