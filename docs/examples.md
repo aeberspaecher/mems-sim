@@ -111,31 +111,38 @@ notebooks/310_damping_and_thermal_noise
 
 ## 4xx Variation and yield
 
-How the tolerances of the process spread a device. This part grows with stage 4 of the project.
+How the tolerances of the process spread a device, which one matters, and how many chips are good.
 
-### Scatter (400)
+### Scatter and influences (400–403)
 
-Monte Carlo and the ranking of influences.
+Monte Carlo, lots and wafers, fast models for slow simulations, and the ranking of influences.
 
 - {doc}`400 Process scatter and influences <notebooks/400_process_scatter_influences>`
+- {doc}`401 Wafer maps and correlated scatter <notebooks/401_wafer_maps_correlated_scatter>`
+- {doc}`402 Surrogate models <notebooks/402_surrogate_models>`
+- {doc}`403 Influences with interactions <notebooks/403_influences_with_interactions>`
 
 ```{toctree}
 :hidden:
 :caption: 4xx Variation and yield
 
 notebooks/400_process_scatter_influences
+notebooks/401_wafer_maps_correlated_scatter
+notebooks/402_surrogate_models
+notebooks/403_influences_with_interactions
 ```
 
 ## 5xx Devices
 
 Complete sensors.
 
-### Acceleration (500–501)
+### Acceleration (500–502)
 
-A capacitive sensor and its circuit.
+A capacitive sensor, its circuit and its yield.
 
 - {doc}`500 Capacitive accelerometer <notebooks/500_capacitive_accelerometer>`
 - {doc}`501 Accelerometer with readout circuit <notebooks/501_accelerometer_with_readout_circuit>`
+- {doc}`502 Yield of the accelerometer <notebooks/502_yield_of_the_accelerometer>`
 
 ```{toctree}
 :hidden:
@@ -143,6 +150,7 @@ A capacitive sensor and its circuit.
 
 notebooks/500_capacitive_accelerometer
 notebooks/501_accelerometer_with_readout_circuit
+notebooks/502_yield_of_the_accelerometer
 ```
 
 ## Running the notebooks

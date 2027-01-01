@@ -2,7 +2,7 @@
 
 mems-sim führt einen Parametersatz durch die ganze Kette: Layout, Masken, Prozess, FEM, Wandler, Sensor, Yield. Jedes Glied ist einzeln nutzbar und spricht Standardformate. Nach jeder Ausbaustufe gibt es ein fertiges Beispiel mit Notebooks.
 
-**Stand:** Die Stufen 0 bis 3 sind gebaut, siehe [README](../../README.md) und [Notebooks](../../notebooks/README.md). Abweichungen vom ursprünglichen Plan stehen jeweils als Nachtrag dabei.
+**Stand:** Die Stufen 0 bis 4 sind gebaut, siehe [README](../../README.md) und [Notebooks](../../notebooks/README.md). Abweichungen vom ursprünglichen Plan stehen jeweils als Nachtrag dabei.
 
 Inhalt: [Ausbaustufen](#1-ausbaustufen) · [Architektur](#2-architektur) · [Schnittstellen](#3-modular-und-offen-für-andere-tools) · [Elemente](#4-elementbibliothek) · [Prozess](#5-prozessmodell) · [FEM](#6-fem) · [Wandler](#7-wandler) · [Yield](#8-monte-carlo-yield-und-einflussstärken) · [Beispiele](#9-beispiel-designs) · [Lernmaterial](#10-notebooks-und-begleitbüchlein) · [Risiken](#11-risiken)
 
@@ -126,6 +126,8 @@ Der Ablauf:
 3. **Monte Carlo** auf dem Ersatzmodell, hier mit 200 000 Chips.
 4. **Einflussstärken:** Anteil jeder Größe an der Gesamtvarianz, mit Wechselwirkungen (Sobol-Indizes). Die Anteile können sich deshalb zu etwas mehr als 100 % addieren.
 5. **Maßnahme:** Yield-Gewinn, wenn eine Streuung kleiner wird oder das Design sich ändert.
+
+> **Nachtrag aus Stufe 4:** Der Ablauf ist so gebaut (`variation`, `surrogate`, `yields`). Dazu gekommen sind die Ebenen Los, Wafer und Chip: Chips eines Loses ähneln sich, deshalb stammt der Vertrauensbereich des Yields aus der Streuung zwischen den Losen. Die voreingestellte Aufteilung stützt sich auf eine veröffentlichte Messung an einem Oxidationsofen ([NIST/SEMATECH](https://itl.nist.gov/div898/handbook/ppc/section5/ppc514.htm)), der Rest ist angenommen. Korrelierte Größen zählen als eine Gruppe. Das Beispiel mit dem Beschleunigungssensor steht in Notebook [502 (yield of the accelerometer)](../../notebooks/502_yield_of_the_accelerometer.ipynb).
 
 Zum Verfahren bei Bosch: Unter dem Namen „Einflussstärken-Analyse“ war keine öffentliche Beschreibung zu finden. Der Abschnitt deutet den Begriff als Varianzanteil je Parameter. Verwandt ist das [Bosch-Heft Nr. 5, Statistische Tolerierung](https://assets.bosch.com/media/global/bosch_group/purchasing_and_logistics/information_for_business_partners/downloads/quality_docs/general_regulations/bosch_publications/booklet-no05-statistische-tolerierung_de.pdf): Es beschreibt Empfindlichkeiten, die Addition der Varianzen, Monte Carlo und eine „Pareto-Analyse für Beitragsleister“.
 

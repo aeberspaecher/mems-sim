@@ -46,7 +46,17 @@ Transducers and sensors
    mems_sim.electrostatics
    mems_sim.damping
    mems_sim.rom
+
+Tolerances and yield
+--------------------
+
+.. autosummary::
+   :toctree: generated
+
    mems_sim.scatter
+   mems_sim.variation
+   mems_sim.surrogate
+   mems_sim.yields
 
 Utilities
 ---------

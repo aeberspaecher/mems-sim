@@ -2,8 +2,9 @@
 
 The functions take any ``quantity(process)`` that returns a number, e.g.
 ``lambda p: device.frame(p).modes(1).frequency[0]``. This is the small
-version for design work; correlated wafers, yield with confidence limits and
-surrogate models are planned for stage 4.
+version for design work. Correlated wafers are in `variation`, models for slow
+simulations and influences with interactions in `surrogate`, yield with
+confidence limits in `yields`.
 """
 
 from dataclasses import dataclass, replace
