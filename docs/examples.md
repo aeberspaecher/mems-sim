@@ -31,7 +31,7 @@ notebooks/002_files_for_other_tools
 
 ## 1xx Mechanics
 
-Springs, modes and residual stress, with a fast beam model and three-dimensional finite elements side by side.
+Springs, modes, residual stress and plates, with fast models and three-dimensional finite elements side by side.
 
 ### Springs and modes (100–101)
 
@@ -46,6 +46,12 @@ What the stress of a film does after the release.
 
 - {doc}`110 Residual stress and buckling <notebooks/110_residual_stress_buckling>`
 
+### Plates (120)
+
+Membranes and stacks of films, compared with plate theory.
+
+- {doc}`120 Plates and membranes <notebooks/120_plates_and_membranes>`
+
 ```{toctree}
 :hidden:
 :caption: 1xx Mechanics
@@ -53,6 +59,7 @@ What the stress of a film does after the release.
 notebooks/100_beams_and_springs
 notebooks/101_folded_beam_resonator
 notebooks/110_residual_stress_buckling
+notebooks/120_plates_and_membranes
 ```
 
 ## 2xx Process and masks
@@ -85,7 +92,7 @@ notebooks/210_test_structures_for_stress
 
 ## 3xx Transducers
 
-Electrostatic forces and capacitances, and the gas that damps the motion.
+Electrostatic, piezoresistive and piezoelectric transducers, and the gas that damps the motion.
 
 ### Electrostatics (300–301)
 
@@ -100,6 +107,18 @@ Gas films, compared with measurements.
 
 - {doc}`310 Damping and thermal noise <notebooks/310_damping_and_thermal_noise>`
 
+### Piezoresistance (320)
+
+Stress becomes a voltage.
+
+- {doc}`320 Piezoresistors and bridge <notebooks/320_piezoresistors_and_bridge>`
+
+### Piezoelectricity (330)
+
+Voltage becomes motion, and motion becomes charge.
+
+- {doc}`330 Piezoelectric films <notebooks/330_piezoelectric_films>`
+
 ```{toctree}
 :hidden:
 :caption: 3xx Transducers
@@ -107,6 +126,8 @@ Gas films, compared with measurements.
 notebooks/300_parallel_plate_and_pull_in
 notebooks/301_comb_drive
 notebooks/310_damping_and_thermal_noise
+notebooks/320_piezoresistors_and_bridge
+notebooks/330_piezoelectric_films
 ```
 
 ## 4xx Variation and yield
@@ -134,7 +155,7 @@ notebooks/403_influences_with_interactions
 
 ## 5xx Devices
 
-Complete sensors.
+Complete sensors and a mirror.
 
 ### Acceleration (500–502)
 
@@ -144,6 +165,18 @@ A capacitive sensor, its circuit and its yield.
 - {doc}`501 Accelerometer with readout circuit <notebooks/501_accelerometer_with_readout_circuit>`
 - {doc}`502 Yield of the accelerometer <notebooks/502_yield_of_the_accelerometer>`
 
+### Pressure (510)
+
+A membrane with four resistors.
+
+- {doc}`510 Piezoresistive pressure sensor <notebooks/510_piezoresistive_pressure_sensor>`
+
+### Mirrors (520)
+
+Tilting light with aluminium nitride.
+
+- {doc}`520 Piezoelectric mirror <notebooks/520_piezoelectric_mirror>`
+
 ```{toctree}
 :hidden:
 :caption: 5xx Devices
@@ -151,6 +184,8 @@ A capacitive sensor, its circuit and its yield.
 notebooks/500_capacitive_accelerometer
 notebooks/501_accelerometer_with_readout_circuit
 notebooks/502_yield_of_the_accelerometer
+notebooks/510_piezoresistive_pressure_sensor
+notebooks/520_piezoelectric_mirror
 ```
 
 ## Running the notebooks

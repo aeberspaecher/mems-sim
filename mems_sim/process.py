@@ -13,10 +13,11 @@ Two views of the result:
 - `Process.cross_section()` computes the profile along a cut with rounded
   corners, as the deposition really makes them.
 
-`load()` has two generic processes: ``"surface_poly"``, polysilicon surface
+`load()` has three generic processes: ``"surface_poly"``, polysilicon surface
 micromachining with the published numbers of the MUMPs process, and
-``"soi"``, deep etching of a silicon-on-insulator wafer. Neither replaces
-the design kit of a foundry.
+``"soi"``, deep etching of a silicon-on-insulator wafer, and
+``"piezo_soi"``, the same with aluminium nitride and implanted resistors.
+None replaces the design kit of a foundry.
 
 Scatter: `Process.sample()` draws a process with random thickness, line
 width and stress from the tolerances of the steps.
@@ -589,7 +590,7 @@ def load(name):
 
     Parameters
     ----------
-    name : {"surface_poly", "soi"}
+    name : {"surface_poly", "soi", "piezo_soi"}
         Process name.
 
     Returns
@@ -599,5 +600,5 @@ def load(name):
     """
     path = files("mems_sim")/"data"/f"process_{name}.json"
     if not path.is_file():
-        raise KeyError(f'unknown process {name!r}, there are "surface_poly" and "soi"')
+        raise KeyError(f'unknown process {name!r}, there are "surface_poly", "soi" and "piezo_soi"')
     return Process.read(path)

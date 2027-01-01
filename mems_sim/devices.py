@@ -13,6 +13,9 @@ everything else::
 - `FoldedBeamResonator`: laterally driven resonator on folded flexures,
 - `Accelerometer`: differential capacitive sensor with gap-closing combs in
   the style of US 5,345,824 and the ADXL50,
+- `PressureSensor`: square membrane with four piezoresistors in a bridge,
+- `PiezoMirror`: round mirror between four aluminium nitride actuators, in
+  the style of Meinel et al. 2020,
 - `cantilevers()`, `bridges()`, `guckel_rings()`, `pointers()`: arrays of
   test structures for residual stress, with the formulas to read them.
 """
@@ -22,10 +25,13 @@ from functools import cached_property
 
 import numpy as np
 
-from . import damping, elements as el, electrostatics as es
+from . import damping, elements as el, electrostatics as es, materials, piezoresistive as pr
 from .fem import ElasticModel
-from .layout import Layout, area as polygon_area, rect
+from .frames import Frame
+from .layout import Layout, area as polygon_area, boolean, disk, offset, rect, stepped_disk
 from .mesh import Mesh
+from .piezo import PiezoModel
+from .plates import Laminate, Plate
 from .rom import ReducedModel
 
 
@@ -396,6 +402,435 @@ class Accelerometer(Device):
     def moving_area(self):
         """Area of the plate with its fingers [µm²]."""
         return polygon_area(self.element.plates[0][0])
+
+
+@dataclass
+class PressureSensor(Device):
+    """Square silicon membrane with four piezoresistors in a full bridge.
+
+    Each resistor sits at the middle of an edge, where the stress is
+    largest, and all four run along x. The left and the right one are
+    stressed along their length, the lower and the upper one across it: for
+    p-type silicon the first two rise when the others fall.
+
+    Uses the process ``"piezo_soi"``, or another one with the same names.
+
+    Parameters
+    ----------
+    side : float
+        Side of the membrane [µm].
+    strip : float
+        Length of a strip of a resistor; each resistor has two [µm].
+    width : float
+        Width of the strips [µm].
+    spacing : float
+        Distance of the two strips of the left and right resistors [µm].
+    inset : float
+        Distance of the resistors from the edge of the membrane [µm].
+    doping : float
+        Boron concentration of the resistors [1/cm³].
+    sheet : float
+        Sheet resistance of the resistors [Ω].
+    frame_width : float
+        Silicon around the membrane [µm].
+    """
+
+    film = "device"
+    mask = "SOI"
+
+    side: float = 1000.0
+    strip: float = 50.0
+    width: float = 8.0
+    spacing: float = 24.0
+    inset: float = 8.0
+    doping: float = 3e18
+    sheet: float = 200.0
+    frame_width: float = 200.0
+
+    def resistors(self, shift=(0.0, 0.0)):
+        """The four resistors, in the order around the bridge.
+
+        Parameters
+        ----------
+        shift : (float, float)
+            Displacement against the membrane, e.g. from the alignment of
+            the mask on the back [µm].
+
+        Returns
+        -------
+        resistors : list of piezoresistive.Resistor
+            Left, lower, right, upper.
+        """
+        a, L, s = self.side/2, self.strip, self.spacing/2
+        x0 = a - self.inset
+        move = np.asarray(shift, float)
+        left = [np.array([[-x0, q], [-x0 + L, q]]) + move for q in (s, -s)]
+        right = [np.array([[x0 - L, q], [x0, q]]) + move for q in (s, -s)]
+        edge = x0 - self.width/2
+        low, high = ([np.array([[-L, q], [L, q]]) + move] for q in (-edge, edge))
+        return [pr.Resistor(p, self.width, self.sheet) for p in (left, low, right, high)]
+
+    def _element(self):
+        a, w, s, L = self.side/2, self.width, self.spacing/2, self.strip
+        x0, chip = a - self.inset, a + self.frame_width
+        out, far, pad = a + 30.0, a + self.frame_width/2 + 20, 80.0
+        res = [p for r in self.resistors() for q in r.pieces for p in el._strip(q, w)]
+        lead, metal = [], []
+        for d in (-1, 1):
+            # the link of the two strips, and the leads across the edge of the membrane
+            lead.append(rect(d*(x0 - L - 3), 0, 10, 2*s + w))
+            for q in (s, -s):
+                lead.append(rect(d*(x0 + out - 2)/2, q, out - x0 + 16, w))
+                k = np.sign(q)
+                metal += el._strip([(d*(out + 2), q), (d*(out + 2), k*far), (d*far, k*far)], 12)
+            edge = d*(x0 - w/2)
+            for q in (-1, 1):
+                lead += el._strip([(q*(L - 2), edge), (q*(L + 10), edge), (q*(L + 10), d*(out + 4))], w)
+                metal += el._strip([(q*(L + 10), d*(out + 2)), (q*far, d*(out + 2)), (q*far, d*far)], 12)
+        metal += [rect(x*far, y*far, pad, pad) for x in (-1, 1) for y in (-1, 1)]
+        oxide = [rect(q*(a + self.frame_width/2 + 12), 0, self.frame_width - 36, 2*chip - 12) for q in (-1, 1)]
+        oxide += [rect(0, q*(a + self.frame_width/2 + 12), 2*chip - 12, self.frame_width - 36) for q in (-1, 1)]
+        # contact windows: metal touches the leads
+        windows = [rect(d*(out + 2), q, 8, 8) for d in (-1, 1) for q in (s, -s)]
+        windows += [rect(q*(L + 10), d*(out + 2), 8, 8) for d in (-1, 1) for q in (-1, 1)]
+        oxide = boolean(oxide, windows, "not")
+        lay = Layout({"SOI": [rect(0, 0, 2*chip, 2*chip)], "TRENCH": [rect(0, 0, self.side, self.side)],
+                      "RESISTOR": res, "LEAD": lead, "PADOXIDE": oxide, "PADMETAL": metal}, name="PRESSURE")
+        return el.Element(lay)
+
+    @property
+    def coefficients(self):
+        """Piezoresistive coefficients at the doping of the resistors."""
+        return pr.silicon("p", self.doping)
+
+    def plate(self, process, h=None):
+        """Fast model of the membrane.
+
+        Parameters
+        ----------
+        process : Process
+            Gives thickness, material and the size of the opening.
+        h : float, optional
+            Largest element, by default a sixteenth of the side [µm].
+
+        Returns
+        -------
+        plate : Plate
+            Clamped plate.
+        """
+        side = self.side + process.etch_of("TRENCH").loss
+        return Plate([rect(0, 0, side, side)], Laminate.of(process, [self.film]), h=h or side/16)
+
+    def output(self, process, pressure, supply=1.0, shift=(0.0, 0.0), stress=None):
+        """Output voltage of the bridge.
+
+        Parameters
+        ----------
+        process : Process
+            The process.
+        pressure : float
+            Pressure from above [MPa].
+        supply : float
+            Supply voltage [V].
+        shift : (float, float)
+            Displacement of the resistors against the membrane [µm].
+        stress : callable, optional
+            Stress at the surface from another model, e.g.
+            `piezoresistive.surface_stress()`, by default that of
+            `plate()`.
+
+        Returns
+        -------
+        V : float
+            Output [V].
+        """
+        if stress is None:
+            p = self.plate(process)
+            w = p.static(pressure=pressure)
+
+            def stress(xy):
+                # a resistor that reaches over the edge feels nothing there
+                return np.nan_to_num(p.stress(w, xy))
+        c = self.coefficients
+        return pr.bridge([r.change(stress, c) for r in self.resistors(shift)], supply)
+
+    def pressure_load(self, model, pressure):
+        """Pressure on the membrane of a finite element model.
+
+        Parameters
+        ----------
+        model : fem.ElasticModel
+            From `fem()`.
+        pressure : float
+            Pressure from above [MPa].
+
+        Returns
+        -------
+        f : ndarray
+            Nodal forces.
+        """
+        a = self.side/2
+        return model.pressure_load(pressure, lambda x, n: (n[:, 2] > .5) & (np.abs(x[:, :2]).max(1) < a))
+
+
+@dataclass
+class PiezoMirror(Device):
+    """Round mirror held by four aluminium nitride bending actuators.
+
+    The actuators run along the sides of a square around the mirror like the
+    vanes of a pinwheel. A meander spring joins the tip of each to the rim of
+    the mirror. Opposite actuators driven against each other tilt it.
+
+    The arrangement follows Meinel et al., Micromachines 2020
+    (PMC7698969): mirror of 700 µm, four actuators, S-shaped springs, 18.5 µm
+    of silicon. That paper does not give the length and width of the
+    actuators and springs. The defaults were fitted to three simulated
+    frequencies of its design 1 and are otherwise choices of mems-sim.
+
+    Uses the process ``"piezo_soi"``, or another one with the same names.
+
+    Parameters
+    ----------
+    radius : float
+        Radius of the mirror [µm].
+    actuator : (float, float)
+        Length and width of the actuators [µm].
+    spring : (float, float)
+        Width as drawn of the springs at the lower and upper, and at the
+        left and right actuator [µm].
+    reach : float
+        Distance from the axis of the mirror at which a spring turns back
+        [µm].
+    gap : float
+        Distance between mirror and actuators, bridged by the spring [µm].
+    cavity : float
+        Half the side of the opening [µm].
+    steps : float
+        Draw the mirror with steps of this size instead of a circle, for
+        meshes of bricks; 0 for the circle [µm].
+    """
+
+    film = "device"
+    mask = "SOI"
+
+    radius: float = 350.0
+    actuator: tuple = (1263.0, 233.0)
+    spring: tuple = (10.0, 10.0)
+    reach: float = 276.0
+    gap: float = 70.0
+    cavity: float = 880.0
+    steps: float = 0.0
+
+    #: names of the electrodes: at the lower, right, upper and left side
+    electrodes = ("A1", "A2", "A3", "A4")
+
+    @staticmethod
+    def _turn(p, k):
+        c, s = ((1, 0), (0, 1), (-1, 0), (0, -1))[k]
+        return np.asarray(p, float) @ np.array([[c, s], [-s, c]])
+
+    def _lines(self):
+        """Centre lines of the lower actuator: bar, link to the spring, spring."""
+        L, W = self.actuator
+        y, inner, p = self.radius + self.gap + W/2, self.radius + self.gap, self.gap/3
+        x = -self.cavity + L - 15
+        return ([(-self.cavity, -y), (x, -y)], [(x, -y), (x, -inner)],
+                [(x, -inner), (x, -inner + p), (-self.reach, -inner + p), (-self.reach, -inner + 2*p),
+                 (0, -inner + 2*p), (0, -self.radius)])
+
+    def _mirror(self):
+        r = self.radius
+        return stepped_disk(0, 0, r, self.steps) if self.steps else disk(0, 0, r)
+
+    def _coated(self, k, edge, out):
+        """Rectangle on actuator k, `edge` from its sides and `out` beyond the clamp."""
+        L, W = self.actuator
+        y = self.radius + self.gap + W/2
+        x0, x1 = -self.cavity - out, -self.cavity + L - edge
+        return self._turn(rect((x0 + x1)/2, -y, x1 - x0, W - 2*edge), k)
+
+    def _element(self):
+        L, W = self.actuator
+        y, chip = self.radius + self.gap + W/2, self.cavity + 130.0
+        if y + W/2 > self.cavity - 20 or L > 2*self.cavity - 20:
+            raise ValueError("the actuators do not fit into the opening")
+        if L - self.cavity > y - W/2 - 10:
+            raise ValueError("the tips of the actuators touch the next ones")
+        bar, link, spring = self._lines()
+        soi = boolean([rect(0, 0, 2*chip, 2*chip)], [rect(0, 0, 2*self.cavity, 2*self.cavity)], "not")
+        soi += self._mirror()
+        aln, metal = [], []
+        for k in range(4):
+            soi.append(self._turn(rect(-self.cavity + L/2 - 5, -y, L + 10, W), k))
+            soi += [self._turn(p, k) for p in el._strip(spring[:-1] + [(0, -self.radius + 12)], self.spring[k % 2])]
+            soi.append(self._turn(rect(spring[0][0], -(self.radius + self.gap) - 1, self.spring[k % 2], 6), k))
+            aln.append(self._coated(k, 5.0, 115.0))
+            metal.append(self._coated(k, 9.0, 105.0))
+        metal.append(rect(chip - 60, chip - 60, 80, 80))                       # contact to the silicon below
+        metal += offset(self._mirror(), -5.0)
+        lay = Layout({"SOI": boolean(soi, [], "or"), "PZFILM": aln, "PADMETAL": metal,
+                      "TRENCH": [rect(0, 0, 2*self.cavity, 2*self.cavity)]}, name="MIRROR")
+        beams, fixed, rim = [], [], []
+        for k in range(4):
+            beams += [(self._turn(bar, k), W), (self._turn(spring, k), self.spring[k % 2])]
+            fixed.append(tuple(self._turn([bar[0]], k)[0]))
+            rim.append(self._turn([(0, -self.radius)], k)[0])
+        return el.Element(lay, beams, [(self._mirror(), np.array(rim))], fixed)
+
+    def _coating(self, process):
+        """Factors of the films on the actuators, and moment per volt on their ends."""
+        W = self.actuator[1]
+        si, full = Laminate.of(process, [self.film]), Laminate.of(process, [self.film, "aln", "metal"])
+        part = (W - 18)/W                                   # the films leave the sides free
+        free = np.linalg.inv(full.bending)
+        bending = 1 + part*(np.linalg.inv(si.bending)[0, 0]/free[0, 0] - 1)
+        mass = 1 + part*(full.mass/si.mass - 1)
+        return bending, mass, (free @ full.piezo_moment())[0]/free[0, 0]*(W - 18)
+
+    def frame(self, process, n=3):
+        """Fast model: beams with their films, and a rigid mirror.
+
+        Parameters
+        ----------
+        process : Process
+            The process.
+        n : int
+            Elements per straight piece of the springs.
+
+        Returns
+        -------
+        frame : Frame
+            The model.
+        """
+        f, loss = process.film(self.film), process.etch_of(self.mask).loss
+        bending, mass, _ = self._coating(process)
+        metal = process.film("metal")
+        F = Frame(f.thickness, f.material)
+        bar, link, spring = self._lines()
+        W = self.actuator[1]
+        for k in range(4):
+            F.beam(self._turn(bar, k), W - loss, 2*n, bending, mass)
+            F.beam(self._turn(link, k), W/2, 1, mass=1e-3)            # part of the actuator, already counted
+            F.beam(self._turn(spring, k), self.spring[k % 2] - loss, n)
+            F.fix(*self._turn([bar[0]], k)[0])
+        rim = [self._turn([(0, -self.radius)], k)[0] for k in range(4)]
+        F.plate(self._mirror(), rim,
+                materials.get(metal.material).rho*metal.thickness*np.pi*(self.radius - 5)**2)
+        return F
+
+    def drive(self, process, voltages):
+        """Forces of the actuators for `Frame.static()`.
+
+        Parameters
+        ----------
+        process : Process
+            The process.
+        voltages : dict of str to float
+            Voltage of the upper electrodes ``"A1"`` to ``"A4"`` [V].
+
+        Returns
+        -------
+        forces : dict
+            Moments at the tips.
+        """
+        m = self._coating(process)[2]
+        out = {}
+        for name, V in voltages.items():
+            k = self.electrodes.index(name)
+            d = self._turn([(1.0, 0.0)], k)[0]
+            out[tuple(self._turn([self._lines()[0][1]], k)[0])] = [0, 0, 0, m*V*d[1], -m*V*d[0], 0]
+        return out
+
+    def tilt(self, process, voltages):
+        """Static position of the mirror, from the fast model.
+
+        Parameters
+        ----------
+        process : Process
+            The process.
+        voltages : dict of str to float
+            Voltage of the upper electrodes [V].
+
+        Returns
+        -------
+        z, about_x, about_y : float
+            Height of the centre [µm] and tilt [rad].
+        """
+        F = self.frame(process)
+        u = F.static(forces=self.drive(process, voltages), rotations=True)
+        i = [F.node(*self._turn([(0, -self.radius)], k)[0]) for k in range(4)]
+        return float(u[i, 2].mean()), float(u[i[0], 3]), float(u[i[0], 4])
+
+    def mode_numbers(self, modes, frame):
+        """Which modes lift and tilt the mirror.
+
+        Parameters
+        ----------
+        modes : fem.Modes
+            From `frame()`.
+        frame : Frame
+            The model.
+
+        Returns
+        -------
+        numbers : dict of str to list of int
+            ``"piston"``, ``"about x"`` and ``"about y"``, lowest first. The
+            first tilt moves mostly the mirror, the second mostly the
+            actuators.
+        """
+        i = [frame.node(*self._turn([(0, -self.radius)], k)[0]) for k in range(4)]
+        out = {"piston": [], "about x": [], "about y": []}
+        for k, s in enumerate(modes.shape):
+            low, right, high, left = s[i, 2]
+            move = {"piston": abs(low + right + high + left)/4, "about x": abs(high - low)/2,
+                    "about y": abs(right - left)/2}
+            name = max(move, key=move.get)
+            if move[name] > .02*np.abs(s).max():
+                out[name].append(k)
+        return out
+
+    def mesh(self, process, h=60.0, **options):
+        """Finite element mesh of mirror, springs and actuators with their films.
+
+        Parameters
+        ----------
+        process : Process
+            The process.
+        h : float
+            Largest element in the plane [µm].
+        **options
+            Further arguments of `Mesh.from_solid()`.
+
+        Returns
+        -------
+        mesh : Mesh
+            The mesh. Set `steps` for a mirror that bricks can follow.
+        """
+        return Mesh.from_solid(self.solid(process), [self.film, "aln", "metal"], h=h, keep=self.keep, grade=False, **options)
+
+    def piezo(self, process, h=60.0, **options):
+        """Coupled finite element model.
+
+        Parameters
+        ----------
+        process : Process
+            The process.
+        h : float
+            Largest element in the plane [µm].
+        **options
+            Further arguments of `Mesh.from_solid()`.
+
+        Returns
+        -------
+        model : PiezoModel
+            With the electrodes ``"A1"`` to ``"A4"`` and ``"silicon"``.
+        """
+        mesh = self.mesh(process, h, **options)
+        z0 = next(b.z0 for b in mesh.bodies if b.film == "aln")
+        z1 = next(b.z1 for b in mesh.bodies if b.film == "aln")
+        loss = process.etch_of("PADMETAL").loss
+        tops = {n: (offset([self._coated(k, 9.0, 105.0)], -loss/2), z1) for k, n in enumerate(self.electrodes)}
+        return PiezoModel(mesh, {"silicon": ([rect(0, 0, 1e5, 1e5)], z0), **tops})
 
 
 # ---------------------------------------------------------------- test structures

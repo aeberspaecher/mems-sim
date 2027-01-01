@@ -35,6 +35,7 @@ Mechanics
    mems_sim.mesh
    mems_sim.fem
    mems_sim.frames
+   mems_sim.plates
    mems_sim.calculix
 
 Transducers and sensors
@@ -44,6 +45,8 @@ Transducers and sensors
    :toctree: generated
 
    mems_sim.electrostatics
+   mems_sim.piezoresistive
+   mems_sim.piezo
    mems_sim.damping
    mems_sim.rom
 

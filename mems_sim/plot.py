@@ -16,10 +16,11 @@ INK, GREY, GRID = "#191919", "#666666", "#e7e7e7"
 LAYER_COLORS = {
     "POLY0": "#8a8f98", "DIMPLE": "#ee7fac", "ANCHOR1": YELLOW, "ANCHOR": YELLOW, "POLY1": BLUE, "HOLE1": "#ffffff",
     "POLY1_POLY2_VIA": VIOLET, "ANCHOR2": "#ee7fac", "POLY2": AQUA, "HOLE2": "#ffffff", "METAL": ORANGE,
-    "DEVICE": BLUE, "HOLES": "#ffffff", "TRENCH": YELLOW}
+    "DEVICE": BLUE, "HOLES": "#ffffff", "TRENCH": YELLOW,
+    "SOI": BLUE, "PADOXIDE": "#fdf1d6", "PZFILM": AQUA, "PADMETAL": ORANGE, "RESISTOR": VIOLET, "LEAD": "#ee7fac"}
 FILM_COLORS = {"substrate": "#c9ccd1", "handle": "#c9ccd1", "nitride": AQUA, "poly0": "#8a8f98", "oxide1": "#fbdca0",
                "poly1": BLUE, "oxide2": "#fdf1d6", "poly2": "#84b9f3", "metal": ORANGE, "box": "#fbdca0",
-               "device": BLUE, "support": "#fbdca0"}
+               "device": BLUE, "support": "#fbdca0", "padoxide": "#fdf1d6", "aln": AQUA}
 
 
 def style():
@@ -374,6 +375,56 @@ def _frame3d(ax, X, view, zoom):
     ax.set_box_aspect(np.maximum(size, .01*size.max()), zoom=zoom)
     ax.view_init(*view)
     ax.set_axis_off()
+
+
+def plate(ax, plate_, values=None, cmap=None, limits=None, label="", colorbar=True):
+    """A plate seen from above, coloured by nodal values.
+
+    Parameters
+    ----------
+    ax : matplotlib axes
+        Where to draw.
+    plate_ : plates.Plate
+        The plate.
+    values : ndarray
+        One value per node, or a result of `Plate.static()` whose deflection
+        is then drawn.
+    cmap : str or Colormap, optional
+        By default blue for one sign and two colours for both.
+    limits : (float, float), optional
+        Ends of the colour scale.
+    label : str
+        Label of the colour bar.
+    colorbar : bool
+        Draw the colour bar.
+
+    Returns
+    -------
+    artist : matplotlib artist
+        The coloured surface.
+    """
+    v = np.asarray(values, float)
+    if len(v) == 4*len(plate_.xy):
+        v = v[::4]
+    if limits is None:
+        top = np.nanmax(np.abs(v)) or 1.0
+        both = np.nanmin(v) < -1e-3*top and np.nanmax(v) > 1e-3*top
+        limits = (-top, top) if both else (np.nanmin(v), np.nanmax(v))
+    signs = limits[0] < 0 < limits[1]
+    cmap = cmap or (diverging() if signs else sequential() if limits[0] >= 0 else sequential().reversed())
+    # four triangles per cell around its middle: no direction is preferred
+    c, n = plate_.cells, len(plate_.xy)
+    mid = n + np.arange(len(c))
+    tri = np.concatenate([np.c_[c[:, i], c[:, (i + 1) % 4], mid] for i in range(4)])
+    xy = np.r_[plate_.xy, plate_.xy[c].mean(1)]
+    art = ax.tripcolor(*xy.T, tri, np.r_[v, v[c].mean(1)], shading="gouraud", cmap=cmap,
+                       vmin=limits[0], vmax=limits[1], rasterized=True)
+    if colorbar:
+        bar = ax.figure.colorbar(art, ax=ax, shrink=.75, label=label)
+        bar.outline.set_visible(False)
+    ax.set_aspect("equal")
+    _bare(ax)
+    return art
 
 
 def frame(ax, frame_, u=None, scale=None, labels=False):

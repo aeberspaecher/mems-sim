@@ -462,8 +462,11 @@ class ElasticModel:
         M = self.M[I][:, I]
         op = LinearOperator(K.shape, matvec=lu.solve, dtype=float)
         v0 = np.random.default_rng(0).standard_normal(len(I))
-        lam, V = eigsh(K, n, M, sigma=0, OPinv=op, v0=v0)
-        o = np.argsort(lam)
+        return self._pack(*eigsh(K, n, M, sigma=0, OPinv=op, v0=v0))
+
+    def _pack(self, lam, V):
+        """Sort, sign and expand eigenvectors."""
+        I, n, o = self.free, len(lam), np.argsort(lam)
         lam, V = lam[o], V[:, o]
         U = np.zeros((n, 3*self.n_nodes))
         U[:, I] = V.T

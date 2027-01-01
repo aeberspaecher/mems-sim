@@ -383,6 +383,36 @@ class Layout:
         return cls(layers, name=top.name)
 
 
+def stepped_disk(cx, cy, radius, step):
+    """A disk with an outline of steps along x and y, of the right area.
+
+    Meshes of bricks follow such an outline exactly.
+
+    Parameters
+    ----------
+    cx, cy : float
+        Centre [µm].
+    radius : float
+        Radius [µm].
+    step : float
+        Size of the steps [µm].
+
+    Returns
+    -------
+    polygons : list of ndarray
+        The disk.
+    """
+    n = max(int(round(radius/step)), 2)
+    y = np.linspace(-radius, radius, 2*n + 1)
+    mid = (y[1:] + y[:-1])/2
+    half = np.sqrt(radius**2 - mid**2)
+    # widths on the same grid as the heights
+    half = np.maximum(np.round(half/radius*n), 1)*radius/n
+    shape = boolean([rect(cx, cy + m, 2*a, y[1] - y[0]) for m, a in zip(mid, half)], [], "or")
+    scale = np.sqrt(np.pi*radius**2/area(shape))
+    return [(p - [cx, cy])*scale + [cx, cy] for p in shape]
+
+
 def write_library(lib, path):
     """Write a gdstk library as GDSII or OASIS.
 
