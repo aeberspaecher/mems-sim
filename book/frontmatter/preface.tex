@@ -1,0 +1,71 @@
+\chapter{Preface}
+
+Every car that leaves a factory today carries dozens of machines that are
+smaller than a grain of sand. They measure how the car brakes, how it turns and
+how much air is in its tyres. A telephone has as many again: they know which
+side is up, hear the voice, and measure the height above the sea to within a
+step of the stairs. These machines are made like computer chips, by the million
+and all at once, and they are called microelectromechanical systems, or
+\emph{MEMS}.
+
+This book is a tour of them, and of the work of designing them. It asks two
+questions in turn. How does such a device work? And how does one get from a
+wish, say an accelerometer for \SI{50}{\gee}, to a drawing that a factory can
+turn into a million working parts?
+
+The book is written for readers who have seen some mechanics, some electricity
+and some calculus, as in the first two years of a physics or engineering course.
+Nothing about chips, elasticity or statistics is assumed. Where the book needs
+more, it supplies it.
+
+\section*{By hand first}
+
+Nobody designs a MEMS device today without a computer, and a good half of the
+figures in this book are the result of a simulation. But each subject starts
+with a calculation on paper. A beam on a mass, a plate under pressure, a
+capacitor with one moving plate: these small models are seldom wrong by more than a
+fifth, they show which dimension matters, and they tell you when the computer has
+been asked the wrong question. The simulation then supplies the last digits, and the
+comparison of the two is a check on both. \Cref{ch:finite_elements} makes a
+method out of this.
+
+\section*{The plan}
+
+\Cref{part:I} explains why small machines differ from large ones, what they are
+made of and how they are made. \Cref{part:II} is their mechanics: beams, plates,
+vibration, and the ways in which a structure can fail. \Cref{part:III} turns
+motion into electrical signals and back, and finds the limit that heat sets to
+every measurement. \Cref{part:IV} is about design itself: how to choose
+dimensions, how to trust a simulation, and why the best single device is not the
+best product, since no two chips come out equal. \Cref{part:V} then visits real
+devices, among them accelerometers, pressure sensors, gyroscopes, mirrors and
+switches, and applies everything to them.
+
+One device runs through the whole book as an example: a small accelerometer of
+the kind that fires airbags. The reader meets its spring in
+\cref{ch:beams}, its capacitors in \cref{ch:electrostatics}, its noise in
+\cref{ch:damping_noise} and its yield in \cref{ch:yield}. \Cref{ch:design} puts the
+pieces together.
+
+\section*{Problems and solutions}
+
+Each chapter ends with problems. They are part of the tour: some practise what the
+chapter explains, some carry it further. A separate document gives worked
+solutions to all of them.
+
+\section*{Computing along}
+
+The simulations of this book were made with \texttt{mems-sim}, an open Python
+package for the design of MEMS. The book does not teach it and can be read
+without a computer. But each chapter ends with a box, \emph{Compute it
+yourself}, that names the notebooks in which its examples are worked out with all
+code, each by number and name, for instance \notebook{000}. \Cref{app:notebooks}
+says where to find them.
+
+\section*{What the numbers are worth}
+
+The book is full of numbers, and they are of three kinds. Some are measurements by
+others; these carry a reference. Some follow from a calculation that is shown or
+named. And some are assumptions: above all the tolerances of the factories in
+\cref{part:IV}, which real factories keep to themselves. The text says so each
+time. Replace them by your own before you draw a conclusion about your own device.

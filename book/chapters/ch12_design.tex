@@ -1,0 +1,188 @@
+\chapter{From a wish to a drawing}\label{ch:design}
+
+An engineer gets a sheet of paper that says: \SI{\pm50}{\gee}, \SI{1}{\kilo\hertz}, as
+small as possible, by spring. Between this sheet and a file that a factory accepts lie some twenty decisions. They hang together: a softer spring
+gives more signal and costs voltage, a heavier plate is quieter and costs area. Whoever turns one screw turns several.
+
+This chapter shows a way through. It takes a specification, designs a sensor for it on paper with the formulas of the first eleven chapters, and hands the result to
+the computer, which finds two things that the paper forgot. It then describes what belongs into the drawing besides the device, and what one can leave to
+a search program.
+
+\section{The specification}\label{sec:specification}
+
+A good specification says what the device must do and under which conditions, in numbers, and leaves open how. \Cref{tab:spec} is the one of this
+chapter. It is made up, but in the range of a sensor that detects a crash.
+
+\begin{table}[t]
+  \small\centering
+  \caption{A specification, and the quantity of the design that each line decides.}
+  \label{tab:spec}
+  \begin{tabularx}{\linewidth}{@{}lXl@{}}
+  \toprule
+  Requirement & Value & Decides \\
+  \midrule
+  Range & \SI{\pm50}{\gee}, moving less than a tenth of the gap & resonance, gap \\
+  Bandwidth & \SI{1}{\kilo\hertz} with \SI{1}{\percent} error & resonance \\
+  Noise of the mechanics & at most \SI{100}{\micro\gee\per\sqrt{\hertz}} & mass, damping \\
+  Signal & at least \SI{100}{\atto\farad} per $g$ & capacitance, gap \\
+  Supply & \SI{5}{\volt}; pull-in above \SI{6}{\volt} & spring, gap \\
+  Process & polysilicon film of \cref{tab:mumps}, lines and gaps of at least \SI{2}{\micro\metre} & everything \\
+  \bottomrule
+  \end{tabularx}
+\end{table}
+
+Before any calculation it pays to ask which lines fight each other. Here it is the signal, which wants a low resonance, against the bandwidth and the pull-in, which want a high one.
+
+\section{A design on one page}\label{sec:one_page}
+
+The order of the steps matters. Begin with the quantity that appears in most requirements, which for an inertial sensor is always the resonance.
+
+\subsection*{Step 1: the resonance}
+
+Below resonance a sensor with little damping reads too high by the fraction $(f/f_0)^2$, as \eqref{eq:response} shows. One per cent at \SI{1}{\kilo\hertz} asks for $f_0 \ge
+\SI{10}{\kilo\hertz}$. Take \SI{10.7}{\kilo\hertz}, to have a little reserve. By \eqref{eq:x_a} the mass then moves by \SI{2.2}{\nano\metre} per $g$, \SI{0.11}{\micro\metre}
+at \SI{50}{\gee}.
+
+\subsection*{Step 2: the gap}
+
+The smallest gap of the process is \SI{2}{\micro\metre}, and it gives the largest signal. The motion at full range is a twentieth of it. The first line of the
+specification is met.
+
+\subsection*{Step 3: the capacitors}
+
+From \eqref{eq:differential} the signal per $g$ is $2C_0x/g$. \SI{100}{\atto\farad} ask for $C_0 \ge \SI{46}{\femto\farad}$ per side. Fingers of \SI{104}{\micro\metre} overlap and \SI{2}{\micro\metre} height have
+$\eps_0\cdot104\cdot\SI{2}{\micro\metre\squared}/\SI{2}{\micro\metre} = \SI{0.92}{\femto\farad}$, with the bulging field 1.7 times as much. With 42 of them $C_0 = \SI{66}{\femto\farad}$ and the signal is \SI{143}{\atto\farad} per $g$.
+
+\subsection*{Step 4: the mass}
+
+The fingers need a plate to which they are attached, 21 on each side and some more for the self-test. With a width of \SI{3}{\micro\metre}, the fixed fingers and the gaps between them, each takes \SI{16}{\micro\metre}, so the plate is some \SI{540}{\micro\metre} long with the
+space for the springs. Its width is still free. A width of \SI{100}{\micro\metre} gives, with the fingers and without the holes, an area of
+\SI{70000}{\micro\metre\squared}; times $t\rho$ this is $m = \SI{0.33}{\micro\gram}$.
+
+Is that enough against the noise? The damping of a finger is a squeeze film whose width, the height of the finger, is not larger than the gap. Then the flow around the edges counts, and
+a common estimate adds $1.3\,g(1 + 3.3\,\lambda/g)$ to both sides of the plate, with the free path $\lambda$ of the molecules. \Cref{eq:squeeze} with the width \SI{4.9}{\micro\metre} and a viscosity lowered by slip to
+\SI{1.53e-5}{\pascal\second} gives \SI{2.4e-8}{\kilogram\per\second} per gap. For 108 gaps, together with the gas under the plate, $b = \SI{3.2e-6}{\kilogram\per\second}$. Then \eqref{eq:brownian} yields
+about \SI{70}{\micro\gee\per\sqrt{\hertz}}. Good: there is a third of reserve.
+
+\subsection*{Step 5: the spring}
+
+Resonance and mass fix it: $k = m\omega_0^2 = \SI{1.5}{\newton\per\metre}$. Folded beams keep the film stress out. With the smallest width allowed, $w = \SI{2}{\micro\metre}$, \eqref{eq:folded} asks for $L =
+\SI{150}{\micro\metre}$.
+
+\subsection*{Step 6: the voltage}
+
+With both sides at the same voltage \eqref{eq:pullin_both} allows $\sqrt{kg^2/2C_0} = \SI{6.8}{\volt}$. That is above \SI{6}{\volt}, but not by much. Here is the conflict seen at the beginning: a resonance of
+\SI{9}{\kilo\hertz} would already miss this line.
+
+\subsection*{Step 7: the bad day}
+
+In a slow shock the fingers touch at $a = \omega_0^2g$, about \num{920} times $g$. A phone that falls feels more. So stops must catch the mass after \SI{1}{\micro\metre}, and \eqref{eq:guided_stress} gives a stress of
+\SI{21}{\mega\pascal} in the springs at that point. That is harmless.
+
+\medskip
+Seven steps, no computer, and a device of $0.4\times\SI{0.6}{\milli\metre\squared}$ that meets every line. \Cref{fig:design}a shows it.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch12_design}
+  \caption{(a) The sensor designed on paper in this chapter, as drawn. (b) Its two lowest modes from finite elements. The one that measures is not the lowest.}
+  \label{fig:design}
+\end{figure}
+
+\section{What the paper forgot}\label{sec:forgot}
+
+Now the computer gets the same dimensions. \Cref{tab:hand_model} compares three levels: the formulas above, a model in which all springs are beams and the plate is rigid, and finite elements in three dimensions
+(\cref{ch:finite_elements}).
+
+\begin{table}[t]
+  \small\centering
+  \caption{The design on three levels.}
+  \label{tab:hand_model}
+  \begin{tabular}{@{}lrrr@{}}
+  \toprule
+  & By hand & Beams & Finite elements \\
+  \midrule
+  Resonance along the sense direction [\si{\kilo\hertz}] & 10.9 & 10.7 & 11.2 \\
+  Resonance up and down [\si{\kilo\hertz}] & -- & 10.3 & 9.5 \\
+  Stiffness [\si{\newton\per\metre}] & 1.52 & 1.51 & -- \\
+  Signal [\si{\atto\farad} per $g$] & 143 & 145 & -- \\
+  Pull-in, both sides [\si{\volt}] & 6.8 & 6.75 & -- \\
+  \bottomrule
+  \end{tabular}
+\end{table}
+
+Where the hand was asked, it was right within a few per cent. But nobody asked it about the second line. The beams are as thick as they are wide, so the plate can bob up and down as easily as it moves along
+the sense direction, and because the thin plate itself bends, it does so at an even lower frequency. This is no mistake of calculation. It is a question that was not put.
+
+Is it a problem? The two capacitors change equally when the plate rises, so the bridge cancels the motion to first order. But a strong vibration at \SI{9.5}{\kilo\hertz} would drive the plate out of its gaps. The remedies are a thicker film, an extra spring at the middle, or the SOI process. With beams \SI{25}{\micro\metre} high
+the mode moves up by a factor of ten.
+
+The lesson is general. Formulas answer the question that was asked. A simulation of the whole structure answers the questions that nobody thought of, if one looks at \emph{all} of its lowest modes and not only at the expected one.
+
+\section{What belongs into the drawing}\label{sec:drawing}
+
+The moving part is a small portion of the file. A list of the rest, learned from mistakes:
+
+\begin{itemize}
+\item \emph{Holes} in every plate wider than twice the reach of the release etch.
+\item \emph{Stops} that touch before the fingers or electrodes do, with a small area, and at the same voltage as the part that hits them.
+\item \emph{Dimples} under large plates, against sticking.
+\item A \emph{ground plane} below everything that moves. Otherwise the wafer charges up and pulls.
+\item \emph{Anchors close together.} The wafer expands with temperature and bends with the package; the distance between two anchors changes with it, the distance to itself does not.
+\item \emph{Symmetry.} What is symmetric cancels: stress, temperature, line width, and the capacitance of the wires.
+\item \emph{Equal surroundings.} The etch is faster in wide openings. The last finger of a comb gets a dummy neighbour, so that all working ones are equal.
+\item \emph{Rounded corners} where stress is high.
+\item \emph{Test structures} and alignment marks. Without them nobody will know why the lot failed.
+\end{itemize}
+
+\section{Leaving it to a search}\label{sec:search}
+
+The design above meets the specification. Is it the smallest that does? Here the computer is better than we are. Give it the dimensions it may change, their limits, and one number to make small; a search
+program tries some hundreds or thousands of devices with the fast model.
+
+\subsection{Shapes first, sizes second}
+
+A search changes sizes. It does not invent a folded spring. So one compares several arrangements, each at its best sizes.
+\Cref{fig:search} shows such a comparison for a resonator of \SI{20}{\kilo\hertz} with the smallest area whose frequency may change by at most \SI{2}{\percent} when the film stress changes by \SI{\pm10}{\mega\pascal}. Folded springs and a flexure need the same area;
+folded springs drift a hundred times less. Straight beams never make it: whatever their sizes, the stress shifts them too far.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch12_search}
+  \caption{The design loop. Fast models serve inside of the loop, slow ones check its result. On the right, the area and the drift with film stress of
+    resonators for \SI{20}{\kilo\hertz} with four kinds of spring, each at its best sizes. Straight beams miss the limits.}
+  \label{fig:search}
+\end{figure}
+
+\subsection{Two warnings}
+
+A search finds the gaps in the question. If nobody asks for a stop, there is none; if the area of the pads is not counted, they will be huge. Each surprising result is either an
+idea or a missing requirement, and it is worth finding out which.
+
+And a search drives the design into the corner where several limits are just met. That is the optimum for one perfect device. But no device is perfect, and a product that touches three limits loses half of its
+chips at each of them. What to search for instead is the subject of \cref{ch:yield}.
+
+\begin{computebox}
+\Notebook{500} goes through this design for the accelerometer that serves as example in the other chapters. \Notebook{015} holds the search of \cref{fig:search}, and \notebook{010} describes a device of your own as a short text file with named parts.
+\Notebook{011} builds an accelerometer in this way.
+\end{computebox}
+
+\section*{Further reading}
+
+\textcite[Chapters~2 and~19]{Senturia} discusses the levels of modelling and carries an accelerometer through all of them. \textcite{Kaajakari} gives many design examples with numbers.
+
+\begin{problems}
+\item \emph{Another wish.} Change the specification to \SI{\pm5}{\gee} and \SI{100}{\hertz}. Which resonance do you choose? What becomes the hard line now? Is the process suitable?
+
+\item \emph{The voltage line.} Show that the pull-in voltage \eqref{eq:pullin_both} and the signal per $g$ are connected by $V^2\,\Delta C/a = mg$, where $g$ is the gap. What does this say about trading signal for voltage?
+
+\item \emph{Stops.} A stop is placed \SI{1}{\micro\metre} in front of the mass of this chapter. In a shock of \num{3000} $g$ that lasts much longer than the period, how hard does the mass press on
+  the stop?
+
+\item \emph{Anchors.} A plate is held by two anchors at a distance of \SI{1}{\milli\metre}, and the package stretches the wafer by $10^{-5}$. What is the stress in straight beams between the plate and the anchors if the plate is rigid and the beams are \SI{100}{\micro\metre} long? What if
+  both anchors stand in the middle next to each other?
+
+\item \emph{Thicker film.} The same outline is made from a film of \SI{10}{\micro\metre}, with gaps of \SI{2}{\micro\metre}. What happens to the resonance, the signal per $g$, the pull-in voltage, and the mode up and down?
+
+\item \emph{Your list.} Choose a device you know, such as the microphone in a telephone. Write its specification in six lines and mark the two that fight each other.
+\end{problems}

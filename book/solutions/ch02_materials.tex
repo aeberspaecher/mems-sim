@@ -1,0 +1,35 @@
+\solchapter{2}{Silicon and its films}
+
+\sol{2.1}{A spring of a bar}
+$k = EA/L = \SI{160}{\giga\pascal}\cdot\SI{4}{\micro\metre\squared}/\SI{100}{\micro\metre} = \SI{6400}{\newton\per\metre}$. Under \SI{100}{\micro\newton} the bar
+stretches by \SI{15.6}{\nano\metre}, and the stress is \SI{25}{\mega\pascal}. Compare with the folded springs of \cref{ch:beams}: bending is a thousand times softer than pulling.
+
+\sol{2.2}{Mohr's circle}
+The centre is at \SI{40}{\mega\pascal}, the radius $\sqrt{40^2 + 30^2} = 50$. The principal stresses are \num{90} and \SI{-10}{\mega\pascal}. By \eqref{eq:mises}
+\begin{equation*}
+  \sigma_\mathrm M = \sqrt{80^2 + 3\cdot30^2} = \SI{95.4}{\mega\pascal} .
+\end{equation*}
+The angle follows from $\tan2\phi = 2\tau/(\sigma_x - \sigma_y) = 0.75$, $\phi = \ang{18.4}$.
+
+\sol{2.3}{Directions}
+In the plane $l = \cos\phi$, $m = \sin\phi$ and $n = 0$. The bracket of \eqref{eq:E_direction} becomes $\cos^2\phi\sin^2\phi = \frac14\sin^22\phi$. The modulus is smallest for
+$\phi = 0$ and \ang{90}, the directions \hkl{100}, with \SI{130}{\giga\pascal}, and largest at \ang{45}, along \hkl{110}, with \SI{169}{\giga\pascal}.
+
+\sol{2.4}{Stoney's formula}
+The film pulls with $\sigma_\mathrm ft_\mathrm f$ per width at the distance $t_\mathrm s/2$ from the middle of the wafer. The moment is $M = \sigma_\mathrm ft_\mathrm ft_\mathrm s/2$.
+Set it equal to $D'/R$:
+\begin{equation*}
+  \frac{\sigma_\mathrm ft_\mathrm ft_\mathrm s}{2} = \frac{E_\mathrm st_\mathrm s^3}{12(1 - \nu_\mathrm s)R}
+  \quad\Rightarrow\quad \sigma_\mathrm f = \frac{E_\mathrm st_\mathrm s^2}{6(1 - \nu_\mathrm s)\,t_\mathrm fR} .
+\end{equation*}
+We assumed that the film does not stiffen the wafer and that its stress does not relax by the bending. Both hold for $t_\mathrm f \ll t_\mathrm s$.
+
+\sol{2.5}{A bent wafer}
+\begin{equation*}
+  R = \frac{\SI{180}{\giga\pascal}\cdot(\SI{525}{\micro\metre})^2}{6\cdot\SI{200}{\mega\pascal}\cdot\SI{0.5}{\micro\metre}} = \SI{83}{\metre} .
+\end{equation*}
+Over the radius $r = \SI{50}{\milli\metre}$ of the wafer the height is $r^2/(2R) = \SI{15}{\micro\metre}$. The eye sees nothing, a laser sees it at once.
+
+\sol{2.6}{Heat}
+The beam wants to grow by $\alpha\Delta T = 2.8\cdot10^{-4}$ and cannot. The stress is $-E\alpha\Delta T = \SI{-45}{\mega\pascal}$, enough to buckle a long beam. If the wafer is heated as
+well, it grows by nearly the same, and only the difference of the two expansions counts, a fourteenth of it.

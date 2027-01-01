@@ -1,0 +1,24 @@
+\solchapter{13}{Finite elements, and when to believe them}
+
+\sol{13.1}{Three elements}
+With $c = 3EA/L$ and $h = L/3$ the three equations give
+\begin{equation*}
+  u_1 = \frac5{18} ,\quad u_2 = \frac8{18} ,\quad u_3 = \frac9{18} \quad\text{in units of } \frac{qL^2}{EA} .
+\end{equation*}
+These are the exact values of $x - x^2/2$ at $\frac13$, $\frac23$ and 1. The stress of the first element is $3\cdot\frac5{18} = \frac56$ of $qL/A$, \SI{17}{\percent} too small at the fixed end, after \SI{25}{\percent} with two elements. With $n$ elements the error is $1/(2n)$.
+
+\sol{13.2}{Lowest vibration}
+$\omega = \sqrt{3E/\rho}/L$, so $f = \frac{\sqrt3}{2\pi L}\sqrt{E/\rho} = \frac{0.276}L\sqrt{E/\rho}$, \SI{10}{\percent} above the exact $0.25$.
+
+\sol{13.3}{Extrapolation}
+The differences are 3.7 and 1.0. Their ratio is close to 4, the method has the order 2. The remaining error is then a third of the last difference: the limit is about 100.0. With the ratio 3.7 itself one gets $100.3 - 1.0/2.7 = 99.9$.
+
+\sol{13.4}{Count}
+$50\times50$ bricks have $51^2$ corners above and below, \num{5202}; $2\cdot50\cdot51$ horizontal edges on each face, \num{10200} in all; and $51^2$ vertical edges, \num{2601}. Together \num{18003} nodes, \num{54009} unknowns. A laptop solves this in some seconds.
+
+\sol{13.5}{A detective story}
+The ratio is $26600/840 = 31.7 = \sqrt{1000}$. The mass is a thousand times too large, so a density was entered in the wrong unit, \num{2.33} instead of \num{0.00233}, for example. Ratios of powers of ten, or of their roots, always smell of units.
+
+\sol{13.6}{Symmetry}
+Mirror conditions on both edges keep only shapes that are symmetric to both lines. All modes with a node line along one of the cuts are missing: both tilting modes, for example, which are the second and the third of a square membrane. For these the condition on the edge must be changed to
+\enquote{no displacement}. For static pressure the quarter is enough.

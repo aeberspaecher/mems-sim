@@ -1,0 +1,33 @@
+\solchapter{3}{How a chip is made}
+
+\sol{3.1}{A pit in the crystal}
+The normals are $(0, 0, 1)$ and $(1, 1, 1)/\sqrt3$. The cosine of the angle between them is $1/\sqrt3$, so its tangent is $\sqrt2$. A wall that reaches the depth $d$ covers
+the width $d/\tan\ang{54.7} = d/\sqrt2$. Two opposite walls take $\sqrt2\,d$ from the window, which is \eqref{eq:koh}.
+
+For the membrane $d = \SI{380}{\micro\metre}$ and the window must be $1000 + \sqrt2\cdot380 = \SI{1537}{\micro\metre}$ wide. With \SI{200}{\micro\metre} between the windows, 57 fit on \SI{10}{\centi\metre}. With
+vertical walls it is 83, and on the area $(83/57)^2 = 2.1$ times as many. That pays for the more expensive machine.
+
+\sol{3.2}{Chips on a wafer}
+The usable radius is \SI{95}{\milli\metre}, the area \SI{28350}{\milli\metre\squared}. This gives about 7090 dies, minus some at the rim that are cut. Each costs about 14 cents. Package, circuit and test cost more.
+
+\sol{3.3}{Holes}
+One hole in each cell: $(4/24)^2 = \SI{2.8}{\percent}$. The point farthest away lies in the middle between four holes. In one cell of \SI{24}{\micro\metre} with the hole in
+its centre this is the corner, \SI{12}{\micro\metre} from the centre in both directions. The next corner of the hole is at \SI{2}{\micro\metre}, so the way is $\sqrt2\cdot10 = \SI{14}{\micro\metre}$. The etch of the release must reach this far.
+
+\sol{3.4}{An order of steps}
+Deposit nitride; deposit the first polysilicon and pattern it (mask 1, electrode); deposit oxide and open the anchor (mask 2); deposit the second polysilicon and pattern it (mask 3, cantilever); etch the oxide
+away. Three masks, and one more for the metal of the pads.
+
+From SOI: etch the silicon down to the oxide (mask 1), remove the oxide below the cantilever, which is narrow, while the wide anchor stays. One mask, and again one for metal. But there is no separate electrode below it, only the whole wafer.
+
+\sol{3.5}{A conformal film}
+The film grows from both walls, so the trench closes at the thickness $b/2$. A window much wider than twice the film stays a pit, and everything above follows its
+shape. So anchors are made of several narrow windows or are left uneven. For a deep trench the rule is welcome: a film of \SI{1}{\micro\metre} fills a trench of \SI{2}{\micro\metre}, however deep it is. Insulating walls
+through a whole layer of silicon are made in this way.
+
+\sol{3.6}{Leaning walls}
+Each side grows by $25\tan\ang{1} = \SI{0.44}{\micro\metre}$, so the foot has $b = \SI{4.87}{\micro\metre}$ and the top $a = \SI{4}{\micro\metre}$. The mean of the cube of a width that changes evenly is
+\begin{equation*}
+  \avg{w^3} = \frac{b^4 - a^4}{4(b - a)} = \SI{88}{\micro\metre\cubed} ,
+\end{equation*}
+compared with 64. The spring is \SI{38}{\percent} stiffer. One degree sounds harmless, but it is not.

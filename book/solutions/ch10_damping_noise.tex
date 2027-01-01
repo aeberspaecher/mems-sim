@@ -1,0 +1,25 @@
+\solchapter{10}{The gas and the noise}
+
+\sol{10.1}{The squeeze film}
+The plate pushes out the volume $vx$ per length between the middle and $x$, so $q = vx$ and
+\begin{equation*}
+  \frac{\dd p}{\dd x} = -\frac{12\mu v}{g^3}\,x ,\qquad p(x) = \frac{6\mu v}{g^3}\left(\frac{W^2}4 - x^2\right) ,
+\end{equation*}
+since the pressure at the edges $x = \pm W/2$ is that of the surroundings. The force per length is $\int p\,\dd x = \mu vW^3/g^3$. Divided by $v$ and multiplied with the length this is \eqref{eq:squeeze}.
+
+\sol{10.2}{A comb or a plate?}
+The mass is \SI{0.42}{\micro\gram}, the damping $\mu A/g = \SI{8.1e-7}{\kilogram\per\second}$. $Q = m\omega_0/b = 65$. In reality the gas above the plate is dragged along as well, the edges and the fingers of the comb rub, and the films between the fingers are thin. Together this costs a factor of two or so.
+
+\sol{10.3}{The sugar cube}
+$k = m\omega_0^2 = \SI{0.039}{\newton\per\metre}$, and $x_\mathrm{rms} = \sqrt{k_\mathrm BT/k} = \SI{0.32}{\nano\metre}$: the soft spring lets the gram tremble by the size of an atom. But the noise is only $\sqrt{4k_\mathrm BT\omega_0/(mQ)}$, a tenth of a billionth of $g$
+per $\sqrt{\si{\hertz}}$. Such an instrument hears distant earthquakes.
+
+\sol{10.4}{Improving a sensor}
+$k$ and $m$ both double, so $\omega_0$ stays. The area of the walls of the fingers and with it $b$ double. Then the noise $\sqrt{4k_\mathrm BTb}/m$ falls by $\sqrt2$. In truth the squeeze film of the fingers grows faster than their height, since the gas has a longer way, and a part of the gain is lost. Holes and
+wider gaps bring it back. The signal doubles as well, and that often matters more.
+
+\sol{10.5}{The cavity}
+In proportion to the pressure: \num{20000}. In the end the other losses set the limit: heat that flows in the bent beams from the warm to the cold side, waves that leave through the anchors into the wafer, and the surfaces. For silicon beams of this size that is somewhere between ten thousand and a million.
+
+\sol{10.6}{Adding noise}
+At first the total is $100\sqrt2 = \num{141}$. With the better circuit it is $\sqrt{100^2 + 10^2} = 100.5$, \SI{29}{\percent} less. Now only the mechanics counts, and doubling the mass brings it to $100/\sqrt2 = 71$, in total $\sqrt{71^2 + 10^2} = 71$. Improve the larger part first. With equal parts improve both.

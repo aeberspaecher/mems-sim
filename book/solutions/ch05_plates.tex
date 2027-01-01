@@ -1,0 +1,33 @@
+\solchapter{5}{Plates and membranes}
+
+\sol{5.1}{The round plate}
+Write $w = w_0(1 - 2r^2/R^2 + r^4/R^4)$ with $w_0 = pR^4/(64D)$. From the given formula $\nabla^2r^2 = 4$ and $\nabla^2r^4 = 16r^2$, so $\nabla^4w = 64w_0/R^4 = p/D$. At $r = R$ both $w$ and $w'$
+vanish: the edge is clamped. There the curvature across the edge is $w'' = 8w_0/R^2 = pR^2/(8D)$. With the stress $\sigma = 6D\kappa/t^2$ at the surface
+\begin{equation*}
+  \sigma = \frac34\,\frac{pR^2}{t^2} .
+\end{equation*}
+
+\sol{5.2}{Round against square}
+$R = a/\sqrt\pi = 0.564\,a$. The deflection is $R^4/64 = 0.00158\,a^4$ in units of $p/D$, \SI{26}{\percent} more than the 0.00126 of the square plate. The stress is $\frac34\cdot0.318 = 0.239$ in units of $pa^2/t^2$, \SI{22}{\percent} less than 0.308. For a sensor the
+square plate is better, since it concentrates the stress where the resistors are. To survive, the round one is better.
+
+\sol{5.3}{Designing a membrane}
+With $p = \SI{1}{\mega\pascal}$, $0.308\,(a/t)^2 = 100$ and $a/t = 18$, so $a = \SI{270}{\micro\metre}$. The deflection relative to the thickness is $0.00126\cdot12(1 - \nu^2)(p/E)(a/t)^4 = 0.009$. The membrane is far from stretching.
+
+\sol{5.4}{Drum or plate?}
+With the radius as the size, \eqref{eq:tension_number} gives
+\begin{equation*}
+  12(1 - 0.22^2)\cdot\frac{20}{160000}\cdot500^2 = 357 .
+\end{equation*}
+It is a drum. For \SI{1}{\pascal} its middle moves by $pR^2/(4\sigma t) = \SI{3.1}{\nano\metre}$. A capacitor with a small gap detects much less.
+
+\sol{5.5}{Stretching}
+The bending energy is $\frac12EI\int u''^2\,\dd x$ with $u'' = \frac{u_0}2(2\pi/L)^2\cos(2\pi x/L)$, which gives $\pi^4EIu_0^2/L^3$. The stretching energy is $\frac12EAL\,(\pi^2u_0^2/4L^2)^2 = \pi^4EAu_0^4/(32L^3)$. Derivatives
+with respect to $u_0$ are the two terms of \eqref{eq:cubic}, and with $I/A = h^2/12$ their ratio is $k_3/k = 3/(4h^2)$. The force is \SI{10}{\percent} above the linear one if $\frac34(u_0/h)^2 = 0.1$, $u_0 = 0.37\,h = \SI{0.73}{\micro\metre}$.
+
+\sol{5.6}{Two films}
+In plates $E/(1 - \nu^2)$ counts: \SI{170}{\giga\pascal} for silicon and \SI{75}{\giga\pascal} for the oxide. Measured from the lower face of the silicon, \eqref{eq:neutral} gives
+\begin{equation*}
+  z_0 = \frac{170\cdot0.5 + 75\cdot1.5}{170 + 75}\,\si{\micro\metre} = \SI{0.81}{\micro\metre} .
+\end{equation*}
+It has moved from the middle into the stiffer film. The sum \eqref{eq:laminate_D} about this plane is 0.64 of the stiffness of \SI{2}{\micro\metre} of silicon.

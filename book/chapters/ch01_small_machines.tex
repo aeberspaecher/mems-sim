@@ -1,0 +1,222 @@
+\chapter{Small machines}\label{ch:small_machines}
+
+Take a block of silicon, hang it on four thin springs, and put a metal plate next
+to it. Shake the whole thing, and the block lags behind a little; the distance to the
+plate changes, and with it the capacitance between the two. That is an accelerometer.
+Nothing in it was unknown to the physicists of the nineteenth century. What is new is
+the size. The block is half a millimetre long and weighs a fifth of a
+microgram, the springs are as thick as a bacterium is long, and the distance to
+be measured is smaller than an atom.
+
+Why would anybody build it so small? The first answer is the price: devices made by
+the methods of chip making come by the thousand from one wafer, and thousands of
+small ones cost as much as a few large ones. But size also changes the physics. This
+chapter asks what happens to a machine when all its dimensions shrink, derives the one
+relation that rules every inertial sensor, and gives an overview of the kinds of
+devices that the rest of the book explains.
+
+\section{What scaling does}\label{sec:scaling}
+
+Small things are not large things seen from afar. Different forces depend on
+size in different ways, and so the order of their importance changes on the way down.
+This section compares the forces and then the motions.
+
+\subsection{Forces}
+
+Give every length of a machine the same factor and keep its shape. Areas then grow
+with the square of the size $L$, volumes with its cube. The weight of a silicon cube
+with the edge $L$ is
+\begin{equation}
+  F_\mathrm{weight} = \rho g L^3 ,
+  \label{eq:weight}
+\end{equation}
+with the density $\rho = \SI{2330}{\kilogram\per\metre\cubed}$. The force between two
+charged plates of the area $L^2$ is $\frac12\eps_0E^2L^2$ for an electric field $E$.
+At the same field it falls only with the square. The surface tension $\gamma$ of water
+pulls along an edge, so its force is proportional to the first power, about
+$4\gamma L$ for the circumference of the cube.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch01_scaling}
+  \caption{(a) Forces on a silicon cube against its size: its weight, the attraction
+    between charged plates at a field of \SI{3}{\volt\per\micro\metre}, and the surface
+    tension of water around its edge. Below about a millimetre, weight is the smallest of them.
+    (b) The lowest resonance of a silicon cantilever a hundred times as long as
+    thick, and its sag under its own weight relative to its thickness.}
+  \label{fig:scaling}
+\end{figure}
+
+\Cref{fig:scaling}a draws the three forces. At \SI{1}{\centi\metre}, the world of
+our hands, weight rules. At \SI{1}{\milli\metre} the three are within a factor of
+fifteen of each other. At
+\SI{10}{\micro\metre} the weight is \SI{2.3e-11}{\newton}, the electric force is more
+than a hundred times larger and the surface tension a hundred thousand times. In the
+micrometre world nothing is heavy, and everything can stick.
+
+Both facts shape the field. Electrostatic motors, useless in a car, are the
+standard drive on a chip (\cref{ch:electrostatics}). And a drop of rinsing
+water can pull a beam down to the surface below for ever, a loss that plagued the
+first factories (\cref{ch:limits}).
+
+\subsection{Motions}
+
+Think of a cantilever, a beam clamped at one end, whose proportions stay fixed. Its
+stiffness, force per deflection, turns out to be proportional to $L$
+(\cref{ch:beams}), its mass to $L^3$. The resonance frequency is therefore
+\begin{equation}
+  \omega_0 = \sqrt{\frac km} \propto \frac1L ,
+  \label{eq:scaling_frequency}
+\end{equation}
+and the sag under its own weight, $mg/k$, is proportional to $L^2$. In proportion to
+its thickness the small beam sags less, by a factor that falls with $L$
+(\cref{fig:scaling}b). A steel bridge must be designed against its own weight; a
+beam of \SI{100}{\micro\metre} does not know which side is up. Its resonance
+lies at many kilohertz, far above the vibrations of a car or of a hand. Small machines
+are fast and stiff, and they are robust: what breaks a falling vase is its mass.
+
+The same laws carry bad news for sensors. A small mass feels a small force,
+and it moves a little. Worse, it is light enough to be pushed around by the
+molecules of the air. In \cref{ch:damping_noise} this turns into the
+fundamental limit of every small sensor.
+
+\begin{example}{A falling chip}\label{ex:falling}
+A cube of silicon of \SI{1}{\milli\metre} falls from a table of \SI{80}{\centi\metre}
+and arrives with $v = \sqrt{2gh} = \SI{4.0}{\metre\per\second}$. Suppose it stops within
+\SI{10}{\micro\metre}. The deceleration is $v^2/2s = gh/s$, that is
+\num{80000} times $g$, and the force is $\num{80000}\times\SI{23}{\micro\newton}
+= \SI{1.8}{\newton}$. Spread over the face of the cube this is a pressure of
+\SI{1.8}{\mega\pascal}, far below the strength of silicon. A cube of
+\SI{10}{\centi\metre} that stops in the same distance would feel a hundred times the
+pressure, since mass per area grows with $L$.
+\end{example}
+
+\section{The mass and the spring}\label{sec:mass_spring}
+
+Most of the devices in this book are a mass on a spring. One short calculation,
+which needs no details of the design at all, tells how far the mass moves, and
+what a designer of such devices can and cannot choose.
+
+\subsection{How far does it move?}
+
+A frame is accelerated by $a$. Inside it the mass $m$ hangs on a spring of
+stiffness $k$. Seen from the frame, a force $ma$ pushes the mass backwards, and
+the spring holds it with $kx$. In balance,
+\begin{equation}
+  x = \frac{m}{k}\,a = \frac{a}{\omega_0^2} .
+  \label{eq:x_a}
+\end{equation}
+Mass and stiffness have dropped out, and only their ratio, the resonance frequency,
+remains. A designer who wants a large motion must accept a low resonance, and
+with it a slow sensor. \Cref{fig:mass_spring} shows the trade. At a resonance of
+\SI{1}{\kilo\hertz}, one $g$ moves the mass by \SI{0.25}{\micro\metre}. At
+\SI{26.6}{\kilo\hertz}, the value of the accelerometer that runs through this book, it
+moves by \SI{0.35}{\nano\metre}, hardly more than the distance between two atoms in
+the crystal, \SI{0.235}{\nano\metre}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch01_mass_spring}
+  \caption{(a) A mass in an accelerated frame. (b) Its displacement at \SI{1}{\gee}
+    against the resonance frequency. No design of a mass on a spring leaves this line.}
+  \label{fig:mass_spring}
+\end{figure}
+
+Nobody can design around \eqref{eq:x_a}. It will return in almost every chapter, and
+it explains why the electronics of such a sensor is half of the device.
+
+\subsection{Why it must be fast}
+
+Equation \eqref{eq:x_a} holds for slow accelerations. If the frame is shaken
+faster than the resonance, the mass cannot follow, and the signal falls
+(\cref{ch:vibration}). The resonance is therefore the limit of the bandwidth as well. An
+airbag must fire within some ten milliseconds after the crash begins, so its sensor
+must see frequencies of several hundred hertz; a sensor that counts steps can
+be a hundred times slower and, by \eqref{eq:x_a}, ten thousand times more
+sensitive.
+
+\section{The family}\label{sec:family}
+
+MEMS are usually sorted by what they turn into what. A \emph{sensor} turns something
+mechanical into an electrical signal; an \emph{actuator} does the reverse; a
+\emph{resonator} or a \emph{switch} serves the electronics itself. \Cref{tab:family}
+lists the devices of this book.
+
+\begin{table}[t]
+  \small\centering
+  \caption{Devices and the effects they use. The last column says where they are treated.}
+  \label{tab:family}
+  \begin{tabularx}{\linewidth}{@{}lXXl@{}}
+  \toprule
+  Device & What moves & How it is read or driven & Chapter \\
+  \midrule
+  Accelerometer & plate on folded springs & capacitors between fingers & \ref{ch:accelerometers} \\
+  Pressure sensor & thin membrane & resistors under stress & \ref{ch:pressure_sensors} \\
+  Gyroscope & vibrating plate, pushed aside by rotation & capacitors & \ref{ch:gyroscopes} \\
+  Micromirror & plate on soft springs & piezoelectric film or electrodes & \ref{ch:mirrors_switches} \\
+  Switch, latch & bridge or curved beam & electrodes & \ref{ch:mirrors_switches} \\
+  Resonator & plate or beam at resonance & combs & \ref{ch:vibration}, \ref{ch:circuits} \\
+  \bottomrule
+  \end{tabularx}
+\end{table}
+
+The history of the field is short. In 1954 Charles Smith at Bell Laboratories
+found that the resistance of silicon changes under stress a hundred times more than
+that of a metal \parencite{Smith1954}; pressure sensors followed in the next decade. In 1967
+\textcite{Nathanson1967} built a transistor whose gate was a vibrating
+beam of gold, and with it the method of \emph{surface
+micromachining}: build a structure on a layer that is removed at the
+end. \textcite{Howe1983} did the same with polysilicon, the material of the electronics
+industry, and \textcite{Petersen1982} collected in a famous review what silicon can do as a
+mechanical material. Accelerometers for airbags became a mass product in the
+1990s, and telephones multiplied the numbers after 2007.
+
+\begin{asidebox}{Plenty of room}
+In a talk in 1959 Richard Feynman asked why nobody writes the
+\emph{Encyclopaedia Britannica} on the head of a pin, and offered a prize of a thousand
+dollars for an electric motor that fits into a cube of a sixty-fourth of an inch,
+\SI{0.4}{\milli\metre} \parencite{Feynman1960}. An engineer claimed the
+prize within a year, with tweezers, a microscope and much patience. Feynman paid and was
+a little disappointed: he had hoped for a new technique. The new technique came
+from the chip makers.
+\end{asidebox}
+
+\begin{computebox}
+\Notebook{001} draws the scaling laws of this chapter for the materials of
+the next one. \Notebook{000} goes from a set of parameters to a complete
+device and is a good place to start.
+\end{computebox}
+
+\section*{Further reading}
+
+\textcite{Senturia} is the classic textbook of the field and treats most subjects of
+this book in more depth. \textcite{Kaajakari} is shorter and close to the practice of
+sensors. \textcite{Petersen1982} is still worth reading after forty years.
+
+\begin{problems}
+\item \emph{An ant and an elephant.} The strength of a muscle grows with its cross
+  section. An ant of \SI{5}{\milli\metre} carries ten times its weight. What could an
+  ant of \SI{2}{\metre} with the same proportions carry, in units of its weight?
+
+\item\label{pr:water} \emph{Water and weight.} At which edge length does the surface
+  tension around a silicon cube, $4\gamma L$ with $\gamma =
+  \SI{0.072}{\newton\per\metre}$, equal its weight?
+
+\item \emph{A rule for the sensor.} An accelerometer shall measure up to
+  \SI{500}{\hertz} and have its resonance at least ten times higher. How far does its
+  mass move at most per $g$?
+
+\item \emph{Lying on its back.} A spring scale shows the weight of a mass
+  that stretches its spring by \SI{1}{\milli\metre}. What is its
+  resonance frequency? Use \eqref{eq:x_a} and explain why you need not know
+  the mass.
+
+\item \emph{Scaling a drive.} Two plates of the size $L\times L$ have the distance
+  $L/50$ and a fixed voltage. How does the force between them depend on $L$? How does
+  the acceleration that it gives to a plate of the thickness $L/50$ depend on $L$?
+
+\item \emph{Cooling.} A cube is heated and left alone in air. Its heat content is
+  proportional to its volume. In still air the heat flow from a small cube is
+  proportional to $L$ times the temperature difference. How does the time to cool
+  down scale? Why are small thermal actuators fast?
+\end{problems}

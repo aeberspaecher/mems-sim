@@ -1,0 +1,139 @@
+% Preamble of "A Guided Tour of MEMS and MEMS Design".
+
+% --- Page and type ----------------------------------------------------
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{csquotes}
+\usepackage{newpxtext}          % Palatino-like text
+\usepackage[varbb]{newpxmath}   % matching maths
+\usepackage[scaled=0.86]{beramono}
+\usepackage[final]{microtype}
+\recalctypearea
+
+% --- Maths ---------------------------------------------------------------
+% The house style of "A Guided Tour of Modern Optics": Euler e and i, upright
+% differentials, bold italic vectors, bold upright matrices, square brackets.
+\usepackage{amsmath,mathtools}
+\usepackage{bm}
+\DeclareMathAlphabet\matheuler{U}{eur}{m}{n}
+\newcommand{\ee}{\matheuler{e}}
+\newcommand{\ii}{\matheuler{i}}
+\newcommand{\dd}{\mathrm{d}}
+\renewcommand{\vec}[1]{\bm{#1}}
+\newcommand{\mat}[1]{\mathbf{#1}}
+\newcommand{\T}{^{\mathsf{T}}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\hkl}[1]{$\langle #1\rangle$}        % a family of directions in a crystal
+\renewcommand{\Re}{\operatorname{Re}}
+\renewcommand{\Im}{\operatorname{Im}}
+\numberwithin{equation}{chapter}
+% Square brackets for column vectors and matrices
+\newcommand{\cvec}[1]{\begin{bmatrix}#1\end{bmatrix}}
+
+\usepackage[per-mode=symbol,separate-uncertainty]{siunitx}
+\sisetup{range-phrase=--, range-units=single, exponent-product=\cdot}
+\DeclareSIUnit\gee{\mathit{g}}
+\DeclareSIUnit\hour{h}
+\DeclareSIUnit\bar{bar}
+\DeclareSIUnit\ppm{ppm}
+
+% --- Floats, figures, tables ------------------------------------------
+\usepackage{graphicx}
+\graphicspath{{figures/pdf/}}
+\usepackage{booktabs,tabularx,multirow,longtable}
+\renewcommand{\tabularxcolumn}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage[font=small,labelfont=bf,format=plain,margin=0pt]{caption}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\definecolor{tourblue}{HTML}{1F4E79}
+\definecolor{tourgrey}{HTML}{F2F2F2}
+\definecolor{tourrule}{HTML}{7F7F7F}
+\setkomafont{disposition}{\normalfont\bfseries\color{tourblue}}
+\setkomafont{chapterentry}{\normalfont\bfseries}
+\setkomafont{captionlabel}{\bfseries}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning,decorations.pathreplacing}
+
+% --- Lists, boxes and problems -----------------------------------------
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\usepackage[most]{tcolorbox}
+
+% "Compute it yourself": the pointer from a chapter to the notebooks.
+\newtcolorbox{computebox}[1][]{%
+  enhanced, unbreakable, colback=tourgrey, colframe=tourblue,
+  boxrule=0pt, leftrule=2.5pt, arc=0pt, outer arc=0pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+  fonttitle=\bfseries\color{tourblue}, coltitle=tourblue,
+  attach title to upper={\par\smallskip}, title={Compute it yourself}, #1}
+
+% Side remarks: history, conventions and the like.
+\newtcolorbox{asidebox}[1]{%
+  enhanced, breakable, colback=white, colframe=tourrule,
+  boxrule=0.4pt, arc=0pt, outer arc=0pt,
+  left=8pt, right=8pt, top=6pt, bottom=6pt,
+  fonttitle=\bfseries, coltitle=black, colbacktitle=tourgrey,
+  title={#1}}
+
+% Worked examples
+\newcounter{example}[chapter]
+\renewcommand{\theexample}{\thechapter.\arabic{example}}
+\newenvironment{example}[1]{%
+  \refstepcounter{example}%
+  \par\medskip\noindent{\bfseries\color{tourblue}Example~\theexample\quad #1\csname @addpunct\endcsname{.}}\enspace\ignorespaces}%
+  {\par\medskip}
+
+% Problems at the end of a chapter
+\newcounter{problem}[chapter]
+\renewcommand{\theproblem}{\thechapter.\arabic{problem}}
+\newenvironment{problems}{%
+  \section*{Problems}\addcontentsline{toc}{section}{Problems}%
+  \begin{list}{\bfseries\color{tourblue}\theproblem}{%
+    \usecounter{problem}\setlength{\leftmargin}{2.6em}%
+    \setlength{\labelwidth}{2.2em}\setlength{\itemsep}{6pt}}%
+  \small}{\end{list}}
+
+% --- Notebooks: always number and name ----------------------------------
+\usepackage{etoolbox}
+\input{tex/notebooks.tex}
+\newcommand{\nbname}[1]{%
+  \ifcsdef{nbname@#1}{\csuse{nbname@#1}}%
+    {\PackageError{tour}{Unknown notebook #1}{It is not in notebooks/names.json}}}
+% \notebook{450} -> notebook 450 (rays and waves)
+\newcommand{\notebook}[1]{notebook~#1 (\nbname{#1})}
+\newcommand{\Notebook}[1]{Notebook~#1 (\nbname{#1})}
+% \nb{450} -> 450 (rays and waves), for lists after "notebooks"
+\newcommand{\nb}[1]{#1 (\nbname{#1})}
+
+% --- References ---------------------------------------------------------
+\usepackage[style=authoryear-comp,backend=biber,maxcitenames=2,
+  maxbibnames=4,uniquename=false,uniquelist=false,dashed=false,
+  giveninits=true,useprefix=true]{biblatex}
+\addbibresource{bib/mems.bib}
+
+% --- Links --------------------------------------------------------------
+\usepackage[hidelinks,pdfusetitle,bookmarksnumbered]{hyperref}
+\usepackage[nameinlink,capitalise,noabbrev]{cleveref}
+\crefname{problem}{Problem}{Problems}
+\crefname{example}{Example}{Examples}
+
+% --- Headings and running heads ----------------------------------------
+\usepackage[automark,headsepline]{scrlayer-scrpage}
+\pagestyle{scrheadings}
+\clearpairofpagestyles
+\ohead{\pagemark}
+\ihead{\headmark}
+\setkomafont{pageheadfoot}{\normalfont\small\scshape}
+\renewcommand*{\chapterformat}{%
+  \mbox{\scalebox{2.2}{\thechapter}\enskip}}
+\RedeclareSectionCommand[beforeskip=0pt,afterskip=2.2\baselineskip]{chapter}
+
+\widowpenalty=10000
+\clubpenalty=10000
+\raggedbottom
+
+% pages of floats start at the top
+\makeatletter\setlength{\@fptop}{0pt}\makeatother

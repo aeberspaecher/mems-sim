@@ -1,14 +1,12 @@
 # One sensor, from idea to yield
 
-*The companion booklet to mems-sim*
+*A first read, in a quarter of an hour*
 
-This booklet follows a single device through the whole package: a capacitive accelerometer, as it sits in airbags and phones.
+This page follows a single device through the whole package: a capacitive accelerometer, as it sits in airbags and phones.
 It starts with a mass on a spring and ends with the number of good chips on a wafer. Every figure comes from one of the notebooks, which hold the code and the details.
 You need some school physics, and no experience with MEMS.
 
-```{raw} html
-<p><a href="_static/mems-sim-booklet.pdf">This booklet as a PDF</a></p>
-```
+To learn the subject properly, with derivations, worked examples and problems, read the book {doc}`book`.
 
 ## 1. The idea
 
@@ -20,7 +18,7 @@ $$x = \frac{m}{k}\,a = \frac{a}{\omega_0^2},\qquad \omega_0 = \sqrt{k/m}.$$
 
 The mass and the spring have dropped out. **Only the resonance counts.** A slow sensor moves far and a fast one hardly moves. Nobody can design around this, and it returns in every chapter.
 
-Our sensor resonates at 26.6 kHz. At one g, the acceleration of a falling apple, the mass then moves by 0.36 nm. That is hardly more than the distance of two atoms in a crystal. The whole art of this device is to see such a distance.
+Our sensor resonates at 26.6 kHz. At one g, the acceleration of a falling apple, the mass then moves by 0.35 nm. That is hardly more than the distance of two atoms in a crystal. The whole art of this device is to see such a distance.
 
 The sensor follows the early accelerometers of Analog Devices (US patent 5,345,824 and the ADXL50). Published are its spring constant of about 5.6 N/m, its sense capacitance of about 60 fF, and the number of its fingers. All other
 dimensions in this booklet are choices of mems-sim that lead to these numbers.

@@ -1,0 +1,138 @@
+\chapter{Designing for the good ones}\label{ch:yield}
+
+A factory delivers a wafer with four thousand sensors. Each is tested, and a machine puts a dot of ink, nowadays an entry in a file, on those that miss a limit. The customer pays for the others. The share of good chips is the \emph{yield}, and it decides over the
+price of the product as much as the area does.
+
+This chapter shows how to predict a yield before the first wafer is made, how sure such a prediction is, and how to raise it. The surprising part is the last one. Often the cheapest way to more good chips is neither a better machine nor a better process, but another drawing.
+
+\section{Counting good chips}\label{sec:yield}
+
+A chip is good if each of its results lies within its limits. For one result with the mean $\mu$, the standard deviation $\sigma$ and a limit at the distance $z\sigma$, the normal distribution gives the loss (\cref{tab:loss}).
+
+\begin{table}[t]
+  \small\centering
+  \caption{Share of parts beyond a limit at the distance $z\sigma$ from the mean.}
+  \label{tab:loss}
+  \begin{tabular}{@{}lrrrrrrr@{}}
+  \toprule
+  $z$ & 1 & 1.5 & 2 & 2.5 & 3 & 4 & 5 \\
+  \midrule
+  One limit & 15.9\,\% & 6.7\,\% & 2.3\,\% & 0.62\,\% & 0.13\,\% & 32\,ppm & 0.3\,ppm \\
+  \bottomrule
+  \end{tabular}
+\end{table}
+
+The distance of the nearest limit, $z_\mathrm{min}$, is a better goal than the yield itself: it still tells two designs apart when both have \SI{100}{\percent} in the simulation. Quality departments use a third of it under the name $C_\mathrm{pk}$ and ask for 1.33 or more, that is
+$z_\mathrm{min} \ge 4$.
+
+With several results the losses nearly add up as long as they are small and have different causes. If two results fail for the same reason, the same chips fail twice and count once. Simulation takes care of this by itself: simulate the chips, test each against all limits, count.
+
+\begin{example}{Yield of the accelerometer}\label{ex:yield}
+Our example sensor gets five limits: signal 49.5 to \SI{55}{\atto\farad} per $g$, resonance 25 to \SI{28.5}{\kilo\hertz}, noise at most \SI{150}{\micro\gee\per\sqrt{\hertz}}, pull-in at least \SI{6.7}{\volt}, offset within
+\SI{\pm12}{\gee}. The limits are assumptions, as is one tolerance that no process lists: fingers that stand \SI{\pm6}{\nano\metre} off the middle of their gaps. By \eqref{eq:x_a} an offset of \SI{2}{\nano\metre} looks like \SI{6}{\gee}.
+
+\Cref{fig:yield}a shows which tolerance drives which result. The line width rules three of the five, for it makes springs softer and gaps wider at the same time. A simulated production of 30 lots, \num{446250} chips, gives a yield of \SI{92.4}{\percent}.
+\end{example}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch15_yield}
+  \caption{The accelerometer in production, simulated. (a) Influence of each tolerance on each result, in per cent of its variance. (b) Yield of each of 30 lots, sorted, with the mean and its \SI{95}{\percent} interval. Tolerances and limits
+    are assumptions.}
+  \label{fig:yield}
+\end{figure}
+
+\section{How sure is it?}\label{sec:confidence}
+
+A yield that was counted is an estimate. With $N$ independent chips its standard deviation is \eqref{eq:binomial}. For $N = \num{446250}$ that would be \SI{0.04}{\percent}, and the prediction would look wonderfully precise.
+
+It is not, because the chips are not independent. In \cref{fig:yield}b the lots differ widely. What counts as an experiment is the lot, and there are 30 of them. Calculated from the scatter between lots, the \SI{95}{\percent} interval reaches from 90.0 to \SI{94.2}{\percent}: twenty-five times wider than the naive one.
+
+For real production the consequence is the same. If you want to know the yield, buy chips from many lots rather than many chips from one. And do not conclude from one good lot that the problem is solved.
+
+For small numbers of independent parts a better interval than $\pm2\sigma_p$ is the one of \textcite{Wilson1927}. Of 50 tested parts all were good: the yield then lies above \SI{93}{\percent} with \SI{95}{\percent} confidence, and not more can be said.
+
+\section{Better process or better design?}\label{sec:better}
+
+Now the question that matters. Three levers raise the yield: reduce a tolerance, move the nominal design, or widen a limit by trimming after production.
+
+\subsection{What would a better process bring?}
+
+Halve one tolerance in the simulation, leave the others, and count again. This translates influences into chips and, with the price of a chip, into money. For the accelerometer two measures count, the line width and the symmetry of the fingers. Better control of the film thickness brings nothing. The answer
+depends on the limits as well as on the process: an influence of \SI{90}{\percent} on a result that is far from its limits is harmless.
+
+\subsection{Moving the design}
+
+The second lever costs only thought. In \cref{ch:design} a design was good if it met all limits. Now it is good if it stays away from them, in units of its own scatter (\cref{fig:centering}a).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch15_centering}
+  \caption{(a) Two designs with the same scatter. The first meets every limit, but it sits in the corner; the second has its cloud inside. (b) Distance of each
+    result from its limit for an accelerometer with gaps of \SI{2}{\micro\metre}, before and after a search for the largest smallest distance.}
+  \label{fig:centering}
+\end{figure}
+
+An example is a version of the accelerometer with gaps of \SI{2}{\micro\metre}, with limits of its own. It starts at a yield of \SI{90.7}{\percent}, and its weakest point is the offset. A search over the length and width of the springs, the width of the plate and the fingers, on a fixed area, asks for the largest
+$z_\mathrm{min}$. After some five hundred devices it reaches \SI{95.4}{\percent}: half of the bad chips have disappeared, and nothing got dearer (\cref{fig:centering}b).
+
+What did it do? It lowered the resonance. By \eqref{eq:x_a} a finger that is off the middle by $\delta$ imitates the acceleration $\omega_0^2\delta$, so the offset in $g$ falls with the square of the frequency. The search knows nothing of this equation, but it moved the resonance down just
+as far as the lowest allowed value and its scatter permit. Afterwards the hand calculation explains the result of the machine; before, it could have predicted it.
+
+\subsection{Errors that cancel}\label{sec:compensation}
+
+The most elegant way is to let an error cancel itself. A frequency is $\sqrt{k/m}$. Narrower lines reduce $k$, as the cube of $w$. They also reduce $m$, if the plate is a lattice of thin lines. Could both fall at the same rate?
+
+Let every line be narrower by $\delta$, so that each edge moves by $\delta/2$. A plate with the area $A$ and the total length of its edges $P$, holes included, then loses the fraction $P\delta/(2A)$ of its mass, the springs $3\delta/w$ of their stiffness. Both are equal for
+\begin{equation}
+  Pw = 6A .
+  \label{eq:compensation}
+\end{equation}
+A lattice of lines of the width $b$ has $P/A \approx 2/b$, hence $b = w/3$: lines a third as wide as the springs. \textcite{LiuPadenTurner2001} found and patented this. The swinging springs themselves add a term, and a complete calculation shows that the device needs several times the area.
+With \SI{0.38}{\milli\metre\squared} instead of \SI{0.044}{\milli\metre\squared} the scatter of a \SI{40}{\kilo\hertz} resonator falls from \SI{1.3}{\percent} to less than a tenth of it.
+
+Our accelerometer contains a similar gift by accident. Narrower lines soften its springs, which raises the signal by $3\delta/w$, and widen its gaps, which lowers it by $2\delta/g$. With $w = \SI{2}{\micro\metre}$ and $g = \SI{1.3}{\micro\metre}$ the two are $1.50\,\delta$ and
+$1.54\,\delta$ per micrometre. The signal hardly notices the line width at all. Whoever makes the springs wider \enquote{for robustness} destroys this balance, and the yield falls from 92 to \SI{75}{\percent} at $w = \SI{3}{\micro\metre}$.
+
+\subsection{Trimming}
+
+What is left can be corrected one by one. After assembly each sensor is shaken or pressed once, and a few numbers are stored in its electronics: offset, sensitivity, perhaps their dependence on temperature. This takes care of slow, constant errors. It does not help against noise, against errors that change with age, or if the error exceeds the range of the
+correction. And the test costs money, often more than the chip: a second on a shaker costs more than a square millimetre of silicon.
+
+\section{A recipe}\label{sec:recipe}
+
+To sum up \cref{part:IV}, a design for a million chips goes through these stations:
+
+\begin{enumerate}
+\item Write the limits down, all of them, also those that nobody mentions.
+\item Design by hand, and check with a complete model. Look at all low modes.
+\item List the tolerances and their sources. Mark the guesses.
+\item Calculate the influences. Three causes will explain nearly everything.
+\item Look for symmetry and compensation against these three.
+\item Move the design for the largest distance to the limits.
+\item Simulate lots, and state the interval with the yield.
+\item Put test structures on the wafer that measure the three causes, and replace the guesses when the first wafers come back.
+\end{enumerate}
+
+\begin{computebox}
+\Notebook{502} simulates the production of \cref{fig:yield}. \Notebook{411} runs the search for the best yield, and \notebook{410} derives and tests the compensation of the line width.
+\end{computebox}
+
+\section*{Further reading}
+
+\textcite{NIST} covers process capability and intervals. \textcite{Wilson1927} is two pages long and a hundred years old. The patent of \textcite{LiuPadenTurner2001} explains its rule
+in plain words.
+
+\begin{problems}
+\item \emph{Two-sided.} A resonance has the mean in the middle of its limits \SI{\pm5}{\percent} and scatters by \SI{2}{\percent} ($1\sigma$). What is the yield? What if the mean is off by \SI{2}{\percent}?
+
+\item \emph{Price.} A wafer costs 1500 euro and carries 4000 chips; testing a chip costs 10 cents. What does a good chip cost at a yield of \SI{70}{\percent} and of \SI{90}{\percent}? Above which price per wafer would a better process with \SI{95}{\percent} instead of \SI{90}{\percent} no longer pay?
+
+\item \emph{Lots.} Ten lots have yields with the mean \SI{90}{\percent} and a standard deviation of \SI{6}{\percent} between lots. Each has \num{10000} chips. What is the uncertainty of the mean? What would it be for independent chips?
+
+\item \emph{Compensation.} Derive \eqref{eq:compensation} for a plate without holes, a square of the side $s$. Which size does it have for $w = \SI{2}{\micro\metre}$? Why is this useless?
+
+\item \emph{Offset.} An accelerometer has a finger mismatch of \SI{\pm6}{\nano\metre} ($3\sigma$) and the limit \SI{\pm12}{\gee}. Which resonance gives $z_\mathrm{min} = 3$? Which signal per $g$ would be gained relative to \SI{26.6}{\kilo\hertz}?
+
+\item \emph{All good.} Of 20 tested parts all pass. Show that a yield of \SI{86}{\percent} would still produce this result with a probability of \SI{5}{\percent}.
+\end{problems}

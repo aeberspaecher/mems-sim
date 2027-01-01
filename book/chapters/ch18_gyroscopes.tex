@@ -1,0 +1,130 @@
+\chapter{Gyroscopes}\label{ch:gyroscopes}
+
+A fly has, behind its two wings, two tiny clubs that swing up and down in flight. When the insect turns, the clubs are pushed sideways, and nerves at their roots feel it. Without them the fly falls to the ground. Engineers needed a hundred years of spinning wheels and two
+decades of silicon to arrive at the same solution.
+
+A MEMS gyroscope measures how fast something turns. It is the most demanding device in this book. Its signal is a motion of a few picometres beside a motion a million times larger, and errors of a few nanometres in its springs are enough to bury it. This chapter explains
+the force, the two vibrations, the noise, and the error called quadrature.
+
+\section{The Coriolis force}\label{sec:coriolis}
+
+Walk outwards on a turning merry-go-round, and you feel a push to the side. You keep the speed you had, but the floor moves faster the farther out you are. Seen from the floor, a force acts on everything that moves,
+\begin{equation}
+  \vec F = -2m\,\vec\Omega\times\vec v ,
+  \label{eq:coriolis}
+\end{equation}
+at right angles to the velocity and to the axis of rotation. It is proportional to the rate $\Omega$, and this makes it a sensor.
+
+To have a velocity that never ends, the mass swings. Driven at $x = X\cos\omega_\mathrm dt$ it has the largest speed $\omega_\mathrm dX$. When the chip turns about the axis $z$ perpendicular to it, the force along $y$ has the amplitude $2m\omega_\mathrm dX\Omega$, at the
+drive frequency.
+
+\begin{example}{How small is it?}\label{ex:coriolis}
+A mass of \SI{0.1}{\milli\gram} swings with $X = \SI{3.5}{\micro\metre}$ at \SI{15}{\kilo\hertz}, so its largest speed is \SI{0.33}{\metre\per\second}. At \SI{1}{\degree\per\second}, a full turn in six minutes, the force is
+\SI{1.2}{\nano\newton}, and the acceleration \SI{0.012}{\metre\per\second\squared} or \SI{1.2}{\milli\gee}. Modern cars need a hundredth of this rate.
+\end{example}
+
+\section{Two vibrations}\label{sec:two_modes}
+
+The device has two modes at right angles. The \emph{drive mode} is kept at a constant amplitude by a control loop. The \emph{sense mode} answers to the Coriolis force. How they stand to each other decides everything.
+
+\subsection{The answer of the sense mode}
+
+The sense mode is an oscillator with the resonance $\omega_\mathrm s$, pushed at $\omega_\mathrm d$. From \eqref{eq:response}, away from its resonance,
+\begin{equation}
+  Y = \frac{2\lambda\,\omega_\mathrm dX}{\omega_\mathrm s^2 - \omega_\mathrm d^2}\,\Omega
+  \approx \frac{\lambda X}{\Delta\omega}\,\Omega ,\qquad \Delta\omega = \omega_\mathrm s - \omega_\mathrm d ,
+  \label{eq:gyro_response}
+\end{equation}
+where $\lambda$ is the part of the sense mass that also takes part in the drive motion, since only this part feels the force. The approximation holds if the two frequencies are close. And close is what one wants: the signal is inversely proportional to the \emph{distance} of the modes and does not depend on the frequencies
+themselves.
+
+With $X = \SI{3.5}{\micro\metre}$, $\lambda = 0.64$ and a distance of \SI{1.2}{\kilo\hertz} a rate of \SI{1}{\degree\per\second} moves the sense mass by \SI{5}{\pico\metre}, a fiftieth of an atom.
+
+\subsection{Signal or speed}
+
+Bringing the modes closer has a price. A rate that changes with the frequency $f$ pushes at $f_\mathrm d \pm f$, and one of the two comes nearer to the sense resonance. The response rises, and it is \SI{3}{\decibel} up at 0.54 times the distance of the modes (\cref{pr:gyro_band}). So
+signal times bandwidth is constant (\cref{fig:gyro}c), one more relation like \eqref{eq:x_a} that no design escapes. Designers bring the modes together with a voltage, using the electric spring \eqref{eq:softening}, and choose a distance of some hundred hertz.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch18_gyro}
+  \caption{(a) Masks of a decoupled gyroscope. The proof mass in the middle moves in both directions, the drive plates left and right only along $x$, the sense plates above and below only along $y$. (b) Its two modes from finite elements. (c) Signal against bandwidth when the distance
+    of the modes is varied. (d) Answer to a rate that changes with time. The dots mark \SI{3}{\decibel}.}
+  \label{fig:gyro}
+\end{figure}
+
+\subsection{Keeping them apart}
+
+If one plate did everything, the drive combs would also feel the sense motion, and the smallest error of their fingers would push sideways. In the \emph{decoupled} gyroscope of \cref{fig:gyro}a the tasks are divided. The drive plates hang on springs that allow only $x$, the sense plates on springs
+that allow only $y$, and the proof mass between them is connected with both. The pattern follows sensors of the METU in Ankara \parencite{Tatar2012}. Each spring is a folded beam, and each frequency can be calculated with $12EI/L^3$: for the drive mode \SI{15.5}{\kilo\hertz} by hand against \SI{15.7}{\kilo\hertz} by finite elements,
+for the sense mode 16.8 against \SI{17.0}{\kilo\hertz}.
+
+Real sensors add a second, equal half that swings against the first like the second prong of a tuning fork. An acceleration pushes both the same way, a rotation in opposite ways; the difference contains only the rotation.
+
+\section{Noise}\label{sec:gyro_noise}
+
+The force noise \eqref{eq:fdt} of the sense mode, compared with the Coriolis force, gives the smallest rate,
+\begin{equation}
+  \Omega_\mathrm n = \frac{\sqrt{4k_\mathrm BT\,b}}{2m_\mathrm p\,\omega_\mathrm dX} ,
+  \label{eq:gyro_noise}
+\end{equation}
+with the damping $b$ of the sense mode and the proof mass $m_\mathrm p$. Besides the mass and the gas, the drive amplitude helps, and this is why gyroscopes swing as far as their combs allow. The sensor of \textcite{Tatar2012} with a proof mass of \SI{64}{\micro\gram}, $X =
+\SI{3.5}{\micro\metre}$ and a quality factor of \num{2000} comes to \SI{1.8}{\degree\per\hour\per\sqrt{\hertz}} by this formula; its authors state 1.71 with a quality factor of \enquote{a few thousands}. The Earth turns by \SI{15}{\degree\per\hour}. Averaged over some minutes such a chip feels it.
+
+\section{Quadrature}\label{sec:quadrature}
+
+Without rotation the sense plates should stand still. In practice they swing, and often a hundred times more than any rotation would make them. The reason lies in the springs.
+
+\subsection{A spring that pushes sideways}
+
+Let the springs have a small coupling $k_{xy}$, so that the displacement $x$ causes the force $-k_{xy}x$ along $y$. Compared with the Coriolis force this looks like the rate
+\begin{equation}
+  \Omega_\mathrm q = \frac{k_{xy}}{2m\,\omega_\mathrm d} = \frac{\omega_\mathrm d}{2}\,\frac{k_{xy}}{k} .
+  \label{eq:quadrature}
+\end{equation}
+At \SI{15}{\kilo\hertz} the factor $\omega_\mathrm d/2$ is \num{2.7e6} degrees per second. A coupling of one part in ten thousand is an error of \SI{270}{\degree\per\second}. In a perfectly symmetric device the couplings of the single springs cancel. Real beams differ from each other by some
+nanometres, and then they do not. Measured on 24 tuning forks the error was \SI{1210}{\degree\per\second} on average; a calculation with widths that scatter by \SI{0.3}{\percent}, twelve nanometres on a beam of four micrometres, gives the same size \parencite{Quadrature2022}.
+
+\subsection{Why one can live with it}
+
+One thing saves the gyroscope. The Coriolis force follows the \emph{velocity} of the drive, the error force its \emph{displacement}. The two are a quarter of a period apart, hence the name \emph{quadrature}. Multiply the signal with the velocity of the drive and average, and the error drops out (\cref{fig:quadrature}).
+
+But only if the phase is right. A phase error $\varphi$ lets through $\Omega_\mathrm q\sin\varphi$. With \SI{300}{\degree\per\second} and \ang{5} this is \SI{26}{\degree\per\second}; even a hundredth of a degree leaves \SI{0.05}{\degree\per\second}, and it changes with the temperature. So good sensors reduce the quadrature itself. Electrodes with a constant voltage
+push the coupling back to zero, and the layout is chosen so that it hardly arises.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch18_quadrature}
+  \caption{(a) Drive motion, Coriolis signal and quadrature over two periods. (b) After multiplying with the velocity or the displacement and averaging: rate and quadrature are separated. At
+    \SI{15}{\milli\second} a rotation of \SI{100}{\degree\per\second} begins. (c) Quadrature for \SI{1}{\nano\metre} of error in one spring, against the difference of the lengths of its two legs.}
+  \label{fig:quadrature}
+\end{figure}
+
+\subsection{A spring that does not}
+
+What layout hardly lets it arise? Look at one folded spring whose two legs have the lengths $L_1$ and $L_2$. Under the side force $F$ each bends like an S, and at its ends it needs the moments $FL_1/2$ and $FL_2/2$, whatever its width. At the turn they act against each other, and $F(L_1 - L_2)/2$
+is left over. It tilts the turn and pushes the plate sideways. In the perfect device the mirrored springs cancel this. With an error in one of them they do not. But if $L_1 = L_2$, nothing is left that could be wrong. Finite elements agree: with legs that differ by \SI{28}{\micro\metre} one nanometre
+of error in one beam causes \SI{4.7}{\degree\per\second}, with equal legs \SI{0.19}{\degree\per\second}. A factor of twenty-five, for an anchor in another place.
+
+It is the theme of \cref{ch:yield} again. The process was not touched.
+
+\begin{computebox}
+\Notebook{530} builds the gyroscope of \cref{fig:gyro} and separates rate and quadrature. \Notebook{531} finds the springs that cause the quadrature and compares with measured sensors. \Notebook{012} builds such a device from parts.
+\end{computebox}
+
+\section*{Further reading}
+
+\textcite[Chapter~21]{Senturia} explains a tuning-fork gyroscope in detail. \textcite{Yazdi1998} compare designs. \textcite{Tatar2012} describe a sensor with the cancellation of its quadrature, with many numbers.
+
+\begin{problems}
+\item \emph{The merry-go-round.} A person of \SI{70}{\kilogram} walks outwards with \SI{1}{\metre\per\second} on a merry-go-round that turns once in \SI{6}{\second}. How large is the Coriolis force?
+
+\item\label{pr:gyro_band} \emph{The factor 0.54.} A rate at the frequency $\omega \ll \omega_\mathrm d$ produces forces at $\omega_\mathrm d \pm \omega$ with half of the amplitude each. Use the approximation \eqref{eq:gyro_response} for both and show that the demodulated signal is
+  proportional to $\Delta\omega/(\Delta\omega^2 - \omega^2)$. Where has it grown by $\sqrt2$?
+
+\item \emph{Matched modes.} At $\omega_\mathrm s = \omega_\mathrm d$ the motion is limited by $Q$. Show that $Y = 2\lambda XQ\Omega/\omega_\mathrm d$ and that the bandwidth is $f_\mathrm d/(2Q)$. Compare both with a distance of \SI{200}{\hertz} for $Q = \num{10000}$ and \SI{15}{\kilo\hertz}.
+
+\item \emph{Crystal.} The modulus of silicon differs by \SI{30}{\percent} between \hkl{110} and \hkl{100}. A gyroscope is turned on the wafer by \ang{45}. What happens to both modes? And by \ang{1}, to first order?
+
+\item \emph{Level.} How large may the relative coupling $k_{xy}/k$ be if the quadrature at \SI{15}{\kilo\hertz} shall stay below \SI{10}{\degree\per\second}? Which phase error is then allowed for an error of \SI{0.01}{\degree\per\second}?
+\end{problems}

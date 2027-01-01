@@ -1,0 +1,134 @@
+\chapter{No two chips are equal}\label{ch:scatter}
+
+Ask a hundred bakers for a loaf of one kilogram, and you will get a hundred different loaves. Some are short, some are long, and most are close to what you asked for. A wafer carries thousands of copies of the same
+drawing, made in the same hour by the same machines, and still every one is different. So far this book has designed \emph{the} device. This chapter and the next one are about the million real ones.
+
+The tools are a little statistics and the formulas we already have. The chapter shows where the scatter comes from, how it passes through a design, which of its causes matters, and why chips that are neighbours resemble each other.
+
+\section{Describing scatter}\label{sec:normal}
+
+A quantity that results from many small independent influences follows the \emph{normal distribution}, with a mean $\mu$ and a \emph{standard deviation} $\sigma$. The values of use are few: \SI{68}{\percent} of all parts lie within
+$\pm\sigma$ of the mean, \SI{95}{\percent} within $\pm2\sigma$, and \SI{99.7}{\percent} within $\pm3\sigma$. Factories state their tolerances as $\pm3\sigma$, and so do we.
+
+Two rules follow from the definition of the variance $\sigma^2$. If $y = cx$, then $\sigma_y = \abs c\sigma_x$. And for independent $x_1$ and $x_2$ the variances add,
+\begin{equation}
+  \sigma^2(x_1 + x_2) = \sigma_1^2 + \sigma_2^2 .
+  \label{eq:variances_add}
+\end{equation}
+Squares make the large ones count. A tolerance of 3 and one of 1 give together 3.16: removing the small one brings almost nothing.
+
+\section{Through the design}\label{sec:propagation}
+
+A process delivers thicknesses, widths and stresses with their scatter. The customer sees frequencies and sensitivities. In between lies the design.
+
+\subsection{Slopes}
+
+For small deviations each result is linear in them. If $y(p_1, p_2, \dots)$ is the result,
+\begin{equation}
+  \sigma_y^2 = \sum_i\left(\frac{\partial y}{\partial p_i}\right)^2\sigma_i^2 .
+  \label{eq:propagation}
+\end{equation}
+For products of powers this is especially easy, because relative errors then multiply with the exponent. The frequency of a plate on springs goes as $\sqrt{tw^3/(L^3t)} = w^{3/2}L^{-3/2}$. The thickness has dropped
+out, since it enters stiffness and mass alike, and
+\begin{equation}
+  \frac{\sigma_f}{f} = \frac32\,\frac{\sigma_w}{w} .
+  \label{eq:frequency_scatter}
+\end{equation}
+
+\begin{example}{Scatter of a resonance}\label{ex:scatter}
+Lines of \SI{2}{\micro\metre} with \SI{\pm0.15}{\micro\metre} have $\sigma_w = \SI{0.05}{\micro\metre}$, \SI{2.5}{\percent}. So the frequency scatters by \SI{3.8}{\percent}, and the whole range of $\pm3\sigma$ is \SI{\pm11}{\percent}. The plate loses some mass as well when its lines get narrower,
+which takes back a little. For comparison: a quartz crystal comes to within a few parts in a hundred thousand. Micromachined clocks are possible only because each one is measured and corrected electrically.
+\end{example}
+
+\subsection{Who is to blame?}
+
+The terms of the sum \eqref{eq:propagation}, divided by $\sigma_y^2$, are shares that add up to one. We call the share of a tolerance its \emph{influence}. The list of influences, longest first, tells where money is well spent. The car industry knows the
+idea as influence analysis and uses it to decide which dimension of a part must be controlled.
+
+\Cref{fig:influences} compares two resonators with the same plate and the same frequency. On straight beams the film stress has \SI{91}{\percent} of the influence. A better lithography would change nothing. With folded springs the stress has no influence at all, the line width has everything, and the
+scatter is many times smaller. If \SI{\pm10}{\percent} in frequency are allowed, \SI{36}{\percent} of the first kind pass and \SI{99.6}{\percent} of the second. \emph{No furnace could have done that.} The drawing did it, for free.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch14_influences}
+  \caption{A plate on straight beams (top) and on folded springs (bottom), made by the process of \cref{tab:mumps}. Left: a thousand simulated devices each, with the
+    allowed range. Right: influence of each tolerance on the frequency. Tolerance of the line width assumed.}
+  \label{fig:influences}
+\end{figure}
+
+\subsection{Rolling dice}
+
+Where the linear rule is doubtful, one simply tries. Draw each tolerance from its distribution, calculate the device, repeat some thousand times, and count: this is the \emph{Monte Carlo} method. It needs no
+derivatives and handles kinks, limits and buckling. Its own error is easy to state. If a fraction $p$ of $N$ trials is good, the count scatters by
+\begin{equation}
+  \sigma_p = \sqrt{\frac{p(1 - p)}{N}} .
+  \label{eq:binomial}
+\end{equation}
+For $p = 0.9$ and a thousand trials this is \SI{0.9}{\percent}. Ten times the precision costs a hundred times the trials.
+
+A finite element model is too slow for that. The way out is a \emph{surrogate}: calculate some thirty to forty well spread devices with the slow model, fit a polynomial through the results, and roll the dice with the polynomial. Always test it on a few devices that were not used for the fit.
+It works for smooth functions. The frequency of a beam close to buckling is not smooth, but its square is nearly linear in the stress. One fits the square and takes the root at the end.
+
+\subsection{When causes work together}\label{sec:interactions}
+
+Slopes at the nominal point can mislead. Suppose a result is the product $ab$ of two errors whose means are both zero. At the nominal point both slopes vanish, and \eqref{eq:propagation} finds no scatter at all, although the result clearly scatters. What is missing
+is the \emph{interaction}. The general definition of influence asks by how much the variance would fall if $p_i$ were known exactly,
+\begin{equation}
+  S_i = \frac{\operatorname{Var}\left(\operatorname{E}[y \mid p_i]\right)}{\operatorname{Var}(y)} ,
+  \label{eq:sobol}
+\end{equation}
+the \emph{Sobol index} \parencite{Saltelli2008}. A second index counts $p_i$ with all its interactions. If the two agree, slopes were good enough; for most MEMS designs they are, and it is worth knowing that one has checked.
+
+\section{Neighbours}\label{sec:correlation}
+
+So far each chip was drawn by itself. Real chips come in families. All wafers of a \emph{lot}, usually 25, pass the furnace together, and if it was too hot, all films are too thick. Wafers differ with their place in the furnace. On a wafer the etch is a little faster at the rim. And only the rest is private to
+each chip.
+
+\subsection{Levels}
+
+The variance of a process parameter can be divided among these levels,
+\begin{equation}
+  \sigma^2 = \sigma_\mathrm{lot}^2 + \sigma_\mathrm{wafer}^2 + \sigma_\mathrm{place}^2 + \sigma_\mathrm{chip}^2 .
+  \label{eq:levels}
+\end{equation}
+For 21 runs of an oxidation furnace the handbook of the American standards institute gives \SI{47}{\percent} between runs, \SI{34}{\percent} between places in the furnace and \SI{18}{\percent} within a wafer \parencite{NIST}. \Cref{fig:wafers} shows what a wafer looks like with such a division.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch14_wafers}
+  \caption{Frequency of resonators on wafers, simulated, as deviation from the mean. Two wafers of one lot are alike; one from another lot differs. The division of the scatter among the levels is an assumption after
+    \parencite{NIST}.}
+  \label{fig:wafers}
+\end{figure}
+
+\subsection{Why it matters}
+
+The mean yield does not change by this. But its certainty does. If the lot decides, a thousand chips of one lot are not a thousand experiments; they are closer to one. A pilot lot with \SI{97}{\percent} good chips says little about the next lot. The next chapter puts numbers on this.
+
+There is a good side to it. Errors that are common to a chip cancel in a difference. Two sense capacitors a tenth of a millimetre apart are equal to a part in a thousand, although both scatter by ten per cent from lot to lot. Everything symmetric in a design lives on that:
+\emph{matching} is precise where absolute values are not.
+
+Parameters may also be correlated with each other. If a thicker film always carries less stress, since both depend on the time in the furnace, then the influence of \enquote{the thickness} has no meaning of its own. One treats such a pair as a single cause.
+
+\begin{computebox}
+\Notebook{400} makes \cref{fig:influences}, and \notebook{403} adds interactions and correlated causes. \Notebook{401} draws wafers and lots. \Notebook{402} builds and tests surrogates.
+\end{computebox}
+
+\section*{Further reading}
+
+The online handbook \textcite{NIST} teaches the statistics of manufacturing with real data. \textcite{Saltelli2008} introduce sensitivity analysis beyond slopes.
+
+\begin{problems}
+\item \emph{Adding up.} A result depends on four independent tolerances that cause deviations of 4, 2, 1 and 1 (each $3\sigma$). What is the total? By how much does it fall if the first is halved? If the last two vanish?
+
+\item \emph{Pressure sensor.} The signal of a membrane goes as $(a/t)^2$. The side $a = \SI{1}{\milli\metre}$ is good to \SI{\pm10}{\micro\metre}, the thickness of \SI{20}{\micro\metre} to \SI{\pm0.5}{\micro\metre}. What is the scatter of the signal, and what are the influences?
+
+\item \emph{Pull-in.} Which exponents have $w$, $t$ and $g$ in the pull-in voltage \eqref{eq:pullin} of a plate (of the thickness $t$) on folded springs that closes a vertical gap $g$? Assume that the springs bend up and down. Which tolerance of \cref{tab:mumps} matters
+  most?
+
+\item \emph{Dice.} You want to know a yield near \SI{99}{\percent} to \SI{\pm0.1}{\percent} (one standard deviation). How many trials do you need?
+
+\item \emph{Product of errors.} $y = ab$, with $a$ and $b$ independent, mean 0 and standard deviation 1. Calculate $\operatorname{Var}(y)$ and the first index \eqref{eq:sobol} of $a$. What is its index with interactions?
+
+\item \emph{A spare resonator.} Two equal resonators stand next to each other. Their frequencies scatter by \SI{4}{\percent} from wafer to wafer, and \SI{0.2}{\percent} privately. How much does their ratio scatter? Suggest a thermometer or a stress gauge built on this.
+\end{problems}

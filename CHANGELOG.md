@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.0
+
+- the book *A Guided Tour of MEMS and MEMS Design* in `book/`: a textbook for self-study in LaTeX with 19 chapters, worked
+  examples, problems and a second PDF with their solutions. `test/test_book.py` recomputes numbers printed in the text.
+  The booklet stays in the documentation as a first read; its PDF is gone
+- corrected the journal of the reference for `devices.PiezoMirror` (Sensors 2020)
+
 ## 0.10.0
 
 Stage 7 of the concept: large deflection, contact, design for yield, more devices, booklet.

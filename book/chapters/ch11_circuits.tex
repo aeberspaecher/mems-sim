@@ -1,0 +1,114 @@
+\chapter{The device as a circuit}\label{ch:circuits}
+
+The engineer who designs the amplifier does not want to hear about beams. What they need is a box with terminals, and a
+file that tells their circuit simulator what the box does. Fortunately a mass on a spring and a coil with a capacitor obey the same
+equation. So the mechanics can be handed over in the language of circuits, and nothing is lost.
+
+This chapter makes that translation. It then looks at the real circuit around the sensor, where the wires and pads have more capacitance
+than the sensor itself, and explains how the few electrons of the signal are found in it.
+
+\section{Mechanics as a circuit}\label{sec:analogy}
+
+Compare the oscillator \eqref{eq:oscillator} with a coil, a resistor and a capacitor in series at the voltage $V$:
+\begin{equation}
+  m\ddot x + b\dot x + kx = F ,\qquad\qquad L\ddot q + R\dot q + \frac qC = V .
+\end{equation}
+The equations are the same. Force corresponds to voltage, displacement to charge, velocity to current, and
+\begin{equation}
+  m \leftrightarrow L ,\qquad b \leftrightarrow R ,\qquad k \leftrightarrow \frac1C .
+\end{equation}
+
+A transducer connects the two worlds. Take a comb with the voltage $V_0$ on it. A motion changes its capacitance and drives
+the current $V_0\,\dd C/\dd t = V_0\frac{\dd C}{\dd x}\dot x$. A small additional voltage $v$ makes the force
+$V_0\frac{\dd C}{\dd x}v$, by \eqref{eq:force_dC}. The same factor appears in both,
+\begin{equation}
+  \eta = V_0\,\frac{\dd C}{\dd x} ,\qquad i = \eta\,\dot x ,\qquad F = \eta\,v ,
+  \label{eq:eta}
+\end{equation}
+as it must, since the comb neither makes nor loses energy. Seen from the electrical side the mechanics is then a series circuit with
+\begin{equation}
+  L_\mathrm m = \frac m{\eta^2} ,\qquad R_\mathrm m = \frac b{\eta^2} ,\qquad C_\mathrm m = \frac{\eta^2}{k} ,
+  \label{eq:motional}
+\end{equation}
+next to the plain capacitance $C_0$ of the comb (\cref{fig:circuit}a).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch11_circuit}
+  \caption{(a) A resonator with its comb, seen from the electrical side. (b) Current into the driven comb: through a parasitic capacitance of
+    \SI{0.9}{\pico\farad} the resonance is hardly visible. At a second comb it stands out. (c) The sense bridge of an accelerometer with the parasitic capacitance
+    $C_\mathrm p$.}
+  \label{fig:circuit}
+\end{figure}
+
+\begin{example}{A strange coil}\label{ex:motional}
+A resonator at \SI{20}{\kilo\hertz} with a comb at a bias of \SI{40}{\volt} has $\eta = \SI{21.8}{\nano\newton\per\volt}$. Its mass of \SI{0.105}{\micro\gram} becomes $L_\mathrm m = \SI{220}{\kilo\henry}$,
+its spring $C_\mathrm m = \SI{286}{\atto\farad}$, and its damping in air $R_\mathrm m = \SI{428}{\mega\ohm}$. No coil with such an inductance
+exists; it would fill a house. This is why a small piece of silicon or quartz replaces it in every clock.
+\end{example}
+
+For a sensor with large motion or a voltage near pull-in the linear picture is too simple. Then the netlist contains the
+capacitors as functions of $x$, and the simulator solves mechanics and electronics together. \Cref{ch:accelerometers} uses such a model for a shock.
+
+\section{The wires around it}\label{sec:parasitics}
+
+Nothing on a chip floats freely in space. Wires, bond pads and shields lie on thin insulators above the conducting wafer, and each is a
+capacitor to ground.
+
+\subsection{Counting parasitics}
+
+A bond pad of \SI{100}{\micro\metre}$\,\times\,$\SI{100}{\micro\metre} on \SI{0.6}{\micro\metre} of nitride with $\eps_\mathrm r = 7.5$ has \SI{1.1}{\pico\farad}. The sense capacitance of our accelerometer is \SI{0.1}{\pico\farad}, and its
+signal \SI{0.00005}{\pico\farad}. The fixed capacitance does not move and so makes no signal. But it loads the one that does.
+
+In \cref{fig:circuit}c the two sense capacitors lie between the voltages $+V_\mathrm c$ and $-V_\mathrm c$, and the mass is the output. Its charge is conserved, so
+\begin{equation}
+  V_\mathrm{out} = V_\mathrm c\,\frac{C_1 - C_2}{C_1 + C_2 + C_\mathrm p} .
+  \label{eq:parasitic}
+\end{equation}
+Without $C_\mathrm p$ this is the ratio \eqref{eq:ratio}. With \SI{4.9}{\pico\farad}, the value that follows from the
+masks of the accelerometer, only \SI{4}{\percent} of it is left. Every wire that is shortened, and every pad that shrinks, brings signal back.
+
+\subsection{Four remedies}
+
+\emph{Amplifier next door.} If the transistors are on the same chip, $C_\mathrm p$ falls to some tens of femtofarads. The first
+commercial sensors of this kind did that; it couples two processes, and both become dearer.
+
+\emph{Virtual ground.} An operational amplifier with a feedback capacitor $C_\mathrm f$ holds the mass at a constant voltage. Then no charge flows into $C_\mathrm p$, and
+the output is $V_\mathrm c(C_1 - C_2)/C_\mathrm f$. The parasitic capacitance does not reduce the signal any more, though it
+still amplifies the noise of the amplifier.
+
+\emph{Driven shield.} A conductor below the wire is held at the same voltage as the wire. Between equal voltages no charge moves.
+
+\emph{Other frequencies.} The signal is measured with a carrier of some \SI{100}{\kilo\hertz} instead of a constant voltage, so that it lies far from the $1/f$ noise and the
+hum of the mains. Multiplying the output with the carrier once more brings the signal back to low frequencies, and a filter removes the rest.
+
+\section{Closing the loop}\label{sec:loop}
+
+A sensor can also be read like a pair of scales with weights: push the mass back until it stands still, and read the force that was needed. The
+electrodes that measure also push, in turn, many times per second. Such a \emph{closed loop} has a bandwidth and a range that no longer depend on the spring, and it is linear
+since the mass hardly moves. It costs power and a good controller. Resonators are always in a loop: the amplifier returns the measured motion with the
+right phase as a force, and the oscillation keeps itself going at its own frequency.
+
+\begin{computebox}
+\Notebook{341} derives the netlists of several devices from their masks and compares \eqref{eq:motional} with a circuit simulator.
+\Notebook{340} counts resistance and capacitance of the wires, and \notebook{501} runs a shock through sensor and carrier together.
+\end{computebox}
+
+\section*{Further reading}
+
+\textcite[Chapter~5]{Senturia} builds circuits from mechanical elements with care for signs and energy. \textcite{Yazdi1998} review the readout of inertial sensors.
+
+\begin{problems}
+\item \emph{$Q$ from both sides.} Show that the series circuit of \eqref{eq:motional} has the same resonance and the same quality factor as the mechanics.
+
+\item \emph{Bias.} By how much does $R_\mathrm m$ change if the bias voltage is doubled? What limits the voltage?
+
+\item \emph{Pads.} A sensor gives $(C_1 - C_2)/(C_1 + C_2) = 0.01$ with $C_1 + C_2 = \SI{200}{\femto\farad}$. Which output remains at $V_\mathrm c = \SI{1}{\volt}$ with a pad of
+  \SI{80}{\micro\metre}$\,\times\,$\SI{80}{\micro\metre} on \SI{2}{\micro\metre} of oxide and \SI{0.6}{\micro\metre} of nitride?
+
+\item \emph{Charge amplifier.} The accelerometer with \SI{52}{\atto\farad} per $g$ is read with $C_\mathrm f = \SI{50}{\femto\farad}$ and $V_\mathrm c = \SI{1}{\volt}$. What is the output per $g$?
+  How much output does a mismatch of the two sense capacitors by \SI{1}{\percent} cause?
+
+\item \emph{RC.} A wire of polysilicon with \SI{30}{\ohm} per square is \SI{500}{\micro\metre} long and \SI{5}{\micro\metre} wide, and it ends at \SI{1}{\pico\farad}. Up to
+  which frequency can it carry a carrier?
+\end{problems}

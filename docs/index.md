@@ -10,6 +10,8 @@
 ## Where to start
 
 - {doc}`install`: Python package and optional tools.
+- {doc}`book`: *A Guided Tour of MEMS and MEMS Design*, a textbook for
+  self-study with examples, problems and solutions.
 - {doc}`booklet`: one sensor from the idea to the yield, for a first read.
 - {doc}`examples`: 47 notebooks with figures.
 - {doc}`modules`: what each module does and how they fit together.
@@ -28,6 +30,7 @@
 :hidden:
 
 install
+book
 booklet
 modules
 conventions

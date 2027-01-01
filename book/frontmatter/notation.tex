@@ -1,0 +1,65 @@
+\chapter{Notation and units}\label{ch:notation}
+
+\subsection*{Units}
+
+Formulas in this book hold in SI units. Numbers are given in the units that
+people in the field use:
+
+\noindent\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Quantity & Usual unit \\
+\midrule
+Length & \SI{1}{\micro\metre}, a millionth of a metre. A human hair is some
+  \SI{70}{\micro\metre} thick \\
+Stress, pressure & $\SI{1}{\mega\pascal} = \SI{1}{\newton\per\milli\metre\squared}$;
+  $\SI{1}{\bar} = \SI{0.1}{\mega\pascal}$, about the pressure of the air \\
+Stiffness & $\SI{1}{\newton\per\metre} = \SI{1}{\micro\newton\per\micro\metre}$ \\
+Mass & $\SI{1}{\micro\gram} = \SI{e-9}{\kilogram}$ \\
+Acceleration & $\SI{1}{\gee} = \SI{9.81}{\metre\per\second\squared}$ \\
+Capacitance & $\SI{1}{\femto\farad} = \SI{e-15}{\farad}$,
+  $\SI{1}{\atto\farad} = \SI{e-18}{\farad}$ \\
+Rate of rotation & $\SI{1}{\degree\per\second} = \SI{0.01745}{\radian\per\second}$ \\
+\bottomrule
+\end{tabularx}
+
+\medskip
+Two uses of one letter cannot be avoided: \SI{1}{\micro\gram} is a mass, and
+\SI{1}{\micro\gee}, with an italic $g$, is a millionth of the acceleration of gravity.
+
+\subsection*{Conventions}
+
+\noindent\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Convention & This book \\
+\midrule
+Axes & $x$ and $y$ lie in the plane of the wafer, $z$ points up \\
+Beams & length $L$, width $w$ in the plane of the wafer, thickness $t$ along $z$ \\
+Stress & tension is positive, compression negative \\
+Oscillations & $x(t) = \Re\{x\,\ee^{\ii\omega t}\}$; $\omega = 2\pi f$ \\
+Tolerances & $\pm$ means $3\sigma$ of a normal distribution, unless the text says
+  otherwise \\
+Spectral densities & one-sided, per \si{\hertz} \\
+\bottomrule
+\end{tabularx}
+
+\subsection*{Frequently used symbols}
+
+\noindent\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$E$, $\nu$, $G$ & Young's modulus, Poisson's ratio, shear modulus \\
+$\rho$ & density; in \cref{ch:scatter} also a coefficient of correlation \\
+$\sigma$, $\eps$ & stress and strain; in \cref{part:IV}, $\sigma$ is a standard deviation \\
+$I$, $J$ & second moment of area, torsion constant \\
+$D$ & bending stiffness of a plate \\
+$k$, $m$, $b$ & stiffness, mass and damping of an oscillator \\
+$\omega_0$, $f_0$, $Q$ & resonance frequency, quality factor \\
+$g$ & gap of a capacitor; $\mathit g$ as a unit is the acceleration of gravity \\
+$C$, $V$ & capacitance, voltage \\
+$\eps_0$ & permittivity of vacuum, \SI{8.854e-12}{\farad\per\metre} \\
+$k_\mathrm{B}$, $T$ & Boltzmann constant, \SI{1.381e-23}{\joule\per\kelvin}; temperature,
+  \SI{300}{\kelvin} unless stated \\
+$\mu$ & viscosity of a gas; in \cref{ch:scatter} a mean \\
+\bottomrule
+\end{tabularx}

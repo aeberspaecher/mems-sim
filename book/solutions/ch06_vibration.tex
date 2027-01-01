@@ -1,0 +1,28 @@
+\solchapter{6}{Vibration}
+
+\sol{6.1}{Reading a curve}
+The full width is \SI{1.6}{\hertz}, so $Q = 32768/1.6 = \num{20500}$. The amplitude falls with the time $2Q/\omega_0 = \SI{0.20}{\second}$ to $1/\ee$ and after $0.20\ln2 = \SI{0.14}{\second}$ to one half. In that time the
+fork has swung 4500 times.
+
+\sol{6.2}{Flat response}
+With $s = (\omega/\omega_0)^2$, $\abs H^{-2} = (1 - s)^2 + s/Q^2$. The derivative $-2(1 - s) + 1/Q^2$ is zero at $s = 1 - 1/(2Q^2)$. This is a positive frequency only if $Q > 1/\sqrt2$. Then the maximum lies at
+$\omega = \omega_0\sqrt{1 - 1/(2Q^2)}$, a little below the resonance, and since $\abs H = 1$ at $\omega = 0$ it is above 1.
+
+\sol{6.3}{The error at low frequency}
+$1/(1 - 0.1^2) = 1.010$: \SI{1}{\percent} too high. In general the error is $(f/f_0)^2$. This is the reason for the rule \enquote{resonance ten times the bandwidth}.
+
+\sol{6.4}{Three masses}
+By symmetry the modes are $(1, 1, 1)$, $(1, 0, -1)$ and $(1, -2, 1)$. In the first no spring changes its length: the frequency is zero, the body just moves away. In the second the middle
+rests and each outer mass hangs on one spring, $\omega^2 = k/m$. In the third the outer spring is stretched by three units when the outer mass moves by one, $\omega^2 = 3k/m$. Every body that is not held has such modes of
+frequency zero, six in three dimensions. If a program reports them for a device, somebody has forgotten the anchors.
+
+\sol{6.5}{Rayleigh}
+With $q = 2\pi/L$ the curvature is $\frac{u_0}2q^2\cos qx$. The integrals are $\int u''^2 = \frac{u_0^2}4q^4\cdot\frac L2$ and $\int u^2 = \frac{u_0^2}4\cdot\frac{3L}2$. So
+\begin{equation*}
+  \omega^2 = \frac{EI}{\rho A}\,\frac{q^4}3 ,\qquad \omega = \frac{4\pi^2}{\sqrt3\,L^2}\sqrt{\frac{EI}{\rho A}} = \frac{22.8}{L^2}\sqrt{\frac{EI}{\rho A}} .
+\end{equation*}
+The exact factor is $4.730^2 = 22.4$. The guess is \SI{1.9}{\percent} too high, and it can only be too high.
+
+\sol{6.6}{Tuning by mass}
+The cantilever has \SI{4.7}{\nano\gram}, a quarter of it is \SI{1.17}{\nano\gram}. An additional picogram lowers the frequency by $\frac12\cdot1/1165 = 4.3\cdot10^{-4}$. The width of the peak is $1/Q$, so $Q = 2300$ makes both equal.
+In air such a beam reaches about a hundred. But the centre of a peak can be found much more precisely than its width, so the balance works there as well.

@@ -1,0 +1,45 @@
+% Solutions to the problems of "A Guided Tour of MEMS and MEMS Design".
+% Build with `make solutions` after the book (it reads build/book.aux so that
+% references to equations, figures and sections of the book resolve to their
+% numbers there).
+\documentclass[
+  a4paper, 11pt, twoside, openany,
+  BCOR=8mm, DIV=11, headinclude=true,
+  parskip=false, numbers=noenddot,
+  bibliography=totoc, chapterprefix=false
+]{scrbook}
+
+\usepackage{xr}
+\input{tex/preamble}
+\externaldocument{book}
+
+\title{A Guided Tour of MEMS and MEMS Design\\[0.3em]\large Solutions to the problems}
+\author{Alexander Eberspächer}
+\date{Draft of \today}
+
+% One chapter of solutions per chapter of the book, numbered as there
+\newcommand{\solchapter}[2]{%
+  \chapter*{#1\quad #2}\addcontentsline{toc}{chapter}{\protect\numberline{#1}#2}%
+  \markboth{#1\quad #2}{#1\quad #2}}
+% One solution: \sol{number}{short title}
+\newcommand{\sol}[2]{%
+  \par\bigskip\noindent{\bfseries\color{tourblue}#1\quad #2\csname @addpunct\endcsname{.}}\enspace\ignorespaces}
+
+% Allow looser lines rather than overfull ones in this text-heavy document
+\setlength{\emergencystretch}{3em}
+
+\begin{document}
+\frontmatter
+\maketitle
+\tableofcontents
+\chapter*{About these solutions}
+These are worked solutions to the problems at the ends of the chapters of
+\emph{A Guided Tour of MEMS and MEMS Design}. They are numbered as the problems, and
+equation, figure and section numbers refer to the book. Numerical answers are
+rounded to the precision the data allow. Most solutions are short; where a
+problem asks to derive a result of the text, the solution gives the main
+steps and leaves the algebra that is routine.
+
+\mainmatter
+\input{solutions/chapters}
+\end{document}

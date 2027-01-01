@@ -1,0 +1,29 @@
+% A Guided Tour of MEMS and MEMS Design
+% Build with `make` (latexmk + pdflatex + biber); see README.md.
+\documentclass[
+  a4paper, 11pt, twoside, openany,
+  BCOR=8mm, DIV=11, headinclude=true,
+  parskip=false, numbers=noenddot,
+  bibliography=totoc, chapterprefix=false
+]{scrbook}
+
+\input{tex/preamble}
+
+\title{A Guided Tour of MEMS and MEMS Design}
+\author{Alexander Eberspächer}
+\date{Draft of \today}
+
+\setcounter{tocdepth}{1}
+\begin{document}
+\frontmatter
+\input{frontmatter/titlepage}
+\tableofcontents
+\include{frontmatter/preface}
+\include{frontmatter/notation}
+
+\mainmatter
+\input{tex/chapters}
+
+\backmatter
+\printbibliography[heading=bibintoc,title={Bibliography}]
+\end{document}

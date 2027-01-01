@@ -1,0 +1,35 @@
+\solchapter{8}{Forces of a voltage}
+
+\sol{8.1}{Constant charge}
+The energy is $q^2/(2C) = q^2(g - x)/(2\eps_0A)$, and the force its slope, $q^2/(2\eps_0A)$. It does not depend on the gap. The force line in \cref{fig:pullin}a becomes horizontal, it crosses the line of the spring once, and there is no pull-in. Driving with charge instead
+of voltage is a known trick, but parasitic capacitances spoil it in part.
+
+\sol{8.2}{Pull-in by hand}
+Equation \eqref{eq:pullin} gives \SI{3.7}{\volt}. The resonance is down by \SI{5}{\percent} if $\eps_0AV^2/(kg^3) = 1 - 0.95^2 = 0.0975$, which means $V = \SI{2.1}{\volt}$.
+
+\sol{8.3}{Oxide}
+Gap and film are two capacitors in series. Their inverse values add, $1/C = (g - x)/(\eps_0A) + d/(\eps_0\eps_\mathrm rA)$. So $C$ is that of a gap $g + d/\eps_\mathrm r - x$, and everything follows as before with the longer gap. The plate is stable over
+$\frac13(g + d/\eps_\mathrm r)$. This reaches the whole air gap $g$ only if $d/\eps_\mathrm r \ge 2g$, a film of \SI{30}{\micro\metre} for a gap of \SI{2}{\micro\metre}. With \SI{0.6}{\micro\metre} of nitride the gain is $0.08/3 = \SI{0.03}{\micro\metre}$. A capacitor in the wire, outside the
+device, has the same effect.
+
+\sol{8.4}{Bias and drive}
+The force goes with
+\begin{equation*}
+  V^2 = V_0^2 + \tfrac12v^2 + 2V_0v\cos\omega t + \tfrac12v^2\cos2\omega t .
+\end{equation*}
+It contains a constant part, the frequency $\omega$ and its double. For $V_0 \gg v$ the part at $\omega$ is large and linear in $v$. If a comb on the other side carries $V_0 - v$, the difference is $(V_0 + v)^2 - (V_0 - v)^2 = 4V_0v$: exactly linear,
+and the constant part is gone too.
+
+\sol{8.5}{Side stability}
+By \eqref{eq:comb_side} with $n = 50$, $t = g = \SI{2}{\micro\metre}$ and $\ell = \SI{20}{\micro\metre}$ the suspension needs at least \SI{4.0}{\newton\per\metre}. The folded spring has \SI{0.64}{\newton\per\metre} along the motion and across it, by \eqref{eq:stiffness_ratio}, several thousand times more.
+At rest there is no problem. It arises at large deflections.
+
+\sol{8.6}{Self-test}
+The force must be $ma = \SI{39}{\nano\newton}$. The cells pull with $C V^2/(2g)$. So $V = \sqrt{2gma/C} = \SI{1.9}{\volt}$. The supply of the sensor suffices, and this is why every airbag sensor tests itself when the car is started.
+
+\sol{8.7}{Work of the battery}
+Without a source $q$ is constant, and the mechanical work comes from the stored energy $U = q^2/(2C)$:
+\begin{equation*}
+  F = -\frac{\dd U}{\dd x} = \frac{q^2}{2C^2}\,\frac{\dd C}{\dd x} = \frac12V^2\,\frac{\dd C}{\dd x} .
+\end{equation*}
+The force at this moment cannot know whether a battery is connected.

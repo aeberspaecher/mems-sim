@@ -1,0 +1,178 @@
+\chapter{The gas and the noise}\label{ch:damping_noise}
+
+In 1827 the botanist Robert Brown looked through his microscope at tiny grains from pollen in water and saw that they never
+stood still. Seventy-eight years later Einstein explained why: the grains are hit by molecules, a little more often from one side than from the
+other. The mass of a MEMS accelerometer is such a grain. It hangs in a gas whose molecules hit it, and it
+trembles, and no electronics can take this trembling away.
+
+The same collisions also brake the mass when it moves. Damping and noise are two faces of one thing, and the
+chapter treats them together: first how a thin film of gas resists, then what temperature does, and at last the smallest acceleration that a
+given sensor can see.
+
+\section{Thin films of gas}\label{sec:films}
+
+A hand moving through air hardly feels it. A plate two micrometres above another one feels little else. The gas between them has nowhere to go.
+
+\subsection{Sliding}
+
+Let a plate of the area $A$ slide parallel to a wall at the distance $g$. The gas sticks to both, and its speed falls linearly from
+one to the other. The friction is the viscosity $\mu$ times the gradient, so the damping coefficient, force per velocity, is
+\begin{equation}
+  b = \frac{\mu A}{g} .
+  \label{eq:slide}
+\end{equation}
+For air $\mu = \SI{1.8e-5}{\pascal\second}$. A plate of $\SI{100}{\micro\metre}\times\SI{100}{\micro\metre}$ at \SI{2}{\micro\metre} has \SI{9e-8}{\kilogram\per\second}.
+
+\subsection{Squeezing}
+
+Now let the plate move towards the wall. The gas must leave through the edges, and it flows through the narrow gap as through a pipe. The flow through
+a slit of the height $g$ under a pressure gradient is proportional to $g^3$. For a long plate of the length $L$ and the width $W \ll L$ the calculation (\cref{pr:squeeze}) gives
+\begin{equation}
+  b = \frac{\mu LW^3}{g^3} ,
+  \label{eq:squeeze}
+\end{equation}
+and for a square plate 0.42 times this with $L = W$. The plate from above now has \SI{1e-4}{\kilogram\per\second}, a thousand times more than when it slides. Half the gap brakes eight
+times as much. This \emph{squeeze film} dominates wherever a gap closes (\cref{fig:damping}a).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch10_damping}
+  \caption{(a) Damping of a square plate of \SI{100}{\micro\metre} that slides or squeezes, against the gap. (b) Force of the
+    squeezed gas against the frequency, split into the part that brakes and the part that acts as a spring, for the same plate and \SI{2}{\micro\metre}. (c)
+    Damping of a plate with holes, relative to its value for small ones.}
+  \label{fig:damping}
+\end{figure}
+
+Holes help. Through a hole in the plate the gas leaves on the shortest way, and the damping falls by orders of magnitude. The holes
+needed for the release thus do a second job.
+
+\subsection{Two corrections}
+
+\emph{Few molecules.} In air of normal pressure a molecule flies \SI{67}{\nano\metre} between two collisions. In a gap of one or two
+micrometres this is no longer nothing: the gas slips along the walls, and the damping is ten to thirty per cent lower. In a cavity with a hundredth of the pressure, the molecules fly from wall to wall without meeting each other. Then the damping falls in
+proportion to the pressure. Gyroscopes live in such cavities.
+
+\emph{No time to leave.} At high frequency the gas does not escape before the plate turns round. It is compressed and pushes back like a spring
+(\cref{fig:damping}b). The change occurs at
+\begin{equation}
+  \omega_\mathrm c \approx \frac{2\pi^2}{12}\,\frac{p\,g^2}{\mu W^2}
+  \label{eq:cutoff}
+\end{equation}
+for a square plate with the side $W$ under the pressure $p$.
+
+All of this is less exact than mechanics. Formulas for squeezed films are good to ten or twenty per cent in
+friendly cases. For six perforated plates measured by \textcite{DePasquale2008} the model used in this book gives 6 to \SI{21}{\percent} too little damping. A
+measured $Q$ replaces any formula.
+
+\begin{example}{$Q$ of the accelerometer}\label{ex:Q}
+The moving fingers of our accelerometer squeeze the gas in their gaps of \SI{1.3}{\micro\metre}. All contributions added up give $b =
+\SI{4.8e-6}{\kilogram\per\second}$, hence
+\begin{equation*}
+  Q = \frac{m\omega_0}{b} = \frac{\SI{1.99e-10}{\kilogram}\cdot\SI{1.67e5}{\per\second}}{\SI{4.8e-6}{\kilogram\per\second}} = 6.9 .
+\end{equation*}
+\end{example}
+
+\section{What temperature does}\label{sec:thermal}
+
+Every part that can move takes part in the heat of its surroundings. This section calculates how much it trembles, and how the trembling is spread over the
+frequencies.
+
+\subsection{Equipartition}
+
+Statistical physics says that in thermal equilibrium each independent way to store energy holds $\frac12k_\mathrm BT$ on average. For the spring
+\begin{equation}
+  \tfrac12k\avg{x^2} = \tfrac12k_\mathrm BT
+  \quad\Rightarrow\quad x_\mathrm{rms} = \sqrt{\frac{k_\mathrm BT}{k}} .
+  \label{eq:equipartition}
+\end{equation}
+Damping does not appear. Our accelerometer with $k = \SI{5.55}{\newton\per\metre}$ trembles by \SI{27}{\pico\metre}, a tenth of an atom, and
+by \eqref{eq:x_a} this looks like \SI{0.078}{\gee}.
+
+\subsection{Force noise}
+
+The trembling is not equally strong at all frequencies; the sensor is a resonator and answers best at its resonance. The force behind it is,
+however, the same at all frequencies, like the hiss of a waterfall. Its density $S_F$ follows by asking which $S_F$ gives the
+motion \eqref{eq:equipartition} after passing through the response \eqref{eq:response}. The integral over all frequencies is
+\begin{equation}
+  \avg{x^2} = \frac{S_F}{k^2}\int_0^\infty\abs{H}^2\,\dd f = \frac{S_F}{k^2}\,\frac{\omega_0Q}{4} ,
+  \label{eq:integral}
+\end{equation}
+and comparison with \eqref{eq:equipartition}, with $b = m\omega_0/Q = k/(\omega_0Q)$, gives
+\begin{equation}
+  S_F = 4k_\mathrm BT\,b .
+  \label{eq:fdt}
+\end{equation}
+The noise is proportional to the damping. This is the \emph{fluctuation--dissipation theorem}, and its twin in electronics is the noise $4k_\mathrm BTR$ of a resistor. Whatever takes energy
+out of a motion also shakes it.
+
+\subsection{The smallest acceleration}
+
+An acceleration $a$ acts with the force $ma$. So the force noise looks like an acceleration with the density
+\begin{equation}
+  a_\mathrm n = \frac{\sqrt{4k_\mathrm BTb}}{m} = \sqrt{\frac{4k_\mathrm BT\,\omega_0}{mQ}} .
+  \label{eq:brownian}
+\end{equation}
+It is measured in \si{\micro\gee} per $\sqrt{\si{\hertz}}$; multiplied by the root of the bandwidth it gives the trembling of the reading \parencite{Gabrielson1993}.
+
+\begin{example}{The noise of the accelerometer}\label{ex:noise}
+With $m = \SI{0.199}{\micro\gram}$, $\omega_0 = \SI{1.67e5}{\per\second}$ and $Q = 6.9$, \eqref{eq:brownian} gives
+\SI{1.4e-3}{\metre\per\second\squared}, or \SI{145}{\micro\gee}, per $\sqrt{\si{\hertz}}$. Seen through a bandwidth of
+\SI{400}{\hertz} the reading trembles by about \SI{3}{\milli\gee}. For an airbag that must see
+\SI{50}{\gee} this is excellent. For a seismometer it would be hopeless.
+\end{example}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch10_noise}
+  \caption{(a) The trembling of a resonator in time, simulated, for the same temperature and two quality factors. The
+    size is the same; the rhythm differs. (b) Its spectrum. (c) Acceleration noise against the mass, for a resonance of \SI{5}{\kilo\hertz}.}
+  \label{fig:noise}
+\end{figure}
+
+Three handles remain to the designer: more mass, less damping, lower resonance. Temperature is not one
+of them. More mass costs area or needs a thicker film, and this is why precise accelerometers are etched from thick silicon. Less damping means less
+gas and a sensor that rings. And a lower resonance costs bandwidth and sturdiness. Each product is a different compromise of the three.
+
+\section{The noise of the electronics}\label{sec:electronics_noise}
+
+The amplifier adds its own noise. Referred to the input it is a tiny change of capacitance $C_\mathrm n$ per $\sqrt{\si{\hertz}}$ that the circuit cannot distinguish from a signal, and dividing by the signal per $g$ turns it
+into an acceleration. Independent noises add as squares:
+\begin{equation}
+  a_\mathrm{total} = \sqrt{a_\mathrm n^2 + \left(\frac{C_\mathrm n}{\Delta C/a}\right)^2} .
+  \label{eq:total_noise}
+\end{equation}
+With \SI{52}{\atto\farad} per $g$ and a circuit that resolves \SI{0.01}{\atto\farad\per\sqrt{\hertz}}, the second term is
+\SI{190}{\micro\gee}, more than the first. A good design makes both about equal: to push one far below the other is wasted money.
+
+At low frequencies a further noise appears, whose power grows as $1/f$. It comes from traps that catch and release electrons. Capacitive
+sensors avoid it with a carrier: they measure at hundreds of kilohertz, where it is negligible, and shift the signal back afterwards (\cref{ch:circuits}).
+
+\begin{computebox}
+\Notebook{310} calculates films that slide, squeeze and leak through holes, compares with measured plates, and draws the noise of accelerometers over their mass. \Notebook{530}
+compares the noise of a gyroscope with a published one.
+\end{computebox}
+
+\section*{Further reading}
+
+\textcite{BaoYang2007} review squeeze films. \textcite{Gabrielson1993} explains mechanical thermal noise on eight clear pages.
+\textcite{Veijola1995} turned the squeezed film into an electrical circuit.
+
+\begin{problems}
+\item\label{pr:squeeze} \emph{The squeeze film.} Gas flows through a slit of the height $g$ with the rate $q = -\frac{g^3}{12\mu}\frac{\dd p}{\dd x}$ per
+  width. A long plate of the width $W$ approaches the wall with the speed $v$. Find the pressure $p(x)$ and derive \eqref{eq:squeeze}.
+
+\item \emph{A comb or a plate?} A plate of \SI{300}{\micro\metre}$\,\times\,$\SI{300}{\micro\metre} and \SI{2}{\micro\metre} thickness slides \SI{2}{\micro\metre} above the wafer at
+  \SI{20}{\kilo\hertz}. What is $Q$ from \eqref{eq:slide}? Why is the measured value of such resonators lower?
+
+\item \emph{The sugar cube.} What is $x_\mathrm{rms}$ of a mass of \SI{1}{\gram} on a spring with a resonance of \SI{1}{\hertz}? And the noise
+  \eqref{eq:brownian} with $Q = 100$?
+
+\item \emph{Improving a sensor.} A designer doubles the thickness of the film of the accelerometer. All springs, fingers and gaps keep their outline. How do $k$, $m$, $\omega_0$ and the noise change, if the damping
+  per area of the fingers stays the same?
+
+\item \emph{The cavity.} A gyroscope has $Q = 10$ in normal air. Its damping is proportional to the pressure below some millibars. Measured $Q$ is \num{2000} at \SI{1}{\milli\bar}. Which $Q$ do you
+  expect at \SI{0.1}{\milli\bar}, and what will stop the growth in the end?
+
+\item \emph{Adding noise.} The mechanical noise of a sensor is \SI{100}{\micro\gee\per\sqrt{\hertz}}, that of the circuit equal to it. By how much does the total improve if the circuit becomes
+  ten times better? If the mass is doubled as well at the same resonance and $Q$?
+\end{problems}

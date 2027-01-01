@@ -1,0 +1,105 @@
+\chapter{Mirrors, switches and latches}\label{ch:mirrors_switches}
+
+Sensors are built so that their parts move as little as possible. Actuators are the opposite: a mirror should tilt by ten degrees, a switch should cross its gap, a latch should jump. Here the gentle linear world of the first chapters ends, and the effects that
+a sensor designer avoids, pull-in, large deflection, buckling and contact, become the working principle.
+
+This last chapter visits three such devices. Each belongs to one of the transducers of \cref{part:III}, and each has been calculated with the methods of this book and compared with published work where that was possible.
+
+\section{A mirror on four arms}\label{sec:mirror}
+
+A beam of light weighs nothing, and a small mirror can send it anywhere within microseconds. Scanning mirrors draw pictures in projectors, guide the light of laser radars, and steer beams in glass fibre networks.
+
+\subsection{The device}
+
+\Cref{fig:mirror}a shows a round mirror of silicon, \SI{0.7}{\milli\metre} in diameter, after a design of \textcite{Meinel2020}. Four arms surround it, each a strip of silicon with a film of aluminium nitride. A voltage bends an arm up or down as in \cref{ex:piezo_cantilever}. Soft folded springs connect the ends of the arms with the
+mirror, so that it can tilt while the arms only rise. Opposite arms with opposite voltages tilt it; all four together lift it. Two pairs make any direction.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch19_mirror}
+  \caption{(a) Masks of a piezoelectric mirror. (b) Its lowest modes from finite elements: up and down, and tilting. (c) Model of two masses and two springs for the motion up and down.}
+  \label{fig:mirror}
+\end{figure}
+
+\subsection{Two masses, two springs}
+
+Its modes are those of coupled oscillators (\cref{sec:coupled}). Each arm is a cantilever with the stiffness $3EI/L^3$ and $33/140$ of its mass at the end; a spring connects it with a quarter of the mirror. In the lower mode mirror and arms move in step, in the upper one against each other. This
+model of two masses finds the lower modes to a few per cent, and a model with all beams comes within \SI{4}{\percent} of the finite elements. The published mirror has resonances at 8.3, 14.1 and \SI{19.8}{\kilo\hertz}.
+
+The paper does not give all dimensions, and our model was fitted to the frequencies of one of its designs. The test is the second design, in which two of the springs are narrower, and here the prediction came within \SI{6}{\percent}. That is how a comparison with literature usually looks: a few numbers are missing, and one must say
+which were fitted and which predicted.
+
+\subsection{Resonance does the work}
+
+Slowly driven the mirror tilts by about two thousandths of a degree per volt. At resonance with $Q = 214$ it is \SI{0.5}{\degree\per\volt} in the calculation, and 0.39 in the mean of 69 measured mirrors. Scanners therefore run at resonance, and the designer's task is to bring
+the resonance to the line frequency of the picture, stiffen the mirror so that it stays flat while it is whipped back and forth, and keep the stress in the springs below the limit \eqref{eq:allowed}.
+
+How flat must it stay? A surface that deviates by $\delta$ from a plane changes the path of the light by $2\delta$. To keep the spot sharp, this should be below a quarter of a wavelength, \SI{80}{\nano\metre} of deviation for red light.
+
+\section{A switch}\label{sec:switch}
+
+A transistor is never quite closed and never quite open. A piece of metal that touches another one is both. Switches with moving bridges conduct signals of a hundred gigahertz with less loss than any transistor \parencite{Rebeiz2003}. They pay for this with slowness, microseconds instead of picoseconds, and with the wear of their contacts.
+
+\subsection{Closing by pull-in}
+
+The bridge in \cref{fig:switch}a hangs \SI{2}{\micro\metre} over two electrodes, with two bumps in its middle. \Cref{fig:switch}b follows it. The voltage rises and the bridge sinks slowly, until it gives way at \SI{38.4}{\volt} and falls until the bumps land after \SI{1.25}{\micro\metre}. Now the contact presses, with about \SI{10}{\micro\newton} at first
+and more with higher voltage. When the voltage falls, the bridge opens again at \SI{37.6}{\volt}. This is close to the closing voltage, because the bumps stop it soon after it became unstable. Bumps that stop it later would give a wide hysteresis, so that the switch could be held with a smaller voltage than it needs to close.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch19_switch}
+  \caption{(a) A bridge over two electrodes with contact bumps, from the side, open and closed. Heights enlarged. (b) Displacement of the middle against the voltage, calculated with contact and large deflection. Dashed parts cannot be held by a voltage. (c) Force against displacement of a curved double beam with two places to rest.}
+  \label{fig:switch}
+\end{figure}
+
+By hand one gets two bounds. The formula of \textcite{OsterbergSenturia1997} with an electrode under the whole length gives \SI{34.9}{\volt}, too low because more electrode pulls. The energy method with a guessed shape and the real electrodes gives \SI{43.8}{\volt}, too high because the guess makes the bridge too stiff. The truth lies
+between them, as it should.
+
+\subsection{What limits it}
+
+The contact force is a few micronewtons, a thousand times less than in an ordinary relay. Such a contact conducts through a few spots of some tens of nanometres, and dirt of one molecular layer is enough to spoil it. Sticking is the other danger: the springs of the bridge must pull the contact open against its adhesion. A stiff bridge opens
+safely and needs a high voltage. Typical values are 20 to \SI{80}{\volt}, made on the chip by a charge pump.
+
+The voltage scatters, too. In the process of \cref{tab:mumps} the stress of the film, its thickness and the gap all count. The drive voltage must lie above the closing voltage of the worst switch and below the voltage at which the spans next to the bumps collapse onto the electrodes, here \SI{79}{\volt}.
+
+\section{A latch}\label{sec:latch}
+
+A switch that should stay closed for months must not need a voltage for months. The curved double beam of \cref{sec:bistable} holds its position by itself. \textcite{Qiu2004} etched it \SI{3}{\milli\metre} long, \SI{6}{\micro\metre} thick and \SI{60}{\micro\metre} high, straight down through a whole wafer, as thick as
+\SI{490}{\micro\metre}.
+
+\Cref{fig:switch}c is the force that a probe needs to push its middle. It climbs to \SI{5.0}{\milli\newton}, falls through zero near the middle, and becomes negative: the beam jumps on and rests at \SI{117}{\micro\metre}. To bring it back takes \SI{2.2}{\milli\newton}. Qiu's formulas give 4.9 and
+\SI{2.45}{\milli\newton}. The ratio of height to thickness is 10, far above the 2.31 of \eqref{eq:bistable}.
+
+Three remarks for the designer. The energy to switch, \SI{219}{\nano\joule}, is the area under the curve, and no electrode of some volts delivers it over \SI{60}{\micro\metre}; thermal actuators do. The largest stress, \SI{222}{\mega\pascal}, appears on the way and not at the end, when the beam passes
+through a wave. And all forces go with the third power of the etched thickness, so an etch that takes \SI{0.3}{\micro\metre} more or less changes them by \SI{15}{\percent}.
+
+\section{Where the tour ends}\label{sec:end}
+
+Nineteen chapters ago a block of silicon hung on four springs. Since then it got anchors and holes, capacitors and noise, a netlist, a tolerance, a yield and a stop. Nothing of this needed physics beyond the second year. What makes the field hard is that everything happens at once in one piece of
+material, and that the piece must be right the first time: a set of masks costs months.
+
+So the method matters more than any single formula. Ask what rules the device. Calculate it by hand. Let the computer check what you asked and show what you did not. Compare with somebody else's measurement and say plainly what was fitted. Then ask not whether the device works, but how many of a million will. With this, open a drawing program
+and build something small.
+
+\begin{computebox}
+\Notebook{520} follows the mirror, \notebook{541} the switch and \notebook{540} the latch. \Notebook{014} and \notebook{016} build mirrors from named parts, a good start for a device of your own.
+\end{computebox}
+
+\section*{Further reading}
+
+\textcite{Rebeiz2003} is the book on switches. \textcite{Meinel2020} describe their mirror with design, process and measurement. \textcite{Qiu2004} explain the curved beam with great clarity.
+
+\begin{problems}
+\item \emph{A scanner.} A mirror of \SI{1}{\milli\metre} diameter tilts by \ang{\pm10}. How many separate spots can the light beam address? The smallest angle that can be told apart is about $\lambda/D$, and the beam turns by twice the angle of the mirror.
+
+\item \emph{Gap of an electrostatic mirror.} A square mirror of \SI{400}{\micro\metre} tilts about its middle by \ang{5}. How deep must the cavity below it be at least, if pull-in allows less than half of the way to contact? Why are such mirrors etched free from the back?
+
+\item \emph{Dynamic bending.} At an angular amplitude $\theta$ the rim of a mirror of the radius $R$ is accelerated by $\omega^2\theta R$. How many $g$ is this for $R = \SI{0.35}{\milli\metre}$, \ang{5} and \SI{14}{\kilo\hertz}?
+
+\item \emph{Opening force.} The bridge of \cref{fig:switch} has a stiffness of about \SI{10}{\newton\per\metre} in its middle. With which force does it pull at a closed contact when the voltage is removed? Which area at \SI{100}{\milli\joule\per\metre\squared} could it tear off?
+
+\item \emph{Latch.} A curved beam is to be made from a film of \SI{2}{\micro\metre} of polysilicon that bends in the plane, \SI{400}{\micro\metre} long and \SI{2}{\micro\metre} wide. How high must its curve be to have two places to rest with a reserve of \SI{50}{\percent} over \eqref{eq:bistable}? Which force
+  does one beam need?
+
+\item \emph{The last one.} Choose a device of this chapter and go with it through the eight stations of \cref{sec:recipe}. Write one sentence for each. Which assumption would you like to measure first?
+\end{problems}

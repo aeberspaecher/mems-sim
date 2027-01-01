@@ -1,0 +1,295 @@
+\chapter{How a chip is made}\label{ch:fabrication}
+
+A watchmaker makes the wheels first and puts them together afterwards. A MEMS factory
+does neither. It lays film upon film on a round slice of silicon, cuts a pattern
+into each with the help of light, and at the end removes some of the films
+altogether. What remains has never been assembled: it was born in its place.
+
+This way of making things decides what can be drawn. Shapes are flat, with any outline but
+only a few heights. This chapter follows a wafer through the factory, as far as a
+designer must know it: the basic steps, the two great families of processes, the release
+that sets the parts free, and the rules and tolerances that a factory hands to its
+customers.
+
+\section{The basic steps}\label{sec:steps}
+
+All processes are built from three steps that repeat: put a film on, print a pattern,
+take the film away where the pattern is open. Each has one property
+that matters to the designer more than all others.
+
+\subsection{Putting a film on}
+
+Films grow in a furnace from gas (\emph{chemical vapour deposition}), or atoms
+are knocked out of a plate and land on the wafer (\emph{sputtering}), or the silicon itself is
+turned into oxide by hot oxygen. Furnace films are \emph{conformal}: they cover walls as
+well as floors with the same thickness, so a film follows every step
+of the ones below. Sputtered films thin out on walls.
+
+Films are thin. Two micrometres of polysilicon take hours in the furnace, and the stress
+of \cref{sec:film_stress} grows into trouble with the thickness. Structures of films are
+therefore flat: half a millimetre wide and two micrometres high, with the
+proportions of a sheet of paper.
+
+\subsection{Printing a pattern}
+
+The wafer is covered with a varnish, the \emph{resist}, which changes where light falls on
+it. The pattern comes from a glass plate with chromium, the \emph{mask}. A lens
+projects it onto the wafer, usually four or five times smaller than it is on the mask, and
+steps from field to field. Then the exposed part of the resist is dissolved.
+
+The smallest line that can be printed is set by diffraction,
+\begin{equation}
+  b_\mathrm{min} = k_1\frac{\lambda}{\mathrm{NA}} ,
+  \label{eq:resolution}
+\end{equation}
+with the wavelength $\lambda$, the numerical aperture NA of the lens and a factor
+$k_1$ between 0.4 and 0.8 that depends on the process. The classic machine of MEMS
+factories works with the i-line of mercury, $\lambda = \SI{365}{\nano\metre}$: with $\mathrm{NA}
+= 0.5$ and $k_1 = 0.7$ the smallest line is \SI{0.5}{\micro\metre}. In practice it is not
+the camera but the etch of thick films that limits MEMS to lines of one to three micrometres.
+
+Each mask must also be aligned to the patterns already on the wafer. Modern machines do this to
+better than \SI{0.1}{\micro\metre} on the same side and to some micrometres if the other
+pattern is on the back.
+
+\subsection{Taking it away}
+
+In an \emph{isotropic} etch, such as acid, the attack proceeds in all directions alike and
+creeps under the resist as far as it goes down. That is useless for fine lines and exactly
+right for the release, as we shall see. In a \emph{directional} etch ions from a plasma
+strike the wafer vertically and cut straight walls.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch03_etch}
+  \caption{Four ways to make a hole through a window in a mask. (a) Acid attacks in all
+    directions. (b) Ions cut straight down. (c) Potassium hydroxide stops on the
+    \hkl{111} planes of silicon, which lean by \ang{54.7}. (d) Alternating steps of etching and
+    passivation cut deep and leave small scallops on the walls.}
+  \label{fig:etch}
+\end{figure}
+
+Two special etches made MEMS possible. Hot potassium hydroxide (KOH) dissolves silicon along most
+directions of the crystal but hardly along \hkl{111}. In a (100) wafer these planes
+lean by $\arctan\sqrt2 = \ang{54.74}$, and a square window in the mask turns
+into a pit with the shape of a pyramid upside down (\cref{fig:etch}c). Most early pressure sensors
+have membranes of this kind. The sloping walls cost area: an opening of the width
+$W$ at the back becomes a membrane of the width
+\begin{equation}
+  a = W - \sqrt2\,h
+  \label{eq:koh}
+\end{equation}
+at the depth $h$ (\cref{pr:koh}).
+
+The other one is \emph{deep reactive ion etching}, invented by \textcite{LaermerSchilp1996} at
+Bosch and called the Bosch process in every factory. It alternates two
+steps of a few seconds each. In the first, a plasma etches the silicon; in the second, another gas
+covers all surfaces with a thin film like Teflon. The ions of the next step
+remove this film from the floor but not from the walls, and the etch goes
+on downwards only. The walls keep small scallops of some ten to a hundred nanometres. Trenches twenty times as deep as
+wide are routine, and a wafer can be cut through from side to side.
+
+\section{Two families}\label{sec:families}
+
+From these steps factories have built two main ways to movable structures. One puts
+them on top of the wafer, the other carves them out of it. Choosing between them is
+the first decision of every design.
+
+\subsection{Surface micromachining}
+
+Put down a film of oxide, open windows in it, and cover everything with polysilicon.
+In the windows the polysilicon stands on the ground; these are the \emph{anchors}. Pattern
+the polysilicon into plates and beams. Then dip the wafer into hydrofluoric
+acid, which dissolves the oxide and leaves silicon alone. The oxide was a
+\emph{sacrificial layer}, a scaffold, and what stood on it now floats
+(\cref{fig:surface}).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch03_surface}
+  \caption{Surface micromachining in cross section, after the published three-layer
+    process of \cref{tab:mumps}. Heights are to scale with each other. (a) The first polysilicon is
+    patterned as an electrode, and oxide with an anchor window covers it. (b) The second
+    polysilicon is the mechanical one. (c) After the release the oxide is gone.}
+  \label{fig:surface}
+\end{figure}
+
+Films can be stacked. \Cref{tab:mumps} shows a process with three layers of
+polysilicon that was offered to everybody for two decades and on which generations of students built
+their first devices \parencite{MUMPs2001}. Its numbers stand for surface micromachining in
+this book. The accelerometer of our example is made this way.
+
+\begin{table}[t]
+  \small\centering
+  \caption{A surface process with three polysilicon films. Thickness and stress after
+    the handbook of MUMPs \parencite{MUMPs2001}, with the range from smallest to largest value.}
+  \label{tab:mumps}
+  \begin{tabular}{@{}llr@{$\,\pm\,$}lr@{$\,\pm\,$}l@{}}
+  \toprule
+  Film & Purpose & \multicolumn{2}{c}{Thickness [\si{\micro\metre}]} &
+  \multicolumn{2}{c}{Stress [\si{\mega\pascal}]} \\
+  \midrule
+  Nitride & insulates from the wafer & 0.60 & 0.07 & 90 & 90 \\
+  Polysilicon 0 & electrodes, wires & 0.50 & 0.03 & $-25$ & 25 \\
+  Oxide 1 & removed: the gap & 2.00 & 0.25 & \multicolumn{2}{c}{--} \\
+  Polysilicon 1 & plates and springs & 2.00 & 0.15 & $-10$ & 10 \\
+  Oxide 2 & removed & 0.75 & 0.08 & \multicolumn{2}{c}{--} \\
+  Polysilicon 2 & second moving layer & 1.50 & 0.10 & $-10$ & 10 \\
+  Gold & bond pads, mirrors & 0.50 & 0.06 & 50 & 50 \\
+  \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Cutting from the solid}
+
+The other family starts with a sandwich: a wafer of single crystal silicon, a film of oxide
+of one or two micrometres, and a second crystal of ten to a hundred micrometres on top.
+This is \emph{silicon on insulator}, SOI. One deep etch cuts beams, combs and plates into
+the upper crystal at once, down to the oxide. Hydrofluoric acid then frees what is narrow, and what
+is wide stays on its oxide as an anchor. The whole mechanics needs one mask. A second
+etch from the back removes the thick wafer where a mirror must tilt or a pressure must
+reach a membrane.
+
+Thick structures change the mechanics (\cref{tab:families}). A beam that is 4
+\si{\micro\metre} wide and 25 high is \num{39} times stiffer up and down than sideways, as
+\cref{ch:beams} will show, so it stays in its plane. And the mass
+per area is ten times higher than that of a film, which is just what an inertial sensor needs.
+
+\begin{table}[t]
+  \small\centering
+  \caption{Surface micromachining and SOI compared.}
+  \label{tab:families}
+  \begin{tabularx}{\linewidth}{@{}lXX@{}}
+  \toprule
+  & Films on the wafer & Cut from SOI \\
+  \midrule
+  Height of the parts & 1 to \SI{5}{\micro\metre} & 10 to \SI{100}{\micro\metre} \\
+  Material & polysilicon, film stress & single crystal, hardly any stress \\
+  Smallest gap & 1 to \SI{2}{\micro\metre} & a tenth to a twentieth of the height \\
+  Layers & several, with crossings and wires below & one \\
+  Mass & light & heavy \\
+  Typical use & switches, early accelerometers, resonators & gyroscopes, mirrors, accelerometers \\
+  \bottomrule
+  \end{tabularx}
+\end{table}
+
+Today's inertial sensors often combine both: a film of polysilicon of ten to thirty
+micrometres, grown at high speed, over electrodes and wires.
+
+\section{The release}\label{sec:release}
+
+At the end the acid must reach all of the oxide below the moving parts. It comes in from
+the edges, a few micrometres per minute, and nothing else stops it. Two rules for the
+drawing follow.
+
+First, a wide plate needs holes. If the etch reaches \SI{20}{\micro\metre} sideways before it
+harms something else, no point of a moving plate may be further than that from an edge. So the
+plates of this book are full of small square holes, which also help the gas to get out of the
+way later (\cref{ch:damping_noise}). Second, where no anchor mask exists, as in SOI, size
+decides what is free: a post wide enough keeps its oxide.
+
+Then the wafer must dry, and this was for years the most dangerous moment in the life of a
+MEMS device. The surface tension of the last water pulls thin parts down to the
+ground, and there they stick. The remedies are to dry in carbon dioxide above its
+critical point, where no surface between liquid and gas exists, or to etch with
+hydrofluoric acid as vapour, which leaves no liquid at all. \Cref{sec:stiction} calculates which
+beams come up again by themselves.
+
+After the release the parts are as vulnerable as the wings of a fly: no water may
+touch them again, no dust may fall. So they get a lid while they are still part of the
+wafer. A second wafer with small cavities is bonded on top; gas and pressure in the
+cavity are chosen for the device, a few millibars or less for a gyroscope, nearly an
+atmosphere for an accelerometer. Only then is the wafer sawn.
+
+\section{Masks, rules and tolerances}\label{sec:rules}
+
+What a designer delivers is not a drawing of the finished part but one of each mask. This
+section describes what the file contains, what the factory asks of it, and what comes back.
+
+\subsection{The mask file}
+
+A layout is a set of polygons on numbered layers, one layer per mask, in a file format of
+the chip industry called GDSII. \Cref{fig:masks} shows the masks of the accelerometer.
+Whether a polygon means \enquote{film stays here} or \enquote{hole here} depends on the
+layer. Besides the device, a wafer carries marks for the alignment, lines and scales to
+measure the etch, and the test structures of \cref{fig:film_stress}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics{ch03_masks}
+  \caption{Masks of the accelerometer that serves as example in this book. (a) The whole
+    sensor: a plate with fingers on both sides, hung on four folded springs. (b) Its upper
+    right corner with a spring, an anchor and fixed fingers between the moving ones.}
+  \label{fig:masks}
+\end{figure}
+
+\subsection{Design rules}
+
+The factory publishes what it can make: for each layer the smallest line and the smallest space,
+and between layers the smallest overlap. A typical entry reads \enquote{polysilicon 1: width
+at least 2, space at least \SI{2}{\micro\metre}; it must extend beyond its anchor by
+\SI{1}{\micro\metre}}. A program checks the file against all rules, the \emph{design rule check}.
+A violation is not a law of physics. The fingers of our accelerometer stand
+\SI{1.3}{\micro\metre} apart, below the rule of the process in \cref{tab:mumps}; it needs a
+factory with a finer lithography, and the check says so.
+
+\subsection{What comes back}
+
+Lines come out narrower or wider than drawn. We call the difference the \emph{line width
+loss}; it is a few tenths of a micrometre at most and differs from wafer to wafer.
+Walls lean by a fraction of a degree. Films are a few per cent thicker or thinner. All
+this is small, but a spring has a stiffness that grows with the cube of its width, and a
+part of \SI{2}{\micro\metre} that loses \SI{0.15}{\micro\metre} has lost a fifth of
+its stiffness. \emph{Relative} precision is the weak side of micromachining: a good
+mechanic makes a shaft of \SI{20}{\milli\metre} to a few micrometres, one part in
+thousands. A MEMS factory makes a beam of two micrometres to one part in
+twenty. That is why half of \cref{part:IV} deals with scatter.
+
+\begin{example}{Reading a process}\label{ex:process}
+A beam of polysilicon 1 in \cref{tab:mumps} is drawn \SI{2}{\micro\metre} wide. The line
+width is good to \SI{\pm0.15}{\micro\metre}, the thickness to \SI{\pm0.15}{\micro\metre}.
+The stiffness in the plane goes as $tw^3$ (\cref{ch:beams}). At the limits of the line width
+it changes by $(1.85/2)^3 = 0.79$ and $(2.15/2)^3 = 1.24$, at those of the thickness only
+by \SI{\pm7.5}{\percent}. The line width matters most, although both tolerances are equal.
+\end{example}
+
+\begin{computebox}
+\Notebook{200} builds \cref{fig:surface} step by step and shows the effect of sloped walls.
+\Notebook{201} checks design rules and arranges a mask set with test structures, and
+\notebook{202} cuts a mass from SOI. \Notebook{002} writes the files that other programs read.
+\end{computebox}
+
+\section*{Further reading}
+
+\textcite{Madou} describes every process step in detail. The handbook of
+\textcite{MUMPs2001} is a fine example of what a factory tells its customers.
+\textcite{Petersen1982} shows the etching of crystals at its best, and \textcite{Seidel1990}
+explain it.
+
+\begin{problems}
+\item\label{pr:koh} \emph{A pit in the crystal.} Show that the angle between a (100) surface and a
+  \hkl{111} plane is $\arctan\sqrt2$, and derive \eqref{eq:koh}. A membrane of \SI{1}{\milli\metre} is
+  etched through a wafer of \SI{400}{\micro\metre}, leaving a thickness of \SI{20}{\micro\metre}.
+  How wide must the window in the mask be? How many membranes fit side by side on
+  \SI{10}{\centi\metre}, and how many with vertical walls and the same \SI{200}{\micro\metre} between them?
+
+\item \emph{Chips on a wafer.} How many dies of $\SI{2}{\milli\metre}\times\SI{2}{\milli\metre}$ fit
+  on a wafer of \SI{200}{\milli\metre}, if a rim of \SI{5}{\milli\metre} is lost? Estimate by areas. If
+  the finished wafer costs 1000 euro, what does a die cost?
+
+\item \emph{Holes.} A plate of \SI{500}{\micro\metre}$\,\times\,$\SI{500}{\micro\metre} has square
+  holes of \SI{4}{\micro\metre} at a pitch of \SI{24}{\micro\metre}. Which part of its mass is
+  lost? What is the longest way from a point of the plate to the edge of a hole?
+
+\item \emph{An order of steps.} Write down the steps (film, mask, etch) for a cantilever of
+  polysilicon over an electrode. How many masks are needed? How many for a cantilever from SOI?
+
+\item \emph{A conformal film.} A trench of the width $b$ is filled by a conformal film. Which
+  thickness closes it? Why do designers avoid wide anchor windows that should be flat on top, and how
+  does the same effect help to fill deep trenches?
+
+\item \emph{Leaning walls.} A beam from an SOI film is \SI{4}{\micro\metre} wide at the top and
+  \SI{25}{\micro\metre} high. Its walls lean outwards so that the foot is wider on each side by
+  $25\tan\ang{1}$. Estimate the change of its sideways stiffness by averaging the cube of the width over
+  the height.
+\end{problems}
