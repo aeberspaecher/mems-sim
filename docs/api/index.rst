@@ -50,6 +50,7 @@ Transducers and sensors
    mems_sim.piezo
    mems_sim.damping
    mems_sim.rom
+   mems_sim.gyro
 
 Tolerances and yield
 --------------------

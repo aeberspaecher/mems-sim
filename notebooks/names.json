@@ -27,5 +27,7 @@
  "502": "yield of the accelerometer",
  "510": "piezoresistive pressure sensor",
  "511": "burst pressure",
- "520": "piezoelectric mirror"
+ "520": "piezoelectric mirror",
+ "530": "decoupled gyroscope",
+ "531": "quadrature error"
 }

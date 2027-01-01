@@ -681,7 +681,8 @@ def pointer(length, width, offset, arm, arm_width=None, size=14.0, x=0.0, y=0.0,
 
 # ---------------------------------------------------------------- service
 def pad(x, y, size=80.0, to=None, trace=10.0, line="POLY0",
-        stack=(("ANCHOR1", 4.0), ("POLY1", 2.0), ("POLY1_POLY2_VIA", 5.0), ("POLY2", 3.0), ("METAL", 6.0))):
+        stack=(("ANCHOR1", 4.0), ("POLY1", 2.0), ("POLY1_POLY2_VIA", 5.0), ("POLY2", 3.0), ("METAL", 6.0)),
+        name=None):
     """A bond pad on a buried line.
 
     Parameters
@@ -698,6 +699,8 @@ def pad(x, y, size=80.0, to=None, trace=10.0, line="POLY0",
         Layer of the line.
     stack : sequence of (str, float)
         Layers above it, with their distance from the edge [µm].
+    name : str, optional
+        What the pad connects to, for figures.
 
     Returns
     -------
@@ -709,7 +712,7 @@ def pad(x, y, size=80.0, to=None, trace=10.0, line="POLY0",
         L[k] = [rect(x, y, size - 2*m, size - 2*m)]
     if to is not None:
         L[line] = L[line] + _strip([(x, y)] + [tuple(p) for p in to], trace)
-    return Element(Layout(L))
+    return Element(Layout(L, contacts={name: (x, y)} if name else {}))
 
 
 def alignment_cross(x, y, size=100.0, width=10.0, clearance=4.0, inner="POLY0", outer="POLY1"):

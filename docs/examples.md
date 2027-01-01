@@ -189,6 +189,13 @@ Tilting light with aluminium nitride.
 
 - {doc}`520 Piezoelectric mirror <notebooks/520_piezoelectric_mirror>`
 
+### Rate of rotation (530–531)
+
+A vibrating mass feels the Coriolis force, and every flaw of its springs.
+
+- {doc}`530 Decoupled gyroscope <notebooks/530_decoupled_gyroscope>`
+- {doc}`531 Quadrature error <notebooks/531_quadrature_error>`
+
 ```{toctree}
 :hidden:
 :caption: 5xx Devices
@@ -199,6 +206,8 @@ notebooks/502_yield_of_the_accelerometer
 notebooks/510_piezoresistive_pressure_sensor
 notebooks/511_burst_pressure
 notebooks/520_piezoelectric_mirror
+notebooks/530_decoupled_gyroscope
+notebooks/531_quadrature_error
 ```
 
 ## Running the notebooks

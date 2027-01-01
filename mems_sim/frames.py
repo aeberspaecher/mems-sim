@@ -265,6 +265,7 @@ class Frame:
                 N.append(EA*((ul[6] - ul[0])/L - self.misfit))
             Kq = Kq + (T.T @ assemble(3, N) @ T).tocsc()
             state = u0, np.array(N)
+        self._parts = M, Mq
         return Kq, sparse.csc_matrix(T.T @ M @ T + Mq), T, state
 
     # ------------------------------------------------------------ solutions
@@ -306,6 +307,29 @@ class Frame:
         sign = np.where(np.take_along_axis(part, np.abs(part).argmax(1)[:, None], 1)[:, 0] < 0, -1, 1)
         U = (T @ V).T.reshape(n, -1, 6)[:, :, :3]*sign[:, None, None]
         return Modes(np.sign(lam)*np.sqrt(np.abs(lam))/(2*np.pi), U, part*sign[:, None], float((Rq.T @ M @ Rq)[0, 0]))
+
+    def system(self, prestress=True):
+        """Matrices for an analysis of one's own, e.g. in `gyro`.
+
+        Parameters
+        ----------
+        prestress : bool
+            Include the residual stress.
+
+        Returns
+        -------
+        system : gyro.System
+            Stiffness, mass, Coriolis matrix, and the displacement of the
+            nodes from the unknowns.
+        """
+        from .gyro import System
+        K, M, T, _ = self._build(prestress)
+        full, plates = self._parts
+        turn = sparse.csc_matrix(([-1.0, 1.0], ([0, 1], [1, 0])), (6, 6))           # z × displacement
+        C = T.T @ full @ sparse.kron(sparse.identity(len(self.xy)), turn) @ T
+        C = C + sparse.csc_matrix(plates) @ sparse.kron(sparse.identity(T.shape[1]//6), turn)
+        keep = np.nonzero(np.arange(T.shape[0]) % 6 < 3)[0]
+        return System(K, M, sparse.csc_matrix(C), T[keep])
 
     def _rigid(self, nq):
         """Unit translations in the reduced coordinates."""

@@ -12,6 +12,7 @@ wherever a file format fits.
 | `mesh.Mesh` | `Mesh.from_solid()`, `Mesh.from_gmsh()`, `Mesh.read()` | `fem`, `calculix` |
 | `fem.Modes` | `ElasticModel.modes()`, `Frame.modes()` | `rom` |
 | `rom.ReducedModel` | `ReducedModel.from_modes()`, `devices` | SPICE, state space |
+| `gyro.RateSensor` | `gyro.analyse()` from a `Frame` or an `ElasticModel`, `devices.Gyroscope` | time signals, SPICE, `surrogate` |
 | table of deviations | `Variation.sample()`, `design()`, `wafers()`, `read_runs()` | `surrogate`, `yields`, CSV |
 
 ## Two models of the mechanics
@@ -44,6 +45,20 @@ The strengths are part of `materials`; measured ones go in as
 `surface_stress()`, or from any other program. `piezo` extends the finite
 elements by the electric potential; its modes fit `rom` and its charges a
 circuit.
+
+## From motion to rate
+
+`gyro.analyse()` takes any model of `frames` or `fem` and two functions that
+select the nodes of the drive part and of the sense part. It holds the drive
+motion, adds the Coriolis force and returns a `RateSensor` with few numbers:
+frequencies, mass, coupling, quadrature. Measured numbers can go in directly,
+``RateSensor(15400, 16600, 1.7e-7, .38, 3.5)``.
+
+## Names in layouts
+
+`Layout.contacts` holds the names of bond pads, `plot.layout()` writes them
+into the picture. `elements.pad(..., name="Mass")` fills it, `plot.tag()` labels
+anything else.
 
 ## From tolerances to yield
 

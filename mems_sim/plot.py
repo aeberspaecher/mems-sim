@@ -22,6 +22,25 @@ FILM_COLORS = {"substrate": "#c9ccd1", "handle": "#c9ccd1", "nitride": AQUA, "po
                "poly1": BLUE, "oxide2": "#fdf1d6", "poly2": "#84b9f3", "metal": ORANGE, "box": "#fbdca0",
                "device": BLUE, "support": "#fbdca0", "padoxide": "#fdf1d6", "aln": AQUA}
 
+#: what the layers of the process files are, for people who do not know their names
+LAYER_NAMES = {
+    "POLY0": "Lower polysilicon: lines, shield", "DIMPLE": "Dimples", "ANCHOR1": "Anchor to the substrate",
+    "ANCHOR": "Anchor", "POLY1": "Moving polysilicon", "HOLE1": "Etch holes",
+    "POLY1_POLY2_VIA": "Contact between polysilicon films", "ANCHOR2": "Anchor of the upper polysilicon",
+    "POLY2": "Upper polysilicon", "HOLE2": "Etch holes, upper film", "METAL": "Metal",
+    "DEVICE": "Silicon structure", "HOLES": "Etch holes", "TRENCH": "Opening from the back", "SOI": "Silicon structure",
+    "PADOXIDE": "Insulating oxide", "PZFILM": "Piezoelectric film", "PADMETAL": "Metal", "RESISTOR": "Piezoresistor",
+    "LEAD": "Highly doped leads"}
+FILM_NAMES = {
+    "handle": "Silicon handle wafer", "nitride": "Insulating nitride", "poly0": "Lower polysilicon",
+    "oxide1": "Sacrificial oxide", "poly1": "Moving polysilicon", "oxide2": "Second sacrificial oxide",
+    "poly2": "Upper polysilicon", "metal": "Metal", "box": "Buried oxide", "device": "Silicon structure",
+    "padoxide": "Insulating oxide", "aln": "Aluminium nitride"}
+
+
+def _name(key, names):
+    return f"{names[key]} ({key})" if key in names else key
+
 
 def style():
     """Set the look of all plots: quiet axes and a light grid."""
@@ -67,7 +86,7 @@ def _bare(ax):
         s.set_visible(False)
 
 
-def layout(ax, lay, layers=None, alpha=0.75, legend=True, scale_bar=True, violations=()):
+def layout(ax, lay, layers=None, alpha=0.75, legend=True, scale_bar=True, violations=(), contacts=True):
     """Draw the masks of a layout.
 
     Parameters
@@ -84,6 +103,9 @@ def layout(ax, lay, layers=None, alpha=0.75, legend=True, scale_bar=True, violat
         What to add.
     violations : sequence of drc.Violation
         Marked in red.
+    contacts : bool
+        Write the names of bond pads and other contacts, see
+        `Layout.contacts`.
 
     Returns
     -------
@@ -108,11 +130,35 @@ def layout(ax, lay, layers=None, alpha=0.75, legend=True, scale_bar=True, violat
     ax.set(xlim=(x0 - m, x1 + m), ylim=(y0 - m, y1 + m), aspect="equal")
     _bare(ax)
     if legend:
-        ax.legend(handles=[Patch(color=LAYER_COLORS.get(k, GREY), alpha=alpha, label=k) for k in layers],
+        ax.legend(handles=[Patch(color=LAYER_COLORS.get(k, GREY), alpha=alpha, label=_name(k, LAYER_NAMES))
+                           for k in layers],
                   loc="upper left", bbox_to_anchor=(1.0, 1.0), fontsize=9)
     if scale_bar:
         _scale(ax, x0, y0 - m/2, x1 - x0)
+    if contacts:
+        for name, xy in lay.contacts.items():
+            tag(ax, name, *xy)
     return ax
+
+
+def tag(ax, name, x, y, **options):
+    """A short name in a layout, readable on every layer.
+
+    Parameters
+    ----------
+    ax : matplotlib axes
+        Where to draw.
+    name : str
+        The text.
+    x, y : float
+        Its middle [µm].
+    **options
+        Further arguments of ``ax.text()``.
+    """
+    from matplotlib.patheffects import withStroke
+    ax.text(x, y, name, **{"ha": "center", "va": "center", "fontsize": 9, "fontweight": "bold", "color": INK,
+                           "clip_on": True, "zorder": 9, "path_effects": [withStroke(linewidth=3, foreground="white")],
+                           **options})
 
 
 def _scale(ax, x, y, width):
@@ -150,7 +196,8 @@ def cross_section(ax, section, legend=True, substrate=1.0, exaggeration=None):
     ax.fill_between(x, -substrate, 0, color=FILM_COLORS["substrate"], lw=0, label="wafer")
     for name, mat, a, b in section.films:
         c = FILM_COLORS.get(name, materials.get(mat).color)
-        ax.fill_between(x, a, b, where=b > a + 1e-9, color=c, lw=0, label=name if (b > a + 1e-9).any() else None)
+        ax.fill_between(x, a, b, where=b > a + 1e-9, color=c, lw=0, 
+                        label=_name(name, FILM_NAMES) if (b > a + 1e-9).any() else None)
     top = max([b.max() for *_, b in section.films] + [0])
     ax.set(xlim=(x[0], x[-1]), ylim=(-substrate, top*1.08 + .1), xlabel="along the cut [µm]", ylabel="z [µm]")
     if exaggeration:
@@ -475,7 +522,8 @@ def solid3d(ax, solid, films=None, z_scale=1.0, view=(35, -60), h=1e9, clip=None
     ax.add_collection3d(Poly3DCollection(P, facecolors=rgb, edgecolors=rgb, linewidths=.2))
     _frame3d(ax, X, view, zoom)
     shown = sorted(set(film))
-    ax.legend(handles=[Patch(color=FILM_COLORS.get(films[i], "#999999"), label=films[i]) for i in shown], fontsize=9,
+    ax.legend(handles=[Patch(color=FILM_COLORS.get(films[i], "#999999"), label=_name(films[i], FILM_NAMES))
+                       for i in shown], fontsize=9,
               loc="upper left")
     return ax
 

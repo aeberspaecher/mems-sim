@@ -18,6 +18,8 @@ grid = fig.add_gridspec(2, 3, height_ratios=[1.25, 1])
 ax = fig.add_subplot(grid[0, 0])
 plot.layout(ax, sensor.layout, legend=False)
 ax.set_title("1  Masks")
+for name in ax.texts:
+    name.set_fontsize(6)
 
 ax = fig.add_subplot(grid[0, 1], projection="3d")
 plot.solid3d(ax, sensor.solid(pdk), films=["poly0", "poly1"], z_scale=3, h=25, clip=(-60, 120, 170, 290), view=(42, -60),

@@ -51,6 +51,14 @@ The burst pressure on the right shows the limit: strengths from the literature w
 far too careful for that membrane. See notebook
 [511 (burst pressure)](notebooks/511_burst_pressure.ipynb).
 
+Rotation is measured with a vibrating mass. A few nanometres of width in one spring
+already look like a fast turn. Folded springs with equally long legs avoid most of it:
+
+![Gyroscope: masks with names, quadrature against the difference of the leg lengths, quadrature against measured sensors](docs/images/gyro.png)
+
+See notebooks [530 (decoupled gyroscope)](notebooks/530_decoupled_gyroscope.ipynb) and
+[531 (quadrature error)](notebooks/531_quadrature_error.ipynb).
+
 ## Modules
 
 | | Modules | What they do |
@@ -58,7 +66,7 @@ far too careful for that membrane. See notebook
 | Design | `layout`, `elements`, `devices` | polygons on named layers, GDSII and OASIS; springs, combs, plates, anchors, marks; complete devices and test structures |
 | Making | `process`, `drc`, `masks` | deposit, etch, release, tolerances; design rules; wafer, alignment marks, one file per mask |
 | Mechanics | `geometry`, `mesh`, `fem`, `frames`, `plates`, `strength`, `materials` | solids and STEP; bricks and tetrahedra; deflection, stress, residual stress, modes, buckling; fast beam model; plates and stacks of films, also with large deflection; principal stress, safety margin, probability of fracture |
-| Transducers | `electrostatics`, `piezoresistive`, `piezo`, `damping`, `rom` | capacitance and force, field solution, pull-in; resistors and bridge; coupled finite elements for piezoelectric films; gas films and noise; reduced model in time and frequency |
+| Transducers | `electrostatics`, `piezoresistive`, `piezo`, `damping`, `rom`, `gyro` | capacitance and force, field solution, pull-in; resistors and bridge; coupled finite elements for piezoelectric films; gas films and noise; reduced model in time and frequency; Coriolis force, quadrature and noise of rate sensors |
 | Yield | `scatter`, `variation`, `surrogate`, `yields` | quick Monte Carlo; lots, wafers and correlations; fast models from a few runs; influences with interactions; yield with confidence limits |
 | Exchange | `calculix`, `plot` | CalculiX as a second solver; figures |
 
@@ -82,7 +90,7 @@ only numpy, scipy, gdstk and scikit-fem, all under permissive licenses.
 
 Start with the notebook
 [000 from parameters to a device](notebooks/000_from_parameters_to_a_device.ipynb),
-or pick one from the [list of 29 notebooks](notebooks/README.md). They are
+or pick one from the [list of 31 notebooks](notebooks/README.md). They are
 stored with their figures.
 
 ## How far to trust it
@@ -106,6 +114,9 @@ stored with their figures.
 | electrostatics | plate formulas; fit of Sakurai and Tamaru for a strip | exact; within 6 % |
 | gas damping | six measured perforated plates (arXiv:0802.3076) | 6 to 21 % too low |
 | accelerometer | published ADXL50 figures | 5.55 N/m (5.6), 60 fF without fringing (60) |
+| gyroscope, thermal noise | 1.71 °/h/√Hz, quality "a few thousands" (Tatar et al. 2012) | the same at a quality of 2260 |
+| gyroscope, quadrature of L springs | 24 measured sensors, 1210 °/s, frequency not published | 730 to 3600 °/s for 3 to 15 kHz |
+| gyroscope, quadrature of folded springs | finite elements; METU 438 °/s for 0.4 µm | within 7 % at unequal legs; 2080 °/s, or 47 °/s with equal legs |
 | influences | Ishigami function, exact Sobol indices | within 0.01 |
 | confidence of the yield | 600 simulated productions each of 5, 12 and 30 lots | contains the true yield in 92 to 93 % of them (95 % intended) |
 | files | KLayout, OpenCascade, meshio, CalculiX, ngspice | same numbers |
@@ -117,6 +128,9 @@ fitted to design 1 for an assumed fourth; design 2 followed from that. With
 other values of the fourth the errors reach 6 %. The tip of the actuator moves
 by 40 nm/V, against 29 measured.
 
+The springs of the METU gyroscope are published without lengths and shape. The size of
+the quadrature is therefore checked, not its exact value.
+
 Limits: linear mechanics (large deflection only for plates, no contact), no fatigue, strengths of other processes than yours, electrostatics in
 two dimensions, rigid plates in the beam model. The process descriptions are
 generic. Film data come from a published handbook of 2001 where the file says
@@ -127,9 +141,10 @@ real masks.
 
 ## Plan
 
-Stages 0 to 5b of the [concept (in German)](docs/konzept/README.md) are built:
+Stages 0 to 6 of the [concept (in German)](docs/konzept/README.md) are built:
 foundation, mechanics, process and masks, electrostatics, yield, piezoresistive
-and piezoelectric devices, strength and stability. Next come gyroscopes (6).
+and piezoelectric devices, strength and stability, gyroscopes. Next come the
+advanced topics (7).
 
 ## License
 

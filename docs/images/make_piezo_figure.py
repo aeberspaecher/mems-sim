@@ -44,6 +44,8 @@ pdk = (base.changed(film="device", thickness=18.5)
 ax = fig.add_subplot(2, 3, 4)
 plot.layout(ax, devices.PiezoMirror().layout, legend=False)
 ax.set_title("Piezoelectric mirror: masks")
+for name in ax.texts:
+    name.set(fontsize=7.5, clip_on=False)
 model = devices.PiezoMirror(steps=50.0).piezo(pdk, h=300)
 u = model.solve_coupled({"silicon": 0., "A1": 1., "A2": 0., "A3": -1., "A4": 0.}).u[:len(model.mesh.points)]
 ax = fig.add_subplot(2, 3, 5, projection="3d")

@@ -10,6 +10,9 @@ map, name to ``(layer, datatype)``; `process.Process.layermap` has the one
 of a process.
 """
 
+import contextlib
+import os
+import warnings
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -55,7 +58,48 @@ def boolean(a, b, operation):
         The result; holes are cut open (keyhole polygons).
     """
     a, b = as_polygons(a), as_polygons(b)
-    return [p.points for p in gdstk.boolean(a, b, operation, precision=PRECISION)]
+    return _boolean(a, b, operation)
+
+
+@contextlib.contextmanager
+def _quiet():
+    """gdstk prints its complaints past Python, straight to the error output."""
+    try:
+        keep = os.dup(2)
+    except OSError:                                                     # no error output at all
+        yield
+        return
+    null = os.open(os.devnull, os.O_WRONLY)
+    try:
+        os.dup2(null, 2)
+        yield
+    finally:
+        os.dup2(keep, 2)
+        os.close(keep)
+        os.close(null)
+
+
+def _boolean(a, b, operation, depth=0):
+    """gdstk sometimes cannot link a hole with the outline around it; then the plane is cut in two."""
+    with warnings.catch_warnings(record=True) as found, _quiet():
+        warnings.simplefilter("always")
+        out = [p.points for p in gdstk.boolean(a, b, operation, precision=PRECISION)]
+    if not found:
+        return out
+    if depth > 8:
+        raise RuntimeError("the polygons cannot be combined")
+    P = np.concatenate([np.asarray(p) for p in [*a, *b]])
+    Q = np.concatenate([np.asarray(p) for p in (b if len(b) else a)])
+    axis, (lo, hi) = depth % 2, (P.min(0) - 1, P.max(0) + 1)
+    at = (Q[:, axis].min() + Q[:, axis].max())/2 if depth < 2 else (lo[axis] + hi[axis])/2
+    out = []
+    for low, high in ((lo[axis], at), (at, hi[axis])):
+        x0, x1 = lo.copy(), hi.copy()
+        x0[axis], x1[axis] = low, high
+        half = [np.array([x0, [x1[0], x0[1]], x1, [x0[0], x1[1]]])]
+        out += _boolean(_boolean(a, half, "and", depth + 1), _boolean(b, half, "and", depth + 1) if len(b) else [],
+                        operation, depth + 1)
+    return out
 
 
 def offset(polygons, distance, join="miter"):
@@ -78,7 +122,14 @@ def offset(polygons, distance, join="miter"):
     polygons = as_polygons(polygons)
     if not polygons:
         return []
-    merged = gdstk.boolean(polygons, [], "or", precision=PRECISION)
+    merged = boolean(polygons, [], "or")
+    if distance < 0 and any(len(np.unique(np.round(p, 4), axis=0)) < len(p) for p in merged):
+        # a hole hangs on the outline by a seam, which could open: let the surroundings grow instead
+        P = np.concatenate(merged)
+        lo, hi = P.min(0) + 2*distance, P.max(0) - 2*distance
+        box = [np.array([lo, [hi[0], lo[1]], hi, [lo[0], hi[1]]])]
+        return boolean(box, offset(boolean(box, merged, "not"), -distance, join), "not")
+    merged = [gdstk.Polygon(p) for p in merged]
     return [p.points for p in gdstk.offset(merged, distance, join=join, tolerance=2 if join == "miter" else .01,
                                            precision=PRECISION, use_union=True)]
 
@@ -225,11 +276,15 @@ class Layout:
         Connection points.
     name : str
         Cell name in files.
+    contacts : dict of str to (float, float), optional
+        Names of bond pads and other contacts and where to write them in a
+        figure [µm].
     """
 
     layers: dict = field(default_factory=dict)
     ports: dict = field(default_factory=dict)
     name: str = "TOP"
+    contacts: dict = field(default_factory=dict)
 
     def __post_init__(self):
         self.layers = {k: as_polygons(v) for k, v in self.layers.items()}
@@ -239,7 +294,8 @@ class Layout:
 
     def __add__(self, other):
         layers = {k: self[k] + other[k] for k in list(self.layers) + [k for k in other.layers if k not in self.layers]}
-        return Layout(layers, {**self.ports, **other.ports}, self.name)
+        return Layout(layers, {**self.ports, **other.ports}, self.name,
+                      {**self.contacts, **other.contacts})
 
     def __radd__(self, other):
         return self if other == 0 else NotImplemented
@@ -274,7 +330,7 @@ class Layout:
         layout : Layout
             A copy.
         """
-        return Layout(self.layers, self.ports, name)
+        return Layout(self.layers, self.ports, name, self.contacts)
 
     def transformed(self, dx=0.0, dy=0.0, angle=0.0, mirror_x=False):
         """Mirror, then rotate about the origin, then shift.
@@ -300,7 +356,8 @@ class Layout:
             x, y = M @ p.xy + [dx, dy]
             ports[k] = Port(x, y, (np.pi - p.angle if mirror_x else p.angle) + angle)
         layers = {k: [(q @ M.T + [dx, dy])[::-1 if mirror_x else 1] for q in v] for k, v in self.layers.items()}
-        return Layout(layers, ports, self.name)
+        contacts = {k: tuple(float(q) for q in M @ np.asarray(p, float) + [dx, dy]) for k, p in self.contacts.items()}
+        return Layout(layers, ports, self.name, contacts)
 
     def merged(self):
         """The layout with overlapping polygons of each layer united.
@@ -310,7 +367,8 @@ class Layout:
         layout : Layout
             A new layout.
         """
-        return Layout({k: boolean(v, [], "or") for k, v in self.layers.items() if v}, self.ports, self.name)
+        return Layout({k: boolean(v, [], "or") for k, v in self.layers.items() if v}, self.ports, self.name,
+                      self.contacts)
 
     def area(self, layer):
         """Area of a layer.
