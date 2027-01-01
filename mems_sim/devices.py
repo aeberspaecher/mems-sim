@@ -18,6 +18,9 @@ everything else::
   the style of Meinel et al. 2020,
 - `Gyroscope`: rate sensor with separate drive and sense plates, after the
   decoupled gyroscopes of METU,
+- `BistableBeam`: double curved beam that snaps between two positions, after
+  Qiu, Lang and Slocum 2004,
+- `Switch`: bridge that an electrode pulls onto a contact,
 - `cantilevers()`, `bridges()`, `guckel_rings()`, `pointers()`: arrays of
   test structures for residual stress, with the formulas to read them.
 """
@@ -30,10 +33,11 @@ import numpy as np
 from . import circuit as ci, damping, elements as el, electrostatics as es, materials, piezoresistive as pr
 from .fem import ElasticModel
 from .frames import Frame
-from .geometry import Solid
+from .geometry import Body, Solid
 from .gyro import analyse
 from .layout import Layout, Port, area as polygon_area, boolean, disk, offset, rect, stepped_disk
 from .mesh import Mesh
+from .nonlinear import Electrode, Nonlinear, Wall, snap_forces
 from .piezo import PiezoModel
 from .plates import Laminate, Plate
 from .rom import ReducedModel
@@ -1220,6 +1224,316 @@ class Gyroscope(Device):
         x = ci.extract(self.layout, process, **options)
         names = {"top": "Sense electrode +", "bottom": "Sense electrode −"}
         return x.circuit(rom, names, name="gyroscope")
+
+
+@dataclass
+class BistableBeam(Device):
+    """Double curved beam that stays in two positions without power, for SOI or a whole wafer.
+
+    Two parallel beams are etched in the shape ``h/2 (1 + cos 2πx/L)`` and
+    joined in the middle, so that the middle cannot turn. Pushed along -y they
+    snap through and stay there. After J. Qiu, J. H. Lang, A. H. Slocum, "A
+    curved-beam bistable mechanism", J. Microelectromech. Syst. 13, 137 (2004),
+    and US 6,911,891. Length, rise and the etched thickness of 6 µm are theirs;
+    distance and length of the joint are choices of mems-sim.
+
+    Parameters
+    ----------
+    length : float
+        Span L [µm].
+    width : float
+        Width of each beam in the plane as drawn [µm].
+    rise : float
+        Height h of the curve [µm]. Above 2.3 times the width the beam is
+        bistable, above about 6 times the formulas of `nonlinear.snap_forces()` hold.
+    spacing : float
+        Distance between the two beams [µm].
+    joint : float
+        Length of the block that joins them [µm].
+    """
+
+    length: float = 3000.0
+    width: float = 6.4
+    rise: float = 60.0
+    spacing: float = 40.0
+    joint: float = 80.0
+
+    film = "device"
+    mask = "DEVICE"
+
+    def curve(self, x):
+        """Height of the beams above the line through their ends.
+
+        Parameters
+        ----------
+        x : ndarray
+            Position along the span, 0 in the middle [µm].
+
+        Returns
+        -------
+        y : ndarray
+            [µm].
+        """
+        return self.rise/2*(1 + np.cos(2*np.pi*np.asarray(x)/self.length))
+
+    def _element(self):
+        L, w, s = self.length, self.width, self.spacing/2
+        x = np.linspace(-L/2, L/2, 121)
+        within = np.abs(x) < self.joint/2
+        ends = np.array([-self.joint/2, self.joint/2])
+        out = el.Element()
+        poly = []
+        for d in (-s, s):
+            y, slope = self.curve(x) + d, -self.rise*np.pi/L*np.sin(2*np.pi*x/L)
+            n = np.stack([-slope, np.ones_like(x)], 1)/np.sqrt(1 + slope**2)[:, None]*w/2
+            c = np.stack([x, y], 1)
+            poly.append(np.r_[c + n, (c - n)[::-1]])
+            for part, tip in ((x[(x < 0) & ~within], ends[0]), (x[(x > 0) & ~within], ends[1])):
+                q = np.r_[part, tip] if tip < 0 else np.r_[tip, part]
+                out.beams.append((np.stack([q, self.curve(q) + d], 1), w))
+            out.fixed += [(-L/2, d), (L/2, d)]
+        top = float(self.curve(ends).min())
+        block = [rect(0, (top + self.rise)/2, self.joint, 2*s + self.rise - top)]
+        out.plates.append((block, np.array([(e, top + d) for e in ends for d in (-s, s)])))
+        side = 2*s + w + 120
+        posts = [rect(q*(L/2 + 100), 0, 200, side) for q in (-1, 1)]
+        out.layout = Layout({self.mask: boolean(poly + block + posts, [], "or"),
+                             "TRENCH": [rect(0, 0, L, 2*(self.rise + 2*s + 60))],
+                             "METAL": [rect(q*(L/2 + 100), 0, 100, 60) for q in (-1, 1)]}, name="BISTABLE")
+        out.layout.contacts = {"Left post": (-L/2 - 100, 0), "Right post": (L/2 + 100, 0)}
+        return out
+
+    def mesh(self, process, h=75.0, imperfection=0.1, **options):
+        """Finite element mesh with bricks that follow the curve.
+
+        Parameters
+        ----------
+        process : Process
+            The process.
+        h : float
+            Length of the elements [µm].
+        imperfection : float
+            Height of a small wave ``1 - cos 4πx/L`` on the beams [µm]. The snap
+            adds such a wave, so the largest force depends on it.
+        **options
+            Further arguments of `Mesh.from_solid()`.
+
+        Returns
+        -------
+        mesh : Mesh
+            The two beams and their joint, with ideal clamps at the ends.
+        """
+        f, L = process.film(self.film), self.length
+        w, s = self.width - process.etch_of(self.mask).loss, self.spacing
+        flat = [rect(0, d*s/2, L, w) for d in (-1, 1)] + [rect(0, 0, self.joint, s + w)]
+        solid = Solid([Body(boolean(flat, [], "or"), 0.0, f.thickness, materials.get(f.material), self.film, f.stress)])
+        m = Mesh.from_solid(solid, h=h, **options)
+        m.fixed = np.nonzero(np.abs(m.points[:, 0]) > L/2 - 1e-6)[0]
+
+        def shape(p):
+            p[:, 1] += self.curve(p[:, 0]) + imperfection/2*(1 - np.cos(4*np.pi*p[:, 0]/L))
+            return p
+        return m.bent(shape)
+
+    def push(self, process, travel, h=75.0, **options):
+        """Force of a stiff probe that pushes the middle.
+
+        Parameters
+        ----------
+        process : Process
+            The process.
+        travel : sequence of float
+            Way of the middle along -y [µm], in rising order.
+        h : float
+            Length of the elements [µm].
+        **options
+            Further arguments of `mesh()`.
+
+        Returns
+        -------
+        model : nonlinear.Nonlinear
+            The model.
+        path : nonlinear.Path
+            Its states; ``path.factor`` is the force along -y [µN].
+        """
+        model = Nonlinear(self.fem(process, h, **options))
+        c = model.point("y", lambda x: np.abs(x[:, 0]) <= self.joint/2 + 1e-6)
+        return model, model.path(c, -np.asarray(travel, float), -c)
+
+    def forces(self, process):
+        """Largest force on the way and holding force, by the formulas of Qiu et al.
+
+        Parameters
+        ----------
+        process : Process
+            The process.
+
+        Returns
+        -------
+        top, bottom : float
+            For both beams [µN].
+        """
+        f = process.film(self.film)
+        E = materials.get(f.material).youngs_modulus((1, 0, 0))
+        one = snap_forces(self.length, f.thickness, self.width - process.etch_of(self.mask).loss, self.rise, E)
+        return 2*one[0], 2*one[1]
+
+
+@dataclass
+class Switch(Device):
+    """Bridge that an electrode pulls onto a contact.
+
+    A beam of the first polysilicon between two anchors. Two electrodes pull it
+    down until bumps in its middle land on a contact line. The bumps stop it
+    before it touches the electrodes, so no insulator is needed. The numbers are
+    choices of mems-sim within the rules of ``surface_poly``.
+
+    Parameters
+    ----------
+    length, width : float
+        The beam [µm].
+    contact : float
+        Width of the contact line [µm].
+    clearance : float
+        Distance between the electrodes and the contact line or the anchors [µm].
+    bump : float
+        Side of the two square bumps [µm].
+    pads : bool
+        Draw lines and bond pads.
+    """
+
+    length: float = 300.0
+    width: float = 30.0
+    contact: float = 12.0
+    clearance: float = 6.0
+    bump: float = 4.0
+    pads: bool = True
+
+    def _element(self):
+        L, w, c = self.length, self.width, self.contact
+        if self.electrode_length <= 0:
+            raise ValueError("no room for the electrodes")
+        out = el.beam((-L/2, 0), (L/2, 0), w)
+        out += el.clamp(-L/2, 0) + el.clamp(L/2, 0)
+        for s in (-1, 1):
+            out += el.anchor(s*(L/2 + 15), 0, (30, w + 20))
+            out += el.electrode(38, w + 28, x=s*(L/2 + 15))
+            out += el.electrode(self.electrode_length, w + 8, x=s*self.electrode_centre)
+        out += el.Element(Layout({"POLY0": [rect(0, 0, c, w + 40)],
+                                "DIMPLE": [rect(0, s*w/4, self.bump, self.bump) for s in (-1, 1)]}))
+        if self.pads:
+            x, y = self.electrode_centre, w/2 + 90
+            out += el.pad(0, -y - 20, to=[(0, 0)], name="Contact")
+            out += el.pad(L/2 + 110, 0, to=[(L/2 + 15, 0)], name="Beam")
+            out += el.pad(x, y + 30, to=[(x, 0)], name="Gate right")
+            out += el.pad(-x, y + 30, to=[(-x, 0)], name="Gate left")
+        out.layout.name = "SWITCH"
+        return out
+
+    @property
+    def electrode_length(self):
+        """Length of each electrode along the beam [µm]."""
+        return self.length/2 - self.contact/2 - 2*self.clearance
+
+    @property
+    def electrode_centre(self):
+        """Distance of their middle from that of the beam [µm]."""
+        return self.contact/2 + self.clearance + self.electrode_length/2
+
+    def heights(self, process):
+        """Gap above the electrodes, and travel until the bumps touch.
+
+        Parameters
+        ----------
+        process : Process
+            The process.
+
+        Returns
+        -------
+        gap, travel : float
+            [µm].
+        """
+        gap = process.film("oxide1").thickness
+        return gap, gap - process.etch_of("DIMPLE").depth
+
+    def quarter(self, process, h=8.0, **options):
+        """Finite elements of one quarter, x and y above 0.
+
+        Parameters
+        ----------
+        process : Process
+            The process.
+        h : float
+            Largest element in the plane [µm].
+        **options
+            Further arguments of `Mesh.from_solid()`.
+
+        Returns
+        -------
+        model : ElasticModel
+            The other three follow by symmetry.
+        """
+        L, w = self.length, self.width
+        window = [rect(L/4 + 4, w/4 + 5, L/2 + 8, w/2 + 10)]
+        solid = self.solid(process).select(self.film) + self._supports(process)
+        cut = Solid([replace(b, polygons=boolean(b.polygons, window, "and")) for b in solid.bodies
+                     if boolean(b.polygons, window, "and")])
+        return ElasticModel(Mesh.from_solid(cut, self.film, h=h, **options), mirror={"x": 0.0, "y": 0.0})
+
+    def close(self, process, h=8.0, points=24, **options):
+        """Follow the beam until it lies on the contact, and press on.
+
+        Parameters
+        ----------
+        process : Process
+            The process.
+        h : float
+            Largest element [µm].
+        points : int
+            Number of states.
+        **options
+            Further arguments of `quarter()`.
+
+        Returns
+        -------
+        model : nonlinear.Nonlinear
+            The model of one quarter.
+        electrode : nonlinear.Electrode
+            The electrodes below it: a quarter of the capacitance.
+        path : nonlinear.Path
+            States with the mean displacement above the electrodes as the
+            prescribed one; ``path.voltage`` and ``path.snap()`` give the voltages.
+        """
+        model = Nonlinear(self.quarter(process, h, **options))
+        gap, _ = self.heights(process)
+        top = process.film("poly0").thickness + (process.film("nitride").thickness if "nitride" in process.films else 0.0)
+        a, b = self.electrode_centre - self.electrode_length/2, self.electrode_centre + self.electrode_length/2
+        gate = Electrode(model.model, top, where=lambda x: (x[:, 0] > a) & (x[:, 0] < b))
+        c = np.zeros(3*model.model.n_nodes)
+        c[gate.dofs] = gate.area/gate.area.sum()
+        wall = self.wall(process)
+        rest = model.static(walls=[wall], steps=1)
+        start = float(c @ rest.u.ravel())
+        # beyond the contact the beam between it and the anchors sags further
+        way = np.linspace(0, .62*gap, points + 1)[1:]
+        return model, gate, model.path(c, start - way, gate, walls=[wall], start=replace(rest, factor=0.0))
+
+    def wall(self, process):
+        """The contact line as an obstacle for the bumps.
+
+        Parameters
+        ----------
+        process : Process
+            The process.
+
+        Returns
+        -------
+        wall : nonlinear.Wall
+            For `nonlinear.Nonlinear`.
+        """
+        top = process.film("poly0").thickness + (process.film("nitride").thickness if "nitride" in process.films else 0.0)
+        low = top + self.heights(process)[1] + 1e-3
+        return Wall("z", top, where=lambda x: (x[:, 2] < low) & (np.abs(x[:, 0]) < self.contact/2))
 
 
 def cantilevers(lengths, width=10.0, pitch=None, size=40.0, layer="POLY1", anchor="ANCHOR1"):

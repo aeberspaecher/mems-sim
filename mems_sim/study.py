@@ -19,6 +19,13 @@ built. Use fast models in `measure`, such as the beam model of `frames`: a
 study needs some hundred devices per topology. Then check the winners with the
 finite elements of `fem`.
 
+A real process scatters. `Robust` wraps the function that measures, and the same
+search then finds the device with the best yield, or the one whose limits are the
+most standard deviations away::
+
+    robust = Robust(measure, variation, specs)      # measure(recipe, process)
+    results = optimize(family, robust, maximize="margin", limits={"area": (None, .2)})
+
 The search is random, with a fixed seed. It can miss the optimum: run it again
 with another seed or more `effort` before you trust a close decision.
 """
@@ -30,6 +37,7 @@ from scipy.optimize import differential_evolution
 from threadpoolctl import threadpool_limits
 
 from .recipe import Recipe, RecipeError
+from .variation import _Run
 
 
 @dataclass
@@ -69,6 +77,94 @@ class Result:
         return ", ".join(str(v) for v in self.topology.values()) or (self.best.name if self.best else "device")
 
 
+class Robust:
+    """A function for `optimize()` that looks at the scatter of the process.
+
+    Each variable is moved by ± one step around the nominal process. Together with the nominal
+    device this gives a parabola for every number in every variable, and with
+    it thousands of chips in a moment. All devices are judged on the same chips, so that
+    small differences between devices count.
+
+    Parameters
+    ----------
+    measure : callable
+        ``measure(recipe, process, **extra)`` returns a dict of numbers, see `Variation.evaluate()`.
+    variation : variation.Variation
+        What scatters. Leave out what does not matter, see `Variation.screen()`: every variable
+        costs two more runs per device.
+    specs : sequence of yields.Spec
+        The limits of a good chip.
+    step : float
+        Step in standard deviations.
+    chips : int
+        Number of chips.
+    seed : int
+        Start of the random numbers.
+
+    Notes
+    -----
+    Returned are the nominal numbers, for each number with a limit ``"σ of …"``, its standard
+    deviation, and
+
+    - ``"yield"``: share of chips within all limits. It knows nothing of two
+      variables that act together; check the winner with `surrogate.fit()`.
+    - ``"margin"``: distance of the mean to the nearest limit in standard deviations. Use it
+      first: it still has a slope where no chip is good, or all are.
+    """
+
+    def __init__(self, measure, variation, specs, step=1.5, chips=4096, seed=0):
+        self.measure, self.variation, self.specs = measure, variation, list(specs)
+        self.step, self.chips, self.seed = step, chips, seed
+
+    def _fit(self, recipe):
+        """Value, slope and curvature of every number in every variable."""
+        k = len(self.variation.variables)
+        d = np.r_[np.zeros((1, k)), self.step*np.eye(k), -self.step*np.eye(k)]
+        run = _Run(self.variation, lambda p, **extra: self.measure(recipe, p, **extra))
+        rows = [run(q) for q in d]
+        out = {}
+        for n in rows[0]:
+            y = np.array([float(q[n]) for q in rows])
+            up, down = y[1:k + 1], y[k + 1:]
+            out[n] = y[0], (up - down)/2/self.step, (up + down - 2*y[0])/2/self.step**2
+        return out
+
+    def chip_values(self, recipe):
+        """Numbers of all chips.
+
+        Parameters
+        ----------
+        recipe : Recipe
+            The device.
+
+        Returns
+        -------
+        values : dict of str to ndarray, shape (chips,)
+            From the parabolas.
+        """
+        d = self.variation.sample(self.chips, seed=self.seed)
+        return {n: y0 + d @ a + d**2 @ b for n, (y0, a, b) in self._fit(recipe).items()}
+
+    def __call__(self, recipe):
+        d = self.variation.sample(self.chips, seed=self.seed)
+        fits = self._fit(recipe)
+        out = {n: q[0] for n, q in fits.items()}
+        good, margin = np.ones(self.chips, bool), np.inf
+        for s in self.specs:
+            y0, a, b = fits[s.name]
+            y = y0 + d @ a + d**2 @ b
+            if not np.isfinite(y).all():
+                good[:], margin = False, -1e6
+                out[f"σ of {s.name}"] = np.inf
+                continue
+            good &= s.passes(y)
+            sigma = max(float(y.std()), 1e-12*max(abs(y0), 1e-300))
+            out[f"σ of {s.name}"] = sigma
+            margin = min(margin, (s.high - y.mean())/sigma, (y.mean() - s.low)/sigma)
+        out["margin"], out["yield"] = float(margin), float(good.mean())
+        return out
+
+
 def misses(numbers, limits):
     """Which limits are missed, and by how much.
 
@@ -96,7 +192,7 @@ def misses(numbers, limits):
     return out
 
 
-def _search(recipe, measure, minimize, limits, process, effort, seed):
+def _search(recipe, measure, goal, sign, limits, process, effort, seed):
     """Differential evolution over the ranges of one topology."""
     names = list(recipe.ranges)
     seen, history = {}, []
@@ -122,13 +218,13 @@ def _search(recipe, measure, minimize, limits, process, effort, seed):
                 top["complaints"] = [str(error)]
             return 3.5
         bad = misses(n, limits)
-        if bad or not np.isfinite(n[minimize]):
+        if bad or not np.isfinite(n[goal]):
             far = sum(min(v, 1e6) for v in bad.values())
             rank, rest = 2, far/(1 + far)
-            words = [f"{k} = {n[k]:.4g} misses its limits" for k in bad] or [f"{minimize} is no number"]
+            words = [f"{k} = {n[k]:.4g} misses its limits" for k in bad] or [f"{goal} is no number"]
         else:
             words = r.problems(process)
-            rank, rest = (1 if words else 0), .5 + np.arctan(n[minimize]/scale(n[minimize]))/np.pi
+            rank, rest = (1 if words else 0), .5 + np.arctan(sign*n[goal]/scale(n[goal]))/np.pi
         history.append((values, n, rank == 0))
         if (rank, rest) < top["cost"]:
             top.update(cost=(rank, rest), recipe=r, numbers=n, complaints=words)
@@ -165,7 +261,7 @@ class _Job:
             return _search(Recipe.from_dict(data), *self.more)
 
 
-def optimize(recipe, measure, minimize, limits=None, process=None, effort=1.0, seed=0, map=map):
+def optimize(recipe, measure, minimize=None, limits=None, process=None, effort=1.0, seed=0, map=map, maximize=None):
     """Find the best parameters for every topology of a recipe.
 
     Parameters
@@ -176,7 +272,7 @@ def optimize(recipe, measure, minimize, limits=None, process=None, effort=1.0, s
     measure : callable
         ``measure(recipe)`` returns a dict of numbers.
     minimize : str
-        The number to make small. Return a negative value to make one large.
+        The number to make small.
     limits : dict of str to (float or None, float or None), optional
         Lowest and highest allowed value of other numbers.
     process : Process, optional
@@ -188,6 +284,8 @@ def optimize(recipe, measure, minimize, limits=None, process=None, effort=1.0, s
     map : callable, optional
         For example ``multiprocessing.Pool().map``, to treat the topologies at
         the same time. `measure` must be a function of a module then.
+    maximize : str, optional
+        The number to make large, instead of `minimize`.
 
     Returns
     -------
@@ -196,9 +294,12 @@ def optimize(recipe, measure, minimize, limits=None, process=None, effort=1.0, s
         the best to the worst.
     """
     recipes = [q for r in ([recipe] if isinstance(recipe, Recipe) else recipe) for q in r.topologies()]
-    job = _Job(measure, minimize, dict(limits or {}), process, effort, seed)
+    if (minimize is None) == (maximize is None):
+        raise ValueError("say what to minimize or what to maximize")
+    goal, sign = (minimize, 1) if maximize is None else (maximize, -1)
+    job = _Job(measure, goal, sign, dict(limits or {}), process, effort, seed)
     results = list(map(job, [r.to_dict() for r in recipes]))
-    return sorted(results, key=lambda q: (not q.fulfilled, q.best is None, q.numbers.get(minimize, np.inf)))
+    return sorted(results, key=lambda q: (not q.fulfilled, q.best is None, sign*q.numbers.get(goal, sign*np.inf)))
 
 
 def table(results):

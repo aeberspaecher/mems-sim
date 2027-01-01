@@ -2,7 +2,7 @@
 
 mems-sim führt einen Parametersatz durch die ganze Kette: Layout, Masken, Prozess, FEM, Wandler, Sensor, Yield. Jedes Glied ist einzeln nutzbar und spricht Standardformate. Nach jeder Ausbaustufe gibt es ein fertiges Beispiel mit Notebooks.
 
-**Stand:** Die Stufen 0 bis 6 sind gebaut, siehe [README](../../README.md) und [Notebooks](../../notebooks/README.md). Abweichungen vom ursprünglichen Plan stehen jeweils als Nachtrag dabei.
+**Stand:** Die Stufen 0 bis 7 sind gebaut, siehe [README](../../README.md) und [Notebooks](../../notebooks/README.md). Abweichungen vom ursprünglichen Plan stehen jeweils als Nachtrag dabei.
 
 Inhalt: [Ausbaustufen](#1-ausbaustufen) · [Architektur](#2-architektur) · [Schnittstellen](#3-modular-und-offen-für-andere-tools) · [Elemente](#4-elementbibliothek) · [Prozess](#5-prozessmodell) · [FEM](#6-fem) · [Wandler](#7-wandler) · [Yield](#8-monte-carlo-yield-und-einflussstärken) · [Beispiele](#9-beispiel-designs) · [Lernmaterial](#10-notebooks-und-begleitbüchlein) · [Risiken](#11-risiken)
 
@@ -118,7 +118,7 @@ Die Frage lautet: Wie weit ist ein Bauteil vom Versagen entfernt, und an welcher
 | Festigkeit in den Materialdaten: Streckgrenze für Metalle, Bruchfestigkeit für Silizium, Oxid, Nitrid und AlN, jeweils mit Quelle und Streuung | gebaut (`Material.strength`), sieben Werkstoffe |
 | Sicherheitsabstand je Schicht, mit dem passenden Kriterium | gebaut (`strength.check`) |
 | Bruchwahrscheinlichkeit nach Weibull, als Größe für `yields` | gebaut (`strength.failure_probability`) |
-| Durchschlagen und Knicken unter Last, mit großer Auslenkung | für Platten gebaut (`Plate.large`), für beliebige Körper Stufe 7 |
+| Durchschlagen und Knicken unter Last, mit großer Auslenkung | für Platten gebaut (`Plate.large`), für beliebige Körper seit Stufe 7 (`nonlinear`) |
 
 Das Kriterium hängt vom Werkstoff ab. Metalle fließen, dafür gilt die Vergleichsspannung nach von Mises und die Streckgrenze. Silizium, Oxid und Nitrid brechen bei Raumtemperatur spröde, dort zählt die größte Hauptspannung. Ihre Festigkeit streut stark und hängt von Oberfläche, Ätzung und Größe ab, deshalb gehört sie als Verteilung in die Yield-Rechnung und nicht als fester Grenzwert.
 
@@ -205,6 +205,16 @@ Das Muster von pyoptics wird übernommen: dreistellige Nummern in Lesereihenfolg
 Jedes Notebook beginnt mit einem Bild des Bauteils und zeigt das Ergebnis als Abbildung, wo möglich mit Reglern für die Parameter.
 
 Das **Begleitbüchlein** lohnt sich nach Stufe 4, wenn ein Sensor vollständig durchgerechnet ist. Es erzählt dann dieses eine Bauteil von der Idee bis zum Yield und nutzt die Abbildungen der Notebooks.
+
+> **Nachtrag aus Stufe 7:** Das [Büchlein](../booklet.md) ist da ([PDF](../_static/mems-sim-booklet.pdf)). Es folgt dem kapazitiven Beschleunigungssensor auf elf Seiten und ist wie die Notebooks auf Englisch. Die Abbildungen zieht `scripts/make_booklet.py` direkt aus den Notebooks.
+>
+> **Große Auslenkung und Kontakt** (`nonlinear`): beliebige Körper, auch mit Eigenspannung und Elektroden. Geprüft gegen die Elastica (0,6 %), veröffentlichte Pull-in-Spannungen (1,2 %), die Balkentheorie mit Anschlag (2 %) und die Formeln von Qiu, Lang und Slocum für bistabile Balken (3 % bei der größten Kraft, 12 % bei der Haltekraft). Wände sind eben, starr und reibungsfrei.
+>
+> **Optimierung:** Die Suche `study.optimize()` nimmt mit `study.Robust` auch Yield, Abstand zu den Grenzen oder Streuung als Ziel.
+>
+> **Neue Designs:** bistabiler Balken, elektrostatischer Schalter, Resonator mit ausgeglichener Linienbreite nach US 6,744,174. Ein Mikrofon stand ebenfalls zur Wahl, schied aber aus: Die veröffentlichten Messwerte passen nicht zu den veröffentlichten Maßen.
+>
+> **Korrektur am Balkenmodell:** Gelochte Platten verlieren jetzt Masse, wenn die Linien schmaler werden. Vorher blieb die Platte wie gezeichnet.
 
 ## 11. Risiken
 

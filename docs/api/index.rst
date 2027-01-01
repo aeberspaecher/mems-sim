@@ -36,6 +36,7 @@ Mechanics
    mems_sim.geometry
    mems_sim.mesh
    mems_sim.fem
+   mems_sim.nonlinear
    mems_sim.frames
    mems_sim.plates
    mems_sim.strength

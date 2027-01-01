@@ -50,7 +50,7 @@ notebooks/016_piezoelectric_mirror_with_torsion_bars
 
 ## 1xx Mechanics
 
-Springs, modes, residual stress, plates and strength, with fast models and three-dimensional finite elements side by side.
+Springs, modes, residual stress, plates, strength, large deflection and contact, with fast models and three-dimensional finite elements side by side.
 
 ### Springs and modes (100–101)
 
@@ -79,6 +79,13 @@ When a part yields, breaks or buckles.
 - {doc}`131 Fracture probability <notebooks/131_fracture_probability>`
 - {doc}`132 Buckling and large deflection <notebooks/132_buckling_and_large_deflection>`
 
+### Large deflection and contact (140–141)
+
+What happens when a part turns, stretches, snaps or touches.
+
+- {doc}`140 Large deflection <notebooks/140_large_deflection_and_snap_through>`
+- {doc}`141 Contact and stiction <notebooks/141_contact_and_stiction>`
+
 ```{toctree}
 :hidden:
 :caption: 1xx Mechanics
@@ -90,6 +97,8 @@ notebooks/120_plates_and_membranes
 notebooks/130_stress_and_strength
 notebooks/131_fracture_probability
 notebooks/132_buckling_and_large_deflection
+notebooks/140_large_deflection_and_snap_through
+notebooks/141_contact_and_stiction
 ```
 
 ## 2xx Process and masks
@@ -182,6 +191,13 @@ Monte Carlo, lots and wafers, fast models for slow simulations, and the ranking 
 - {doc}`402 Surrogate models <notebooks/402_surrogate_models>`
 - {doc}`403 Influences with interactions <notebooks/403_influences_with_interactions>`
 
+### Design for yield (410–411)
+
+The search of the design study with the scatter of the process as its goal.
+
+- {doc}`410 Design against line width <notebooks/410_design_against_line_width>`
+- {doc}`411 Accelerometer for the best yield <notebooks/411_accelerometer_for_the_best_yield>`
+
 ```{toctree}
 :hidden:
 :caption: 4xx Variation and yield
@@ -190,19 +206,22 @@ notebooks/400_process_scatter_influences
 notebooks/401_wafer_maps_correlated_scatter
 notebooks/402_surrogate_models
 notebooks/403_influences_with_interactions
+notebooks/410_design_against_line_width
+notebooks/411_accelerometer_for_the_best_yield
 ```
 
 ## 5xx Devices
 
-Complete sensors and a mirror.
+Complete sensors, a mirror and switches.
 
-### Acceleration (500–502)
+### Acceleration (500–503)
 
-A capacitive sensor, its circuit and its yield.
+A capacitive sensor, its circuit, its yield and a fall.
 
 - {doc}`500 Capacitive accelerometer <notebooks/500_capacitive_accelerometer>`
 - {doc}`501 Accelerometer with readout circuit <notebooks/501_accelerometer_with_readout_circuit>`
 - {doc}`502 Yield of the accelerometer <notebooks/502_yield_of_the_accelerometer>`
+- {doc}`503 Shock and stops <notebooks/503_shock_and_stops>`
 
 ### Pressure (510–511)
 
@@ -224,6 +243,13 @@ A vibrating mass feels the Coriolis force, and every flaw of its springs.
 - {doc}`530 Decoupled gyroscope <notebooks/530_decoupled_gyroscope>`
 - {doc}`531 Quadrature error <notebooks/531_quadrature_error>`
 
+### Switches (540–541)
+
+Devices that jump on purpose.
+
+- {doc}`540 Bistable beam <notebooks/540_bistable_beam>`
+- {doc}`541 Electrostatic switch <notebooks/541_electrostatic_switch>`
+
 ```{toctree}
 :hidden:
 :caption: 5xx Devices
@@ -231,11 +257,14 @@ A vibrating mass feels the Coriolis force, and every flaw of its springs.
 notebooks/500_capacitive_accelerometer
 notebooks/501_accelerometer_with_readout_circuit
 notebooks/502_yield_of_the_accelerometer
+notebooks/503_shock_and_stops
 notebooks/510_piezoresistive_pressure_sensor
 notebooks/511_burst_pressure
 notebooks/520_piezoelectric_mirror
 notebooks/530_decoupled_gyroscope
 notebooks/531_quadrature_error
+notebooks/540_bistable_beam
+notebooks/541_electrostatic_switch
 ```
 
 ## Running the notebooks

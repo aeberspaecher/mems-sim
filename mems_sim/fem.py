@@ -11,7 +11,8 @@ tetrahedra, through scikit-fem) on a `mesh.Mesh` and solves
   buckles,
 - `stress()`: stresses at the nodes.
 
-The theory is linear: small strains and rotations, no contact. Residual
+The theory is linear: small strains and rotations, no contact; `nonlinear`
+takes the same model further. Residual
 stress enters in two steps, as in any commercial code: a static solution
 gives the stress that remains after the release, and this stress adds the
 geometric stiffness to the modes.
@@ -90,6 +91,10 @@ class ElasticModel:
         The mesh; its `fixed` nodes do not move.
     fixed : ndarray of int or bool, optional
         Other fixed nodes instead.
+    mirror : dict of str to float, optional
+        Planes of symmetry, such as ``{"x": 0.0}`` for a mesh of one half: nodes
+        there do not move across the plane. Loads, mass and capacitance are then
+        those of the meshed part, and only symmetric modes appear.
 
     Attributes
     ----------
@@ -103,7 +108,7 @@ class ElasticModel:
         Degrees of freedom that move.
     """
 
-    def __init__(self, mesh, fixed=None):
+    def __init__(self, mesh, fixed=None, mirror=None):
         self.mesh = mesh
         brick = mesh.cells.shape[1] == 8
         if brick:
@@ -129,11 +134,16 @@ class ElasticModel:
         self._group = None
         if brick:
             p = mesh.points[mesh.cells]
-            key = np.c_[np.round(p[:, 6] - p[:, 0], 6), mesh.body]
+            key = np.c_[np.round(p[:, 1:] - p[:, :1], 6).reshape(len(p), -1), mesh.body]
             _, self._group, self._inverse = np.unique(key, axis=0, return_index=True, return_inverse=True)
             self._inverse = self._inverse.ravel()
         self._assemble()
         self._set_fixed(mesh.fixed if fixed is None else fixed)
+        for axis, at in (mirror or {}).items():
+            on = np.nonzero(np.abs(self.nodes[:, AXES[axis]] - at) < 1e-6)[0]
+            if not len(on):
+                raise ValueError(f"the mesh has no nodes at {axis} = {at}")
+            self.free = np.setdiff1d(self.free, 3*on + AXES[axis])
         self._lu = None
 
     # ------------------------------------------------------------ set up
@@ -384,22 +394,24 @@ class ElasticModel:
             xx, yy, zz, yz, xz, xy [MPa].
         """
         c = self.mesh.cells
-        k = c.shape[1]
         nv = len(self.mesh.points)
         out, count = np.zeros((nv, 6)), np.zeros(nv)
         # a linear fit over each element carries the stress to its corners
         for e in self._chunks(len(c)):
             s = self._stress_q(u, e, residual)
-            x = np.moveaxis(self._xq[:, e], 0, -1)
-            mid = x.mean(1, keepdims=True)
-            x, p = x - mid, self.mesh.points[c[e]] - mid
-            A = np.einsum("eqi,eqj->eij", x, x)
-            slope = np.linalg.solve(A, np.einsum("eqi,eqa->eia", x, s))
-            at = s.mean(1)[:, None] + np.einsum("eki,eia->eka", p, slope)
-            np.add.at(out, c[e], at)
-            np.add.at(count, c[e], 1)
-        assert k in (4, 8)
+            self._to_corners(e, s, out, count)
         return out/count[:, None]
+
+    def _to_corners(self, e, s, out, count):
+        """Carry stresses at the quadrature points to the corners and add them up."""
+        c = self.mesh.cells[e]
+        x = np.moveaxis(self._xq[:, e], 0, -1)
+        mid = x.mean(1, keepdims=True)
+        x, p = x - mid, self.mesh.points[c] - mid
+        A = np.einsum("eqi,eqj->eij", x, x)
+        slope = np.linalg.solve(A, np.einsum("eqi,eqa->eia", x, s))
+        np.add.at(out, c, s.mean(1)[:, None] + np.einsum("eki,eia->eka", p, slope))
+        np.add.at(count, c, 1)
 
     def residual_state(self):
         """Deformation and stress after release.

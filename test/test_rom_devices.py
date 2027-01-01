@@ -179,3 +179,61 @@ def test_influences_and_monte_carlo():
     sigma = np.sqrt(sum((q.slope*q.sigma)**2 for q in rows))
     v = scatter.monte_carlo(f, PDK, 300)
     assert v.std() == pytest.approx(sigma, rel=.15)
+
+
+# ---------------------------------------------------------------- cubic spring, stops
+def test_cubic_spring():
+    m = ReducedModel(1e-9, 1.0, 1e-7, cubic=.5)
+    # free vibration in time, almost without damping, against the first harmonic
+    t = np.linspace(0, 20/m.frequency, 40001)
+    x, _ = ReducedModel(1e-9, 1.0, 1e-10, cubic=.5).transient(t, x0=.6)
+    up = t[1:][(x[:-1] < 0) & (x[1:] >= 0)]
+    assert 1/np.diff(up)[:3].mean() == pytest.approx(m.backbone(.6), rel=2e-3)
+    # at rest
+    F = 2.0
+    y = m.equilibrium(F/(1e-9*G))
+    assert y + .5*y**3 == pytest.approx(F, rel=1e-6)
+    e = ReducedModel(1e-9, 1.0, 1e-7, {"p": es.ParallelPlate(1e4, 2, 1)}, cubic=.5)
+    step = 1e-4/(1e-9*G)
+    move = e.equilibrium(step, p=3.0) - e.equilibrium(-step, p=3.0)
+    assert e.biased(p=3.0).stiffness == pytest.approx(2e-4/move, rel=1e-4)
+    # three amplitudes above the resonance, one below; each satisfies the balance of forces
+    for f, n in ((.9, 1), (1.15, 3)):
+        a = m.amplitudes(f*m.frequency, .02)
+        assert len(a) == n
+        w = 2*np.pi*f*m.frequency
+        assert np.allclose(a*np.hypot(1 - 1e-9*w**2 + .375*a**2, 1e-7*w), .02, rtol=1e-6)
+
+
+def test_ngspice_knows_the_cubic_spring(tmp_path):
+    m = ReducedModel(1e-9, 1.0, 6e-6, {"p": es.ParallelPlate(1e4, 2, 1)}, cubic=.8)
+    m.to_spice(tmp_path/"s.sub")
+    (tmp_path/"s.cir").write_text(f"""test
+.include {tmp_path}/s.sub
+Xs acc x 0 p sensor
+Va acc 0 PWL(0 0 1m 80)
+Vp p 0 2
+.tran 2u 2m
+.control
+run
+wrdata {tmp_path}/out.txt v(x)
+.endc
+.end
+""")
+    r = subprocess.run(["ngspice", "-b", str(tmp_path/"s.cir")], capture_output=True, text=True)
+    assert (tmp_path/"out.txt").exists(), r.stdout + r.stderr
+    assert np.loadtxt(tmp_path/"out.txt")[-1, 1] == pytest.approx(m.equilibrium(80, p=2.0), rel=1e-3)
+
+
+def test_bounce():
+    m = ReducedModel(1e-9, 1.0, 0.0)
+    t = np.linspace(0, 2/m.frequency, 20001)
+    a = 3/(1e-9*G)                                                # a force of 3 µN
+    x, v = m.transient(t, acceleration=a, stop=(-1, 1))
+    assert np.isnan(x[-1])
+    hit = np.nonzero(np.isfinite(x))[0][-1]
+    assert v[hit] == pytest.approx(np.sqrt((2*3*1 - 1)/1e-9), rel=1e-2)             # energy
+    x, v = m.transient(t, acceleration=a, stop=(-1, 1), bounce=.5)
+    assert np.isfinite(x).all() and x.max() <= 1 + 1e-9
+    assert v[hit + 2:].min() == pytest.approx(-.5*v[hit], rel=2e-2)
+    assert x[-1] == pytest.approx(1)                              # rests on the stop

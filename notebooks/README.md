@@ -19,6 +19,7 @@ last digit the place in the chapter. The parts and chapters are listed in
   - Residual stress: [110 residual stress and buckling](110_residual_stress_buckling.ipynb)
   - Plates: [120 plates and membranes](120_plates_and_membranes.ipynb)
   - Strength and stability: [130 stress and strength](130_stress_and_strength.ipynb), [131 fracture probability](131_fracture_probability.ipynb), [132 buckling and large deflection](132_buckling_and_large_deflection.ipynb)
+  - Large deflection and contact: [140 large deflection](140_large_deflection_and_snap_through.ipynb), [141 contact and stiction](141_contact_and_stiction.ipynb)
 - **2xx Process and masks** (200–299)
   - Making structures: [200 process and cross sections](200_process_and_cross_sections.ipynb), [201 design rules and mask sets](201_design_rules_and_mask_sets.ipynb), [202 deep etching of SOI](202_deep_etching_of_soi.ipynb)
   - Measuring the process: [210 test structures for stress](210_test_structures_for_stress.ipynb)
@@ -30,11 +31,13 @@ last digit the place in the chapter. The parts and chapters are listed in
   - Equivalent circuits: [340 parasitics from the layout](340_parasitics_from_the_layout.ipynb), [341 equivalent circuits in SPICE](341_equivalent_circuits_in_spice.ipynb)
 - **4xx Variation and yield** (400–499)
   - Scatter and influences: [400 process scatter and influences](400_process_scatter_influences.ipynb), [401 wafer maps and correlated scatter](401_wafer_maps_correlated_scatter.ipynb), [402 surrogate models](402_surrogate_models.ipynb), [403 influences with interactions](403_influences_with_interactions.ipynb)
+  - Design for yield: [410 design against line width](410_design_against_line_width.ipynb), [411 accelerometer for the best yield](411_accelerometer_for_the_best_yield.ipynb)
 - **5xx Devices** (500–599)
-  - Acceleration: [500 capacitive accelerometer](500_capacitive_accelerometer.ipynb), [501 accelerometer with readout circuit](501_accelerometer_with_readout_circuit.ipynb), [502 yield of the accelerometer](502_yield_of_the_accelerometer.ipynb)
+  - Acceleration: [500 capacitive accelerometer](500_capacitive_accelerometer.ipynb), [501 accelerometer with readout circuit](501_accelerometer_with_readout_circuit.ipynb), [502 yield of the accelerometer](502_yield_of_the_accelerometer.ipynb), [503 shock and stops](503_shock_and_stops.ipynb)
   - Pressure: [510 piezoresistive pressure sensor](510_piezoresistive_pressure_sensor.ipynb), [511 burst pressure](511_burst_pressure.ipynb)
   - Mirrors: [520 piezoelectric mirror](520_piezoelectric_mirror.ipynb)
   - Rate of rotation: [530 decoupled gyroscope](530_decoupled_gyroscope.ipynb), [531 quadrature error](531_quadrature_error.ipynb)
+  - Switches: [540 bistable beam](540_bistable_beam.ipynb), [541 electrostatic switch](541_electrostatic_switch.ipynb)
 <!-- toc:overview-end -->
 
 ## All notebooks
@@ -66,6 +69,8 @@ last digit the place in the chapter. The parts and chapters are listed in
 | [130 stress and strength](130_stress_and_strength.ipynb) | `strength`, `fem`, `layout` | principal stresses against Mohr's circle, safety margin per film, corners, stress at holes |
 | [131 fracture probability](131_fracture_probability.ipynb) | `strength`, `materials` | weakest link, size effect, prediction of published tests |
 | [132 buckling and large deflection](132_buckling_and_large_deflection.ipynb) | `plates` | von Kármán plates against Levy and by hand, critical stress, shape after buckling |
+| [140 large deflection](140_large_deflection_and_snap_through.ipynb) | `nonlinear`, `rom`, `devices` | elastica; a beam that must stretch; resonance that leans over; a curved beam that snaps, all against formulas |
+| [141 contact and stiction](141_contact_and_stiction.ipynb) | `nonlinear` | beam on a stop, beam lying on the wafer, adhesion from measured free lengths, longest beam that frees itself |
 
 ### 2xx Process and masks
 
@@ -96,6 +101,8 @@ last digit the place in the chapter. The parts and chapters are listed in
 | [401 wafer maps and correlated scatter](401_wafer_maps_correlated_scatter.ipynb) | `variation`, `yields`, `masks` | lots, wafers and chips; wafer maps; why an interval needs lots |
 | [402 surrogate models](402_surrogate_models.ipynb) | `surrogate`, `variation`, `fem` | 30 finite element runs for 100 000 chips, the error, where it fails, runs from other programs |
 | [403 influences with interactions](403_influences_with_interactions.ipynb) | `surrogate`, `yields` | Sobol indices, a known test, correlated variables, from influence to measure |
+| [410 design against line width](410_design_against_line_width.ipynb) | `study`, `recipe`, `variation` | a lattice that loses mass as its springs lose stiffness, rule by hand, search for the smallest scatter, what it costs |
+| [411 accelerometer for the best yield](411_accelerometer_for_the_best_yield.ipynb) | `study`, `surrogate`, `yields` | yield as the goal of the search, where the reserve goes, check with a surrogate |
 
 ### 5xx Devices
 
@@ -104,11 +111,14 @@ last digit the place in the chapter. The parts and chapters are listed in
 | [500 capacitive accelerometer](500_capacitive_accelerometer.ipynb) | `devices`, `rom`, `fem`, `scatter` | a complete sensor in the style of US 5,345,824 |
 | [501 accelerometer with readout circuit](501_accelerometer_with_readout_circuit.ipynb) | `rom` | the sensor in a half bridge, solved by ngspice |
 | [502 yield of the accelerometer](502_yield_of_the_accelerometer.ipynb) | `variation`, `surrogate`, `yields`, `devices` | specification, yield of 750 wafers, causes of loss, better process or better design |
+| [503 shock and stops](503_shock_and_stops.ipynb) | `rom`, `devices`, `strength` | shock response spectrum, stops that bounce, landing speed, stress, does it let go again |
 | [510 piezoresistive pressure sensor](510_piezoresistive_pressure_sensor.ipynb) | `devices`, `plates`, `piezoresistive`, `yields` | masks, stress, output by hand and in three dimensions, tolerances |
 | [511 burst pressure](511_burst_pressure.ipynb) | `plates`, `strength`, `surrogate` | measured membranes, signal against strength, risk as part of the yield |
 | [520 piezoelectric mirror](520_piezoelectric_mirror.ipynb) | `devices`, `piezo`, `frames` | a published mirror, two coupled masses by hand, resonance, steering |
 | [530 decoupled gyroscope](530_decoupled_gyroscope.ipynb) | `devices`, `gyro` | modes in motion, two coupled oscillators by hand, bandwidth, noise against a published value, from motion to rate |
 | [531 quadrature error](531_quadrature_error.ipynb) | `gyro`, `frames`, `fem` | L springs by hand, 24 measured sensors, every spring of the gyroscope, equal legs, yield, turned crystal |
+| [540 bistable beam](540_bistable_beam.ipynb) | `devices`, `nonlinear`, `strength` | two stable positions, energy, when a beam is bistable, stress, scatter of the etch |
+| [541 electrostatic switch](541_electrostatic_switch.ipynb) | `devices`, `nonlinear`, `variation` | pull-in against published values, closing, landing and release, energy method by hand, scatter |
 <!-- toc:table-end -->
 
 ## Running the notebooks

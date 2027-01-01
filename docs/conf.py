@@ -11,6 +11,7 @@ are copied into docs/notebooks/ on every build.
 """
 
 import shutil
+import sys
 from importlib.metadata import version as _version
 from pathlib import Path
 
@@ -21,6 +22,12 @@ ROOT = DOCS.parent
 _nb_target = DOCS/"notebooks"
 shutil.rmtree(_nb_target, ignore_errors=True)
 shutil.copytree(ROOT/"notebooks", _nb_target, ignore=shutil.ignore_patterns(".ipynb_checkpoints", "README.md"))
+
+# The booklet takes its figures out of the notebooks.
+sys.path.insert(0, str(ROOT/"scripts"))
+from make_booklet import write_figures  # noqa: E402
+
+write_figures()
 
 
 project = "mems-sim"
@@ -68,6 +75,7 @@ myst_heading_anchors = 3
 suppress_warnings = ["myst.header"]
 
 html_theme = "furo"
+html_static_path = ["_static"]
 html_title = f"mems-sim {release}"
 html_theme_options = {
     "source_repository": "https://github.com/aeberspaecher/mems-sim",

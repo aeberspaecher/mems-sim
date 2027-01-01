@@ -50,3 +50,13 @@ def test_indexes_up_to_date():
     result = subprocess.run([sys.executable, str(ROOT/"scripts"/"make_notebook_index.py"), "--check"],
                             capture_output=True, text=True)
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_booklet_finds_its_figures():
+    """Every figure that the booklet names is an output of its notebook."""
+    import sys
+    sys.path.insert(0, str(ROOT/"scripts"))
+    from make_booklet import pictures, wanted
+    assert len(wanted()) >= 15
+    for number, k in wanted():
+        assert len(pictures(number)) > k, f"notebook {number} has no picture {k}"

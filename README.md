@@ -103,13 +103,22 @@ and [015 (design study)](notebooks/015_design_study.ipynb).
 
 ![One text file, four springs: straight, folded, L-shaped and the flexure](docs/images/recipe.png)
 
+The same search can take the scatter of the process as its goal: the best yield, or the smallest spread. And where structures turn, stretch,
+snap or touch, `nonlinear` follows them:
+
+![Curved beam that snaps through, switch that lands on its contact, resonator that forgives the line width](docs/images/nonlinear.png)
+
+See notebooks [140 (large deflection)](notebooks/140_large_deflection_and_snap_through.ipynb), [141 (contact and stiction)](notebooks/141_contact_and_stiction.ipynb),
+[410 (design against line width)](notebooks/410_design_against_line_width.ipynb), [411 (accelerometer for the best yield)](notebooks/411_accelerometer_for_the_best_yield.ipynb)
+and [541 (electrostatic switch)](notebooks/541_electrostatic_switch.ipynb).
+
 ## Modules
 
 | | Modules | What they do |
 |---|---|---|
-| Design | `layout`, `elements`, `devices`, `recipe`, `study` | polygons on named layers, GDSII and OASIS; springs, combs, plates, anchors, marks; complete devices and test structures; devices of your own from named parts in Python or YAML; the best arrangement and sizes |
+| Design | `layout`, `elements`, `devices`, `recipe`, `study` | polygons on named layers, GDSII and OASIS; springs, combs, plates, anchors, marks; complete devices and test structures; devices of your own from named parts in Python or YAML; the best arrangement and sizes, also for the best yield |
 | Making | `process`, `drc`, `masks` | deposit, etch, release, tolerances; design rules; wafer, alignment marks, one file per mask |
-| Mechanics | `geometry`, `mesh`, `fem`, `frames`, `plates`, `strength`, `materials` | solids and STEP; bricks and tetrahedra; deflection, stress, residual stress, modes, buckling; fast beam model; plates and stacks of films, also with large deflection; principal stress, safety margin, probability of fracture |
+| Mechanics | `geometry`, `mesh`, `fem`, `nonlinear`, `frames`, `plates`, `strength`, `materials` | solids and STEP; bricks and tetrahedra; deflection, stress, residual stress, modes, buckling; large deflection, snap-through, contact, pull-in of flexible parts; fast beam model; plates and stacks of films, also with large deflection; principal stress, safety margin, probability of fracture |
 | Transducers | `electrostatics`, `piezoresistive`, `piezo`, `damping`, `rom`, `gyro`, `circuit` | capacitance and force, field solution, pull-in; resistors and bridge; coupled finite elements for piezoelectric films; gas films and noise; reduced model in time and frequency; Coriolis force, quadrature and noise of rate sensors; conductors, parasitics and equivalent circuits from the masks |
 | Yield | `scatter`, `variation`, `surrogate`, `yields` | quick Monte Carlo; lots, wafers and correlations; fast models from a few runs; influences with interactions; yield with confidence limits |
 | Exchange | `calculix`, `plot` | CalculiX as a second solver; figures |
@@ -134,8 +143,11 @@ only numpy, scipy, gdstk and scikit-fem, all under permissive licenses.
 
 Start with the notebook
 [000 from parameters to a device](notebooks/000_from_parameters_to_a_device.ipynb),
-or pick one from the [list of 40 notebooks](notebooks/README.md). They are
+or pick one from the [list of 47 notebooks](notebooks/README.md). They are
 stored with their figures.
+
+The [booklet](https://aeberspaecher.github.io/mems-sim/booklet.html) ([PDF, 11 pages](docs/_static/mems-sim-booklet.pdf)) tells the story of one accelerometer from the
+idea to the yield, with few formulas and many figures.
 
 ## How far to trust it
 
@@ -148,6 +160,11 @@ stored with their figures.
 | plates | Timoshenko's series, clamped and hinged square | within 0.1 % with 16 elements per side |
 | plates with large deflection | table of Levy (NACA 1942), up to 1.8 thicknesses | within 0.6 % |
 | buckling of plates | Timoshenko and Gere | within 0.1 % |
+| large deflection of a cantilever | elastica, Bisshopp and Drucker 1945, up to 0.8 of the length | within 0.6 % |
+| bistable curved beam | formulas of Qiu et al. 2004, who measured such beams | largest force 3 % above, holding force 12 % below |
+| pull-in of fixed beams, with stress | published three-dimensional results, five beams | within 1.2 % |
+| contact | beam theory: beam on a stop, beam lying on the wafer | within 2 % |
+| stiction | adhesion from a measured free length (de Boer and Michalske 1999), 11.6 mJ/m² | 11.1 mJ/m² |
 | stress at a hole | fit of Heywood, five sizes | within 2 % |
 | fracture, size effect | silicon carbide bars with two kinds of holes (NASA) | 11 and 7 % too low |
 | burst pressure of a silicon membrane | 7.8 bar with round, 3.2 bar with sharp edge (Ngo et al. 2008) | 1.1 bar with strengths from bending tests |
@@ -177,7 +194,7 @@ by 40 nm/V, against 29 measured.
 The springs of the METU gyroscope are published without lengths and shape. The size of
 the quadrature is therefore checked, not its exact value.
 
-Limits: linear mechanics (large deflection only for plates, no contact), no fatigue, strengths of other processes than yours, electrostatics in
+Limits: large deflection for elastic material only, contact only with flat rigid walls and without friction, no adhesion inside a simulation, no fatigue, strengths of other processes than yours, electrostatics in
 two dimensions, parasitics that do not change with the motion, rigid plates in the beam model. The process descriptions are
 generic. Film data come from a published handbook of 2001 where the file says
 so; the other numbers are assumptions, and so is the division of the scatter
@@ -187,10 +204,11 @@ real masks.
 
 ## Plan
 
-Stages 0 to 6 of the [concept (in German)](docs/konzept/README.md) are built:
+Stages 0 to 7 of the [concept (in German)](docs/konzept/README.md) are built:
 foundation, mechanics, process and masks, electrostatics, yield, piezoresistive
-and piezoelectric devices, strength and stability, gyroscopes. Next come the
-advanced topics (7).
+and piezoelectric devices, strength and stability, gyroscopes, and the advanced topics:
+large deflection, contact, optimization for yield, more devices and the booklet.
+Planned formats that do not exist yet: Verilog-A and FMU.
 
 ## License
 

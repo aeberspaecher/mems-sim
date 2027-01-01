@@ -1,0 +1,34 @@
+# A resonator whose frequency hardly depends on the line width, after US 6,744,174 (Liu, Paden, Turner 2001):
+# lines that come out too narrow soften the springs, and the perforated plate loses the matching mass.
+# Thick polysilicon of 10 µm. 'vary' gives the ranges for a study.
+name: compensated_resonator
+films:
+  poly1: {thickness: 10}
+parameters:
+  cells: 14                 # openings along each side of the plate
+  hole: 14                  # their size
+  wall: 2                   # the lines between them
+  W: cells*(hole + wall) + wall
+  L: 260                    # length of the springs
+  w: 6                      # their width
+vary:
+  cells: [6, 24, 1]
+  hole: [4, 30]
+  wall: [2, 8]
+  L: [120, 450, 1]
+  w: [2, 9]
+steps:
+  - plate: mass
+    size: [W, W]
+    hole: hole
+    pitch: hole + wall
+
+  - path: arm
+    at: [mass.top, mass.bottom]
+    shift: [w/2 - W/2, W/2 - w/2]
+    route: [L, outward, 3*w, back, L]
+    width: w
+    cross_width: 2*w
+
+  - anchor: foot
+    at: arm.end

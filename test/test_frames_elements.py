@@ -136,3 +136,15 @@ def test_holes_keep_their_margin():
     h = el.holes(100, 50, 4, 20, margin=10)
     P = np.concatenate(h)
     assert P[:, 0].max() <= 40 and P[:, 1].max() <= 15
+
+
+def test_plate_loses_mass_at_its_edges():
+    """Narrower lines take the same area from a perforated plate as an inward offset of the polygons."""
+    from mems_sim import devices
+    from mems_sim.layout import area, offset
+    d = devices.FoldedBeamResonator(pads=False)
+    loss = .2
+    f0, f1 = (d.element.frame(2.0, "polySi", width_loss=q) for q in (0.0, loss))
+    for a, b, (poly, _) in zip(f0._plates, f1._plates, d.element.plates):
+        rho = materials.get("polySi").rho
+        assert a[2] - b[2] == pytest.approx(rho*2*(area(poly) - area(offset(poly, -loss/2))), rel=1e-6)
