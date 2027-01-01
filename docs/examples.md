@@ -1,0 +1,153 @@
+# Examples
+
+The example notebooks explain the physics and show the modules at work, and
+compare the numerics with formulas, other programs or measurements wherever
+there are any. They are shown here with their stored outputs;
+to run them yourself, see [Running the notebooks](#running-the-notebooks).
+
+The notebooks are numbered in reading order: the hundreds digit is the
+part, the tens digit the chapter, the last digit the place in the chapter.
+
+## 0xx Start here
+
+One device from its parameters to the response, the units and materials, and the files that connect mems-sim with other tools.
+
+### Orientation (000–002)
+
+Read the first notebook for the big picture.
+
+- {doc}`000 From parameters to a device <notebooks/000_from_parameters_to_a_device>`
+- {doc}`001 Units, scaling and materials <notebooks/001_units_scaling_materials>`
+- {doc}`002 Files for other tools <notebooks/002_files_for_other_tools>`
+
+```{toctree}
+:hidden:
+:caption: 0xx Start here
+
+notebooks/000_from_parameters_to_a_device
+notebooks/001_units_scaling_materials
+notebooks/002_files_for_other_tools
+```
+
+## 1xx Mechanics
+
+Springs, modes and residual stress, with a fast beam model and three-dimensional finite elements side by side.
+
+### Springs and modes (100–101)
+
+From a single cantilever to a complete resonator.
+
+- {doc}`100 Beams and springs <notebooks/100_beams_and_springs>`
+- {doc}`101 Folded-beam resonator <notebooks/101_folded_beam_resonator>`
+
+### Residual stress (110)
+
+What the stress of a film does after the release.
+
+- {doc}`110 Residual stress and buckling <notebooks/110_residual_stress_buckling>`
+
+```{toctree}
+:hidden:
+:caption: 1xx Mechanics
+
+notebooks/100_beams_and_springs
+notebooks/101_folded_beam_resonator
+notebooks/110_residual_stress_buckling
+```
+
+## 2xx Process and masks
+
+From drawn polygons to a built structure and to the files for the mask shop.
+
+### Making structures (200–202)
+
+Film stacks, design rules, mask sets and deep etching.
+
+- {doc}`200 Process and cross sections <notebooks/200_process_and_cross_sections>`
+- {doc}`201 Design rules and mask sets <notebooks/201_design_rules_and_mask_sets>`
+- {doc}`202 Deep etching of SOI <notebooks/202_deep_etching_of_soi>`
+
+### Measuring the process (210)
+
+Structures that make the residual stress visible.
+
+- {doc}`210 Test structures for stress <notebooks/210_test_structures_for_stress>`
+
+```{toctree}
+:hidden:
+:caption: 2xx Process and masks
+
+notebooks/200_process_and_cross_sections
+notebooks/201_design_rules_and_mask_sets
+notebooks/202_deep_etching_of_soi
+notebooks/210_test_structures_for_stress
+```
+
+## 3xx Transducers
+
+Electrostatic forces and capacitances, and the gas that damps the motion.
+
+### Electrostatics (300–301)
+
+Closing gaps and sliding combs.
+
+- {doc}`300 Parallel plate and pull-in <notebooks/300_parallel_plate_and_pull_in>`
+- {doc}`301 Comb drive <notebooks/301_comb_drive>`
+
+### Damping and noise (310)
+
+Gas films, compared with measurements.
+
+- {doc}`310 Damping and thermal noise <notebooks/310_damping_and_thermal_noise>`
+
+```{toctree}
+:hidden:
+:caption: 3xx Transducers
+
+notebooks/300_parallel_plate_and_pull_in
+notebooks/301_comb_drive
+notebooks/310_damping_and_thermal_noise
+```
+
+## 4xx Variation and yield
+
+How the tolerances of the process spread a device. This part grows with stage 4 of the project.
+
+### Scatter (400)
+
+Monte Carlo and the ranking of influences.
+
+- {doc}`400 Process scatter and influences <notebooks/400_process_scatter_influences>`
+
+```{toctree}
+:hidden:
+:caption: 4xx Variation and yield
+
+notebooks/400_process_scatter_influences
+```
+
+## 5xx Devices
+
+Complete sensors.
+
+### Acceleration (500–501)
+
+A capacitive sensor and its circuit.
+
+- {doc}`500 Capacitive accelerometer <notebooks/500_capacitive_accelerometer>`
+- {doc}`501 Accelerometer with readout circuit <notebooks/501_accelerometer_with_readout_circuit>`
+
+```{toctree}
+:hidden:
+:caption: 5xx Devices
+
+notebooks/500_capacitive_accelerometer
+notebooks/501_accelerometer_with_readout_circuit
+```
+
+## Running the notebooks
+
+```{include} ../notebooks/README.md
+:start-after: <!-- docs:running-start -->
+:end-before: <!-- docs:running-end -->
+```

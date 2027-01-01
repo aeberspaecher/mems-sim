@@ -1,0 +1,18 @@
+{
+ "000": "from parameters to a device",
+ "001": "units, scaling and materials",
+ "002": "files for other tools",
+ "100": "beams and springs",
+ "101": "folded-beam resonator",
+ "110": "residual stress and buckling",
+ "200": "process and cross sections",
+ "201": "design rules and mask sets",
+ "202": "deep etching of SOI",
+ "210": "test structures for stress",
+ "300": "parallel plate and pull-in",
+ "301": "comb drive",
+ "310": "damping and thermal noise",
+ "400": "process scatter and influences",
+ "500": "capacitive accelerometer",
+ "501": "accelerometer with readout circuit"
+}

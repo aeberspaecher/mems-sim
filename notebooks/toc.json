@@ -1,0 +1,116 @@
+{
+ "parts": [
+  {
+   "number": "0",
+   "title": "Start here",
+   "intro": "One device from its parameters to the response, the units and materials, and the files that connect mems-sim with other tools.",
+   "chapters": [
+    {
+     "title": "Orientation",
+     "intro": "Read the first notebook for the big picture.",
+     "notebooks": [
+      "000_from_parameters_to_a_device",
+      "001_units_scaling_materials",
+      "002_files_for_other_tools"
+     ]
+    }
+   ]
+  },
+  {
+   "number": "1",
+   "title": "Mechanics",
+   "intro": "Springs, modes and residual stress, with a fast beam model and three-dimensional finite elements side by side.",
+   "chapters": [
+    {
+     "title": "Springs and modes",
+     "intro": "From a single cantilever to a complete resonator.",
+     "notebooks": [
+      "100_beams_and_springs",
+      "101_folded_beam_resonator"
+     ]
+    },
+    {
+     "title": "Residual stress",
+     "intro": "What the stress of a film does after the release.",
+     "notebooks": [
+      "110_residual_stress_buckling"
+     ]
+    }
+   ]
+  },
+  {
+   "number": "2",
+   "title": "Process and masks",
+   "intro": "From drawn polygons to a built structure and to the files for the mask shop.",
+   "chapters": [
+    {
+     "title": "Making structures",
+     "intro": "Film stacks, design rules, mask sets and deep etching.",
+     "notebooks": [
+      "200_process_and_cross_sections",
+      "201_design_rules_and_mask_sets",
+      "202_deep_etching_of_soi"
+     ]
+    },
+    {
+     "title": "Measuring the process",
+     "intro": "Structures that make the residual stress visible.",
+     "notebooks": [
+      "210_test_structures_for_stress"
+     ]
+    }
+   ]
+  },
+  {
+   "number": "3",
+   "title": "Transducers",
+   "intro": "Electrostatic forces and capacitances, and the gas that damps the motion.",
+   "chapters": [
+    {
+     "title": "Electrostatics",
+     "intro": "Closing gaps and sliding combs.",
+     "notebooks": [
+      "300_parallel_plate_and_pull_in",
+      "301_comb_drive"
+     ]
+    },
+    {
+     "title": "Damping and noise",
+     "intro": "Gas films, compared with measurements.",
+     "notebooks": [
+      "310_damping_and_thermal_noise"
+     ]
+    }
+   ]
+  },
+  {
+   "number": "4",
+   "title": "Variation and yield",
+   "intro": "How the tolerances of the process spread a device. This part grows with stage 4 of the project.",
+   "chapters": [
+    {
+     "title": "Scatter",
+     "intro": "Monte Carlo and the ranking of influences.",
+     "notebooks": [
+      "400_process_scatter_influences"
+     ]
+    }
+   ]
+  },
+  {
+   "number": "5",
+   "title": "Devices",
+   "intro": "Complete sensors.",
+   "chapters": [
+    {
+     "title": "Acceleration",
+     "intro": "A capacitive sensor and its circuit.",
+     "notebooks": [
+      "500_capacitive_accelerometer",
+      "501_accelerometer_with_readout_circuit"
+     ]
+    }
+   ]
+  }
+ ]
+}
