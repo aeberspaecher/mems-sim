@@ -59,6 +59,12 @@ already look like a fast turn. Folded springs with equally long legs avoid most 
 See notebooks [530 (decoupled gyroscope)](notebooks/530_decoupled_gyroscope.ipynb) and
 [531 (quadrature error)](notebooks/531_quadrature_error.ipynb).
 
+Films bend the wafer, and the package bends the chip. Both are in the model, from Stoney's formula to the
+drift of a sensor glued to a circuit board: see notebooks
+[111 (film stress and wafer bow)](notebooks/111_film_stress_and_wafer_bow.ipynb),
+[112 (package stress)](notebooks/112_package_stress.ipynb) and
+[512 (pressure sensor in its package)](notebooks/512_pressure_sensor_in_its_package.ipynb).
+
 What does the circuit designer get? The masks also give the electrical side: which
 parts are one conductor, the resistance of lines and springs, and the capacitance
 of everything that lies on top of or beside something else. Out come a schematic
@@ -121,6 +127,7 @@ and [541 (electrostatic switch)](notebooks/541_electrostatic_switch.ipynb).
 | Design | `layout`, `elements`, `devices`, `recipe`, `study` | polygons on named layers, GDSII and OASIS; springs, combs, plates, anchors, marks; complete devices and test structures; devices of your own from named parts in Python or YAML; the best arrangement and sizes, also for the best yield |
 | Making | `process`, `drc`, `masks` | deposit, etch, release, tolerances; design rules; wafer, alignment marks, one file per mask |
 | Mechanics | `geometry`, `mesh`, `fem`, `nonlinear`, `frames`, `plates`, `strength`, `materials` | solids and STEP; bricks and tetrahedra; deflection, stress, residual stress, modes, buckling; large deflection, snap-through, contact, pull-in of flexible parts; fast beam model; plates and stacks of films, also with large deflection; principal stress, safety margin, probability of fracture |
+| Wafer and package | `wafer`, `package` | thermal stress, bow of the wafer after every step, stress from a measured bow; chip on glue on a carrier by plate theory, shear lag and finite elements; any device on a stretched chip |
 | Transducers | `electrostatics`, `piezoresistive`, `piezo`, `damping`, `rom`, `reduction`, `gyro`, `circuit` | capacitance and force, field solution, pull-in; resistors and bridge; coupled finite elements for piezoelectric films; gas films and noise; reduced models with one or several modes in time and frequency; automatic reduction of finite element models with a check of the error; Coriolis force, quadrature and noise of rate sensors; conductors, parasitics and equivalent circuits from the masks |
 | Yield | `scatter`, `variation`, `surrogate`, `yields` | quick Monte Carlo; lots, wafers and correlations; fast models from a few runs; influences with interactions; yield with confidence limits |
 | Exchange | `calculix`, `plot` | CalculiX as a second solver; figures |
@@ -145,7 +152,7 @@ only numpy, scipy, gdstk and scikit-fem, all under permissive licenses.
 
 Start with the notebook
 [000 from parameters to a device](notebooks/000_from_parameters_to_a_device.ipynb),
-or pick one from the [list of 50 notebooks](notebooks/README.md). They are
+or pick one from the [list of 53 notebooks](notebooks/README.md). They are
 stored with their figures.
 
 The book [*A Guided Tour of MEMS and MEMS Design*](docs/_static/mems-book.pdf) (126 pages, with
@@ -165,6 +172,10 @@ mechanics, transducers, design, yield and devices. It needs neither a computer n
 | plates | Timoshenko's series, clamped and hinged square | within 0.1 % with 16 elements per side |
 | plates with large deflection | table of Levy (NACA 1942), up to 1.8 thicknesses | within 0.6 % |
 | buckling of plates | Timoshenko and Gere | within 0.1 % |
+| wafer bow | Stoney's formula, thin films | within 0.5 % |
+| wafer bow, large | plate elements with large deflection | bowl up to 7 % too high, rolled-up wafer 14 % |
+| warpage of a glued chip | data sheet of an epoxy, silicon on copper: 19, 32, 51 µm | 21, 39, 61 µm |
+| stress of a glued chip | finite elements, middle of a chip of 3 mm and more | within 7 % on epoxy |
 | large deflection of a cantilever | elastica, Bisshopp and Drucker 1945, up to 0.8 of the length | within 0.6 % |
 | bistable curved beam | formulas of Qiu et al. 2004, who measured such beams | largest force 3 % above, holding force 12 % below |
 | pull-in of fixed beams, with stress | published three-dimensional results, five beams | within 1.2 % |
@@ -199,7 +210,7 @@ by 40 nm/V, against 29 measured.
 The springs of the METU gyroscope are published without lengths and shape. The size of
 the quadrature is therefore checked, not its exact value.
 
-Limits: large deflection for elastic material only, contact only with flat rigid walls and without friction, no adhesion inside a simulation, no fatigue, strengths of other processes than yours, electrostatics in
+Limits: large deflection for elastic material only, contact only with flat rigid walls and without friction, no adhesion inside a simulation, no fatigue, no creep of glue and no plastic flow of metal films, strengths of other processes than yours, electrostatics in
 two dimensions, parasitics that do not change with the motion, rigid plates in the beam model. The process descriptions are
 generic. Film data come from a published handbook of 2001 where the file says
 so; the other numbers are assumptions, and so is the division of the scatter

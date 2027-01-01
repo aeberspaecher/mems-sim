@@ -44,10 +44,12 @@
      ]
     },
     {
-     "title": "Residual stress",
-     "intro": "What the stress of a film does after the release.",
+     "title": "Residual stress and package stress",
+     "intro": "What the stress of a film does to the wafer and after the release, and what the package adds.",
      "notebooks": [
-      "110_residual_stress_buckling"
+      "110_residual_stress_buckling",
+      "111_film_stress_and_wafer_bow",
+      "112_package_stress"
      ]
     },
     {
@@ -187,10 +189,11 @@
     },
     {
      "title": "Pressure",
-     "intro": "A membrane with four resistors.",
+     "intro": "A membrane with four resistors, its strength and its package.",
      "notebooks": [
       "510_piezoresistive_pressure_sensor",
-      "511_burst_pressure"
+      "511_burst_pressure",
+      "512_pressure_sensor_in_its_package"
      ]
     },
     {

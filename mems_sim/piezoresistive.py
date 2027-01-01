@@ -358,7 +358,7 @@ class SheetElement:
         return P @ v, dict(zip(names, map(float, v[:k]))), dict(zip(names, map(float, I[:k])))
 
 
-def surface_stress(model, u, z=None):
+def surface_stress(model, u, z=None, temperature=0.0):
     """The stress at a surface of a finite element model, as a function.
 
     Parameters
@@ -369,6 +369,8 @@ def surface_stress(model, u, z=None):
         Its displacement.
     z : float, optional
         Height of the surface [µm], by default the top of the mesh.
+    temperature : float
+        Change of the temperature that `u` contains [K].
 
     Returns
     -------
@@ -382,7 +384,7 @@ def surface_stress(model, u, z=None):
     on = np.abs(x[:, 2] - z) < 1e-6
     if on.sum() < 3:
         raise ValueError(f"the mesh has no surface at z = {z}")
-    return LinearNDInterpolator(x[on, :2], model.stress(u)[on][:, [0, 1, 5]])
+    return LinearNDInterpolator(x[on, :2], model.stress(u, temperature=temperature)[on][:, [0, 1, 5]])
 
 
 def _grown(polygons):

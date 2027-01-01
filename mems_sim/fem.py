@@ -3,8 +3,8 @@
 `ElasticModel` puts quadratic elements (27 node bricks or 10 node
 tetrahedra, through scikit-fem) on a `mesh.Mesh` and solves
 
-- `static()`: deflection under acceleration, pressure, forces and the
-  residual stress of the films,
+- `static()`: deflection under acceleration, pressure, forces, a change of
+  the temperature and the residual stress of the films,
 - `modes()`: eigenfrequencies and mode shapes, with the stiffening or
   softening by the residual stress,
 - `buckling()`: the factor on the residual stress at which the structure
@@ -329,6 +329,31 @@ class ElasticModel:
             np.add.at(f, self._edof[e], fe.reshape(len(e), -1, 3))
         return f.ravel()
 
+    def _expansion(self, e, temperature):
+        """Stress at the quadrature points that would hold back the thermal expansion, Voigt."""
+        s = np.stack([-temperature*b.material.cte*b.material.C[:, :3].sum(1) for b in self.mesh.bodies])
+        return s[self.mesh.body[e]][:, None]
+
+    def thermal_load(self, temperature):
+        """Forces by which a change of the temperature deforms the structure.
+
+        Parameters
+        ----------
+        temperature : float
+            Change of the temperature, the same everywhere [K].
+
+        Returns
+        -------
+        f : ndarray
+            Nodal forces [µN].
+        """
+        f = np.zeros((self.n_nodes, 3))
+        for e in self._chunks(len(self.mesh.cells)):
+            fe = -np.einsum("eqaj,ea,eq->ej", self._B(e), self._expansion(e, temperature)[:, 0], self._dx[e],
+                            optimize=True)
+            np.add.at(f, self._edof[e], fe.reshape(len(e), -1, 3))
+        return f.ravel()
+
     # ------------------------------------------------------------ solutions
     def solve(self, f):
         """Displacement under nodal forces.
@@ -348,7 +373,7 @@ class ElasticModel:
         u[self.free] = self._factor().solve(np.asarray(f)[self.free])
         return u.reshape(-1, 3)
 
-    def static(self, acceleration=None, load=None, residual=False):
+    def static(self, acceleration=None, load=None, residual=False, temperature=0.0):
         """Static deflection.
 
         Parameters
@@ -359,6 +384,9 @@ class ElasticModel:
             Further nodal forces, e.g. of `pressure_load()`.
         residual : bool
             Include the residual stress of the films.
+        temperature : float
+            Change of the temperature [K]. Held nodes stay where they are, as
+            if on a body that does not expand.
 
         Returns
         -------
@@ -370,14 +398,17 @@ class ElasticModel:
             f += self.acceleration_load(np.asarray(acceleration)*G)
         if residual:
             f += self.residual_load()
+        if temperature:
+            f += self.thermal_load(temperature)
         return self.solve(f)
 
-    def _stress_q(self, u, e, residual):
+    def _stress_q(self, u, e, residual, temperature=0.0):
         ue = u[self._edof[e]].reshape(len(e), -1)
         s = np.einsum("eab,eqbj,ej->eqa", self._C[self.mesh.body[e]], self._B(e), ue, optimize=True)
-        return s + self._sigma0(e) if residual else s
+        s = s + self._sigma0(e) if residual else s
+        return s + self._expansion(e, temperature) if temperature else s
 
-    def stress(self, u, residual=False):
+    def stress(self, u, residual=False, temperature=0.0):
         """Stress at the nodes of the mesh, averaged over the elements.
 
         Parameters
@@ -387,6 +418,8 @@ class ElasticModel:
         residual : bool
             Add the residual stress of the films (use it when `u` contains
             their deformation).
+        temperature : float
+            Change of the temperature that `u` contains [K].
 
         Returns
         -------
@@ -398,7 +431,7 @@ class ElasticModel:
         out, count = np.zeros((nv, 6)), np.zeros(nv)
         # a linear fit over each element carries the stress to its corners
         for e in self._chunks(len(c)):
-            s = self._stress_q(u, e, residual)
+            s = self._stress_q(u, e, residual, temperature)
             self._to_corners(e, s, out, count)
         return out/count[:, None]
 

@@ -16,7 +16,7 @@ last digit the place in the chapter. The parts and chapters are listed in
   - Build your own device: [010 build your own device](010_build_your_own_device.ipynb), [011 accelerometer from parts](011_accelerometer_from_parts.ipynb), [012 gyroscope from parts](012_gyroscope_from_parts.ipynb), [013 pressure sensor from parts](013_pressure_sensor_from_parts.ipynb), [014 micromirror from parts](014_micromirror_from_parts.ipynb), [015 design study](015_design_study.ipynb), [016 piezoelectric mirror with torsion bars](016_piezoelectric_mirror_with_torsion_bars.ipynb)
 - **1xx Mechanics** (100–199)
   - Springs and modes: [100 beams and springs](100_beams_and_springs.ipynb), [101 folded-beam resonator](101_folded_beam_resonator.ipynb), [102 reduced-order models](102_reduced_order_models.ipynb)
-  - Residual stress: [110 residual stress and buckling](110_residual_stress_buckling.ipynb)
+  - Residual stress and package stress: [110 residual stress and buckling](110_residual_stress_buckling.ipynb), [111 film stress and wafer bow](111_film_stress_and_wafer_bow.ipynb), [112 package stress](112_package_stress.ipynb)
   - Plates: [120 plates and membranes](120_plates_and_membranes.ipynb)
   - Strength and stability: [130 stress and strength](130_stress_and_strength.ipynb), [131 fracture probability](131_fracture_probability.ipynb), [132 buckling and large deflection](132_buckling_and_large_deflection.ipynb)
   - Large deflection and contact: [140 large deflection](140_large_deflection_and_snap_through.ipynb), [141 contact and stiction](141_contact_and_stiction.ipynb)
@@ -34,7 +34,7 @@ last digit the place in the chapter. The parts and chapters are listed in
   - Design for yield: [410 design against line width](410_design_against_line_width.ipynb), [411 accelerometer for the best yield](411_accelerometer_for_the_best_yield.ipynb)
 - **5xx Devices** (500–599)
   - Acceleration: [500 capacitive accelerometer](500_capacitive_accelerometer.ipynb), [501 accelerometer with readout circuit](501_accelerometer_with_readout_circuit.ipynb), [502 yield of the accelerometer](502_yield_of_the_accelerometer.ipynb), [503 shock and stops](503_shock_and_stops.ipynb)
-  - Pressure: [510 piezoresistive pressure sensor](510_piezoresistive_pressure_sensor.ipynb), [511 burst pressure](511_burst_pressure.ipynb)
+  - Pressure: [510 piezoresistive pressure sensor](510_piezoresistive_pressure_sensor.ipynb), [511 burst pressure](511_burst_pressure.ipynb), [512 pressure sensor in its package](512_pressure_sensor_in_its_package.ipynb)
   - Mirrors: [520 piezoelectric mirror](520_piezoelectric_mirror.ipynb)
   - Rate of rotation: [530 decoupled gyroscope](530_decoupled_gyroscope.ipynb), [531 quadrature error](531_quadrature_error.ipynb)
   - Switches: [540 bistable beam](540_bistable_beam.ipynb), [541 electrostatic switch](541_electrostatic_switch.ipynb)
@@ -66,6 +66,8 @@ last digit the place in the chapter. The parts and chapters are listed in
 | [101 folded-beam resonator](101_folded_beam_resonator.ipynb) | `devices`, `fem`, `calculix` | design for 30 kHz, modes, convergence, second solver |
 | [102 reduced-order models](102_reduced_order_models.ipynb) | `reduction`, `rom` | two joined plates: masses on springs, full and reduced model; error against size; modes that avoid each other; beating; a mirror that tilts and sinks |
 | [110 residual stress and buckling](110_residual_stress_buckling.ipynb) | `fem`, `frames` | frequency under stress, buckling, folded springs |
+| [111 film stress and wafer bow](111_film_stress_and_wafer_bow.ipynb) | `wafer`, `plates` | thermal stress; Stoney's formula and its limits; stress from a measured bow; bow after every step of a process; large bow: bowl and rolled-up wafer |
+| [112 package stress](112_package_stress.ipynb) | `package`, `wafer` | bimetal, shear lag and finite elements against measured warpage; choice of glue and carrier; drift of resonators and of the zero of an accelerometer |
 | [120 plates and membranes](120_plates_and_membranes.ipynb) | `plates`, `fem` | square membranes against plate theory, tension, stacks of films |
 | [130 stress and strength](130_stress_and_strength.ipynb) | `strength`, `fem`, `layout` | principal stresses against Mohr's circle, safety margin per film, corners, stress at holes |
 | [131 fracture probability](131_fracture_probability.ipynb) | `strength`, `materials` | weakest link, size effect, prediction of published tests |
@@ -117,6 +119,7 @@ last digit the place in the chapter. The parts and chapters are listed in
 | [503 shock and stops](503_shock_and_stops.ipynb) | `rom`, `devices`, `strength` | shock response spectrum, stops that bounce, landing speed, stress, does it let go again |
 | [510 piezoresistive pressure sensor](510_piezoresistive_pressure_sensor.ipynb) | `devices`, `plates`, `piezoresistive`, `yields` | masks, stress, output by hand and in three dimensions, tolerances |
 | [511 burst pressure](511_burst_pressure.ipynb) | `plates`, `strength`, `surrogate` | measured membranes, signal against strength, risk as part of the yield |
+| [512 pressure sensor in its package](512_pressure_sensor_in_its_package.ipynb) | `package`, `piezoresistive`, `devices` | stress around the cavity, zero of the bridge by hand and in three dimensions, drift with temperature, glass pedestal and soft glue |
 | [520 piezoelectric mirror](520_piezoelectric_mirror.ipynb) | `devices`, `piezo`, `frames` | a published mirror, two coupled masses by hand, resonance, steering |
 | [530 decoupled gyroscope](530_decoupled_gyroscope.ipynb) | `devices`, `gyro` | modes in motion, two coupled oscillators by hand, bandwidth, noise against a published value, from motion to rate |
 | [531 quadrature error](531_quadrature_error.ipynb) | `gyro`, `frames`, `fem` | L springs by hand, 24 measured sensors, every spring of the gyroscope, equal legs, yield, turned crystal |

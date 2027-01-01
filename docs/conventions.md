@@ -8,6 +8,11 @@
   crystal silicon x runs along ⟨110⟩, the wafer flat.
 - **Film stress** is the biaxial stress in the film before release, tension
   positive. A released narrow beam between fixed ends keeps (1 − ν) of it.
+- **Bow** is the height of the rim of a wafer above its centre. A film under
+  tension on the front makes a bowl, and the bow is positive. The warpage of a
+  chip in a package is counted the other way, positive for a dome.
+- **Temperature** is a change in kelvin in `fem`, `plates` and `wafer`, and
+  a temperature in °C in `package`.
 - **Stress vectors** are ordered xx, yy, zz, yz, xz, xy.
 - **Tolerances** are 3σ of normal and independent distributions.
 - **Line width loss** is the total change of the width, half of it on each

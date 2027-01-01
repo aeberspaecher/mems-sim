@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- `wafer`: thermal stress, Stoney's formula in both directions, wafers with films on both faces, large bow, the bow after every
+  step of a process, and `shifted()` for a process at another temperature or on a stretched chip
+- `package`: a chip on glue on a carrier, with a pedestal or further layers: laminate theory, shear lag and finite elements
+- `fem`: `static()` and `stress()` take a change of the temperature, `thermal_load()`; also `piezoresistive.surface_stress()`
+- `plates`: `Laminate.free_state()` and `layer_stress()` for residual stress and temperature; `Plate(mirror=...)`, also for
+  free plates with large deflection
+- `devices.PressureSensor.chip()`, `plot.package()`
+- `materials`: alumina, borosilicate glass, circuit board (FR4), epoxy, silicone, mould compound
+- notebooks 111 (film stress and wafer bow), 112 (package stress) and 512 (pressure sensor in its package)
 - `materials`: copper and titanium; the piezoelectric films AlScN (32 % scandium) and ZnO; the bulk ceramics KNN, BaTiO3,
   PZT-4, PZT-5A and PZT-5H. `"PZT"` stays the film it was
 - notebook 330 (piezoelectric films) compares the piezoelectric materials as actuators and sensors

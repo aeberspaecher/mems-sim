@@ -929,6 +929,62 @@ def nets(ax, extraction, films=None, values=True, substrate="substrate"):
     return ax
 
 
+def package(ax, pack, temperature=None, scale=None):
+    """Draw a cut through a package with the names of its layers.
+
+    Parameters
+    ----------
+    ax : matplotlib axes
+        Where to draw.
+    pack : package.Package
+        The package.
+    temperature : float, optional
+        Draw it bent at this temperature [°C], by the shear lag model.
+    scale : float, optional
+        Exaggeration of the bending, by default so that it is easy to see.
+
+    Returns
+    -------
+    ax : matplotlib axes
+        The axis; z = 0 is the bottom.
+    """
+    layers = [(f"Below {i}", *q, pack.carrier_size[0]) for i, q in reversed(list(enumerate(pack.below, 1)))]
+    layers += [("Carrier", *pack.carrier, pack.carrier_size[0]), ("Glue", *pack.glue, pack.size[0])]
+    layers += [("Pedestal", *pack.pedestal, pack.size[0])] if pack.pedestal else []
+    layers += [("Chip", *pack.chip, pack.size[0])]
+    total = sum(q[2] for q in layers)
+    X = np.linspace(0, pack.carrier_size[0]/2, 200)
+    fall = np.zeros(len(X))
+    if temperature is not None:
+        fall = np.array([pack.warpage(temperature, 2*x) for x in np.minimum(X, pack.size[0]/2)])
+        slope = (fall[X <= pack.size[0]/2][-1] - fall[X <= pack.size[0]/2][-2])/(X[1] - X[0])
+        fall += slope*np.maximum(X - pack.size[0]/2, 0)             # beyond the chip the carrier stays straight
+        scale = scale or _round(.25*total/max(np.abs(fall).max(), 1e-12))
+        fall = fall*scale
+    z = 0.0
+    for name, material, t, wide in layers:
+        m = materials.get(material)
+        x = X[X <= wide/2 + 1e-9]
+        x, f = np.r_[-x[::-1], x], np.r_[fall[:len(x)][::-1], fall[:len(x)]]
+        ax.fill_between(x, z - f, z + t - f, color=m.color, lw=.6, ec="white")
+        end = z + t/2 - f[-1]
+        ax.annotate(f"{name}: {m.name}, {t:g} µm", (wide/2, end), (pack.carrier_size[0]*.53, z + t/2 - fall[-1]),
+                    va="center", color=INK, fontsize=10,
+                    arrowprops={"arrowstyle": "-", "color": GREY, "lw": .8} if name == "Glue" or wide < X[-1]*2 else None)
+        z += t
+    if temperature is not None:
+        ax.set_title(f"{temperature:g} °C, bending × {scale:g}")
+    ax.set_aspect("equal")
+    _bare(ax)
+    return ax
+
+
+def _round(x):
+    """One digit."""
+    d = 10.0**np.floor(np.log10(x))
+    return float(np.floor(x/d)*d)
+
+
 def _resistor(ax, x, y, text, upright=False, color=INK):
     from matplotlib.patches import Rectangle
     w, h = (.24, .6) if upright else (.6, .24)
