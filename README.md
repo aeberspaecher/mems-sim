@@ -1,7 +1,92 @@
 # mems-sim
 
-MEMS auslegen und simulieren in Python: parametrische Designs, Fotomasken, Prozessmodell, FEM, Wandler, Monte Carlo und Yield.
+<!-- docs:about-start -->
+mems-sim designs and simulates micro-electromechanical systems (MEMS) in
+Python. One set of parameters runs through the whole chain: masks, process,
+mechanics, transducer, sensor, tolerances.
+<!-- docs:about-end -->
 
-**Stand:** Konzeptphase, noch kein Code zum Benutzen. Das [Konzept mit Ausbaustufen](docs/konzept/README.md) beschreibt den Plan.
+![A capacitive accelerometer from one parameter set: masks, structure after release, sense mode, capacitance, frequency response, influence of tolerances](docs/images/readme_overview.png)
 
-[![Ausbaustufen](docs/konzept/bilder/01_ausbaustufen.png)](docs/konzept/README.md)
+```python
+from mems_sim import devices, drc, process
+
+pdk = process.load("surface_poly")                   # film stack, rules, tolerances
+sensor = devices.Accelerometer(gap=2.0, plate=(54, 540))
+
+drc.check(sensor.layout, pdk)                        # design rules: []
+sensor.layout.write("sensor.gds", pdk.layermap)      # masks
+sensor.solid(pdk).write_step("sensor.step")          # built structure, for CAD
+sensor.fem(pdk, h=40).modes(4).frequency             # 3D finite elements
+rom = sensor.rom(pdk)                                # mass, spring, damper, capacitors
+rom.noise()                                          # g/√Hz
+rom.to_spice("sensor.sub")                           # for the circuit designer
+```
+
+## Modules
+
+| | Modules | What they do |
+|---|---|---|
+| Design | `layout`, `elements`, `devices` | polygons on named layers, GDSII and OASIS; springs, combs, plates, anchors, marks; complete devices and test structures |
+| Making | `process`, `drc`, `masks` | deposit, etch, release, tolerances; design rules; wafer, alignment marks, one file per mask |
+| Mechanics | `geometry`, `mesh`, `fem`, `frames`, `materials` | solids and STEP; bricks and tetrahedra; deflection, stress, residual stress, modes, buckling; fast beam model |
+| Transducers | `electrostatics`, `damping`, `rom` | capacitance and force, field solution, pull-in; gas films and noise; reduced model in time and frequency |
+| Scatter | `scatter` | Monte Carlo and influence of each tolerance |
+| Exchange | `calculix`, `plot` | CalculiX as a second solver; figures |
+
+The modules share only plain data types, so each can be used alone:
+
+![Formats: GDSII, OASIS, STEP, VTU, MSH, INP, SPICE, JSON](docs/images/exchange.png)
+
+## Install
+
+```bash
+git clone https://github.com/aeberspaecher/mems-sim
+cd mems-sim
+pip install -e ".[plot,io]"
+```
+
+Python 3.11 or later. Extras: `plot` (matplotlib), `io` (mesh files), `cad`
+(STEP), `gmsh` (tetrahedra, AGPL), `notebooks`, `docs`, `test`. The core needs
+only numpy, scipy, gdstk and scikit-fem, all under permissive licenses.
+
+## Learn
+
+Start with the notebook
+[000 from parameters to a device](notebooks/000_from_parameters_to_a_device.ipynb),
+or pick one from the [list of 16 notebooks](notebooks/README.md). They are
+stored with their figures.
+
+## How far to trust it
+
+<!-- docs:status-start -->
+| Part | Checked against | Result |
+|---|---|---|
+| finite elements | beam theory, clamped beam | within 1 % |
+| finite elements with residual stress | CalculiX, same mesh | within 0.5 % |
+| beam model | finite elements, five springs | within 4 to 15 % in frequency |
+| electrostatics | plate formulas; fit of Sakurai and Tamaru for a strip | exact; within 6 % |
+| gas damping | six measured perforated plates (arXiv:0802.3076) | 6 to 21 % too low |
+| accelerometer | published ADXL50 figures | 5.55 N/m (5.6), 60 fF without fringing (60) |
+| files | KLayout, OpenCascade, meshio, CalculiX, ngspice | same numbers |
+
+The dimensions of the accelerometer were chosen to meet the two published
+figures, so that row is a check of consistency, not a prediction.
+
+Limits: linear mechanics (no large deflection, no contact), electrostatics in
+two dimensions, rigid plates in the beam model. The process descriptions are
+generic. Film data come from a published handbook of 2001 where the file says
+so; the other numbers are assumptions. Use the design kit of your foundry for
+real masks.
+<!-- docs:status-end -->
+
+## Plan
+
+Stages 0 to 3 of the [concept (in German)](docs/konzept/README.md) are built:
+foundation, mechanics, process and masks, electrostatics. Next come yield with
+correlated tolerances (4), piezoresistive and piezoelectric sensors (5) and
+gyroscopes (6).
+
+## License
+
+[BSD 3-Clause](LICENSE)

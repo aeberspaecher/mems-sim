@@ -1,0 +1,331 @@
+{
+ "name": "surface_poly",
+ "steps": [
+  {
+   "step": "deposit",
+   "film": "nitride",
+   "material": "Si3N4",
+   "thickness": 0.6,
+   "stress": 90,
+   "tol_thickness": 0.07,
+   "tol_stress": 90
+  },
+  {
+   "step": "deposit",
+   "film": "poly0",
+   "material": "polySi",
+   "thickness": 0.5,
+   "stress": -25,
+   "tol_thickness": 0.03,
+   "tol_stress": 25
+  },
+  {
+   "step": "etch",
+   "films": [
+    "poly0"
+   ],
+   "mask": "POLY0",
+   "tol_loss": 0.15
+  },
+  {
+   "step": "deposit",
+   "film": "oxide1",
+   "material": "SiO2",
+   "thickness": 2.0,
+   "tol_thickness": 0.25
+  },
+  {
+   "step": "etch",
+   "films": [
+    "oxide1"
+   ],
+   "mask": "DIMPLE",
+   "keep": false,
+   "depth": 0.75,
+   "tol_loss": 0.15
+  },
+  {
+   "step": "etch",
+   "films": [
+    "oxide1"
+   ],
+   "mask": "ANCHOR1",
+   "keep": false,
+   "tol_loss": 0.15
+  },
+  {
+   "step": "deposit",
+   "film": "poly1",
+   "material": "polySi",
+   "thickness": 2.0,
+   "stress": -10,
+   "tol_thickness": 0.15,
+   "tol_stress": 10
+  },
+  {
+   "step": "etch",
+   "films": [
+    "poly1"
+   ],
+   "mask": "POLY1",
+   "holes": "HOLE1",
+   "tol_loss": 0.15
+  },
+  {
+   "step": "deposit",
+   "film": "oxide2",
+   "material": "SiO2",
+   "thickness": 0.75,
+   "tol_thickness": 0.08
+  },
+  {
+   "step": "etch",
+   "films": [
+    "oxide2"
+   ],
+   "mask": "POLY1_POLY2_VIA",
+   "keep": false,
+   "tol_loss": 0.15
+  },
+  {
+   "step": "etch",
+   "films": [
+    "oxide2",
+    "oxide1"
+   ],
+   "mask": "ANCHOR2",
+   "keep": false,
+   "tol_loss": 0.15
+  },
+  {
+   "step": "deposit",
+   "film": "poly2",
+   "material": "polySi",
+   "thickness": 1.5,
+   "stress": -10,
+   "tol_thickness": 0.1,
+   "tol_stress": 10
+  },
+  {
+   "step": "etch",
+   "films": [
+    "poly2"
+   ],
+   "mask": "POLY2",
+   "holes": "HOLE2",
+   "tol_loss": 0.15
+  },
+  {
+   "step": "deposit",
+   "film": "metal",
+   "material": "Au",
+   "thickness": 0.5,
+   "stress": 50,
+   "conformal": false,
+   "tol_thickness": 0.06,
+   "tol_stress": 50
+  },
+  {
+   "step": "etch",
+   "films": [
+    "metal"
+   ],
+   "mask": "METAL",
+   "tol_loss": 0.15
+  },
+  {
+   "step": "release",
+   "film": "oxide2",
+   "undercut": 30.0
+  },
+  {
+   "step": "release",
+   "film": "oxide1",
+   "undercut": 30.0
+  }
+ ],
+ "layermap": {
+  "POLY0": [
+   13,
+   0
+  ],
+  "DIMPLE": [
+   50,
+   0
+  ],
+  "ANCHOR1": [
+   43,
+   0
+  ],
+  "POLY1": [
+   45,
+   0
+  ],
+  "HOLE1": [
+   0,
+   0
+  ],
+  "POLY1_POLY2_VIA": [
+   47,
+   0
+  ],
+  "ANCHOR2": [
+   52,
+   0
+  ],
+  "POLY2": [
+   49,
+   0
+  ],
+  "HOLE2": [
+   1,
+   0
+  ],
+  "METAL": [
+   51,
+   0
+  ]
+ },
+ "rules": [
+  {
+   "rule": "width",
+   "layer": "POLY0",
+   "min": 2
+  },
+  {
+   "rule": "space",
+   "layer": "POLY0",
+   "min": 2
+  },
+  {
+   "rule": "width",
+   "layer": "DIMPLE",
+   "min": 2
+  },
+  {
+   "rule": "space",
+   "layer": "DIMPLE",
+   "min": 3
+  },
+  {
+   "rule": "width",
+   "layer": "ANCHOR1",
+   "min": 3
+  },
+  {
+   "rule": "space",
+   "layer": "ANCHOR1",
+   "min": 2
+  },
+  {
+   "rule": "width",
+   "layer": "POLY1",
+   "min": 2
+  },
+  {
+   "rule": "space",
+   "layer": "POLY1",
+   "min": 2
+  },
+  {
+   "rule": "width",
+   "layer": "HOLE1",
+   "min": 3
+  },
+  {
+   "rule": "space",
+   "layer": "HOLE1",
+   "min": 3
+  },
+  {
+   "rule": "width",
+   "layer": "POLY1_POLY2_VIA",
+   "min": 2
+  },
+  {
+   "rule": "space",
+   "layer": "POLY1_POLY2_VIA",
+   "min": 2
+  },
+  {
+   "rule": "width",
+   "layer": "ANCHOR2",
+   "min": 3
+  },
+  {
+   "rule": "space",
+   "layer": "ANCHOR2",
+   "min": 2
+  },
+  {
+   "rule": "width",
+   "layer": "POLY2",
+   "min": 2
+  },
+  {
+   "rule": "space",
+   "layer": "POLY2",
+   "min": 2
+  },
+  {
+   "rule": "width",
+   "layer": "HOLE2",
+   "min": 3
+  },
+  {
+   "rule": "space",
+   "layer": "HOLE2",
+   "min": 3
+  },
+  {
+   "rule": "width",
+   "layer": "METAL",
+   "min": 3
+  },
+  {
+   "rule": "space",
+   "layer": "METAL",
+   "min": 3
+  },
+  {
+   "rule": "enclosure",
+   "outer": "POLY1",
+   "inner": "ANCHOR1",
+   "min": 1.0,
+   "note": "set here"
+  },
+  {
+   "rule": "enclosure",
+   "outer": "POLY1",
+   "inner": "POLY1_POLY2_VIA",
+   "min": 1.0,
+   "note": "set here"
+  },
+  {
+   "rule": "enclosure",
+   "outer": "POLY2",
+   "inner": "METAL",
+   "min": 1.0,
+   "note": "set here"
+  },
+  {
+   "rule": "release",
+   "layer": "POLY1",
+   "anchor": "ANCHOR1",
+   "holes": "HOLE1",
+   "max": 20.0,
+   "note": "reach of the release etch, set here"
+  }
+ ],
+ "dark": [
+  "DIMPLE",
+  "ANCHOR1",
+  "HOLE1",
+  "POLY1_POLY2_VIA",
+  "ANCHOR2",
+  "HOLE2"
+ ],
+ "substrate": "Si",
+ "wafer": 500.0,
+ "source": "Generic three-layer polysilicon process. Film order, thickness and residual stress (typical, min, max), layer numbers, minimum width and space: MUMPs Design Handbook, revision 6.0 (2001), tables 2.3 and 2.8. Gold is 0.5 um here (0.52 um with its chromium layer in the handbook). Dimple depth, enclosures, line width tolerance (0.15 um) and undercut are assumptions of mems-sim. Use the current design kit of the foundry for a real mask."
+}

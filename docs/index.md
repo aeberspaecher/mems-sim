@@ -1,0 +1,34 @@
+# mems-sim
+
+```{include} ../README.md
+:start-after: <!-- docs:about-start -->
+:end-before: <!-- docs:about-end -->
+```
+
+![One parameter set from the masks to the sensor](images/readme_overview.png)
+
+## Where to start
+
+- {doc}`install`: Python package and optional tools.
+- {doc}`examples`: 16 notebooks with figures.
+- {doc}`modules`: what each module does and how they fit together.
+- {doc}`conventions`: units, axes and signs. Read this before comparing
+  results with a textbook.
+- {doc}`api/index`: every module, class and function.
+
+## How far to trust it
+
+```{include} ../README.md
+:start-after: <!-- docs:status-start -->
+:end-before: <!-- docs:status-end -->
+```
+
+```{toctree}
+:hidden:
+
+install
+modules
+conventions
+examples
+api/index
+```

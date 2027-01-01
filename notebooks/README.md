@@ -1,0 +1,108 @@
+# Example notebooks
+
+These Jupyter notebooks explain MEMS with pictures and numbers and show the
+modules of mems-sim at work. They are stored with their outputs, so the
+figures can be seen without running anything (e.g. directly on GitHub).
+
+The hundreds digit of a number is the part, the tens digit the chapter, the
+last digit the place in the chapter. The parts and chapters are listed in
+[`toc.json`](toc.json), the short names in [`names.json`](names.json).
+
+## Overview by part
+
+<!-- toc:overview-start -->
+- **0xx Start here** (000–099)
+  - Orientation: [000 from parameters to a device](000_from_parameters_to_a_device.ipynb), [001 units, scaling and materials](001_units_scaling_materials.ipynb), [002 files for other tools](002_files_for_other_tools.ipynb)
+- **1xx Mechanics** (100–199)
+  - Springs and modes: [100 beams and springs](100_beams_and_springs.ipynb), [101 folded-beam resonator](101_folded_beam_resonator.ipynb)
+  - Residual stress: [110 residual stress and buckling](110_residual_stress_buckling.ipynb)
+- **2xx Process and masks** (200–299)
+  - Making structures: [200 process and cross sections](200_process_and_cross_sections.ipynb), [201 design rules and mask sets](201_design_rules_and_mask_sets.ipynb), [202 deep etching of SOI](202_deep_etching_of_soi.ipynb)
+  - Measuring the process: [210 test structures for stress](210_test_structures_for_stress.ipynb)
+- **3xx Transducers** (300–399)
+  - Electrostatics: [300 parallel plate and pull-in](300_parallel_plate_and_pull_in.ipynb), [301 comb drive](301_comb_drive.ipynb)
+  - Damping and noise: [310 damping and thermal noise](310_damping_and_thermal_noise.ipynb)
+- **4xx Variation and yield** (400–499)
+  - Scatter: [400 process scatter and influences](400_process_scatter_influences.ipynb)
+- **5xx Devices** (500–599)
+  - Acceleration: [500 capacitive accelerometer](500_capacitive_accelerometer.ipynb), [501 accelerometer with readout circuit](501_accelerometer_with_readout_circuit.ipynb)
+<!-- toc:overview-end -->
+
+## All notebooks
+
+<!-- toc:table-start -->
+### 0xx Start here
+
+| Notebook | Modules | Contents |
+|---|---|---|
+| [000 from parameters to a device](000_from_parameters_to_a_device.ipynb) | `devices`, `process`, `rom` | a comb-driven resonator from the mask to its response in air |
+| [001 units, scaling and materials](001_units_scaling_materials.ipynb) | `units`, `materials` | why small machines are different; film data with sources; anisotropy of silicon |
+| [002 files for other tools](002_files_for_other_tools.ipynb) | `layout`, `geometry`, `mesh`, `calculix`, `rom` | GDSII, OASIS, STEP, VTU, MSH, INP, SPICE and JSON, read back by other programs |
+
+### 1xx Mechanics
+
+| Notebook | Modules | Contents |
+|---|---|---|
+| [100 beams and springs](100_beams_and_springs.ipynb) | `elements`, `frames`, `fem` | cantilever against theory; crab legs, folded flexures and serpentines compared |
+| [101 folded-beam resonator](101_folded_beam_resonator.ipynb) | `devices`, `fem`, `calculix` | design for 30 kHz, modes, convergence, second solver |
+| [110 residual stress and buckling](110_residual_stress_buckling.ipynb) | `fem`, `frames` | frequency under stress, buckling, folded springs |
+
+### 2xx Process and masks
+
+| Notebook | Modules | Contents |
+|---|---|---|
+| [200 process and cross sections](200_process_and_cross_sections.ipynb) | `process` | film stack, step by step cross sections, release, tolerances |
+| [201 design rules and mask sets](201_design_rules_and_mask_sets.ipynb) | `drc`, `masks` | rule check, wafer map, alignment marks, files for the mask shop, KLayout |
+| [202 deep etching of SOI](202_deep_etching_of_soi.ipynb) | `process`, `fem` | thick single crystal structures, sloped walls, etching from the back |
+| [210 test structures for stress](210_test_structures_for_stress.ipynb) | `devices`, `fem` | bridges, rings, pointers and cantilevers that show residual stress |
+
+### 3xx Transducers
+
+| Notebook | Modules | Contents |
+|---|---|---|
+| [300 parallel plate and pull-in](300_parallel_plate_and_pull_in.ipynb) | `electrostatics`, `rom` | balance, pull-in, motion in time, spring softening, fringing fields |
+| [301 comb drive](301_comb_drive.ipynb) | `electrostatics`, `devices` | field between fingers, linear drive, sideways stability |
+| [310 damping and thermal noise](310_damping_and_thermal_noise.ipynb) | `damping` | squeeze and slide films, six measured plates, pressure, noise |
+
+### 4xx Variation and yield
+
+| Notebook | Modules | Contents |
+|---|---|---|
+| [400 process scatter and influences](400_process_scatter_influences.ipynb) | `scatter` | Monte Carlo, yield, which tolerance matters |
+
+### 5xx Devices
+
+| Notebook | Modules | Contents |
+|---|---|---|
+| [500 capacitive accelerometer](500_capacitive_accelerometer.ipynb) | `devices`, `rom`, `fem`, `scatter` | a complete sensor in the style of US 5,345,824 |
+| [501 accelerometer with readout circuit](501_accelerometer_with_readout_circuit.ipynb) | `rom` | the sensor in a half bridge, solved by ngspice |
+<!-- toc:table-end -->
+
+## Running the notebooks
+
+<!-- docs:running-start -->
+```bash
+pip install -e ".[notebooks]"
+jupyter lab notebooks/
+```
+
+Each notebook runs in about a minute or less. Some steps use optional tools
+and are skipped without them, except where noted:
+
+| Tool | Notebooks | Install with |
+|---|---|---|
+| gmsh (needed) | 210 test structures for stress | `pip install gmsh`, system library libGLU |
+| CalculiX | 002 files for other tools, 101 folded-beam resonator | `apt install calculix-ccx` |
+| ngspice | 002 files for other tools, 501 accelerometer with readout circuit | `apt install ngspice` |
+| KLayout, build123d, meshio | 002 files for other tools, 201 design rules and mask sets | `pip install klayout build123d meshio` |
+
+To run all notebooks and store their outputs:
+
+```bash
+jupyter nbconvert --to notebook --execute --inplace notebooks/*.ipynb
+```
+<!-- docs:running-end -->
+
+## License
+
+BSD 3-Clause, see [LICENSE](../LICENSE).
