@@ -1,0 +1,154 @@
+{
+ "name": "soi",
+ "steps": [
+  {
+   "step": "deposit",
+   "film": "handle",
+   "material": "Si",
+   "thickness": 400.0,
+   "conformal": false,
+   "tol_thickness": 5.0
+  },
+  {
+   "step": "deposit",
+   "film": "box",
+   "material": "SiO2",
+   "thickness": 2.0,
+   "stress": -300,
+   "conformal": false,
+   "tol_thickness": 0.1,
+   "tol_stress": 30
+  },
+  {
+   "step": "deposit",
+   "film": "device",
+   "material": "Si",
+   "thickness": 25.0,
+   "conformal": false,
+   "tol_thickness": 0.5
+  },
+  {
+   "step": "deposit",
+   "film": "metal",
+   "material": "Al",
+   "thickness": 0.5,
+   "stress": 50,
+   "conformal": false,
+   "tol_thickness": 0.05,
+   "tol_stress": 50
+  },
+  {
+   "step": "etch",
+   "films": [
+    "metal"
+   ],
+   "mask": "METAL",
+   "tol_loss": 0.3
+  },
+  {
+   "step": "etch",
+   "films": [
+    "device"
+   ],
+   "mask": "DEVICE",
+   "holes": "HOLES",
+   "loss": 0.4,
+   "tol_loss": 0.3
+  },
+  {
+   "step": "etch",
+   "films": [
+    "handle"
+   ],
+   "mask": "TRENCH",
+   "keep": false,
+   "side": "back",
+   "tol_loss": 10.0
+  },
+  {
+   "step": "release",
+   "film": "box",
+   "undercut": 10.0
+  }
+ ],
+ "layermap": {
+  "DEVICE": [
+   10,
+   0
+  ],
+  "HOLES": [
+   11,
+   0
+  ],
+  "TRENCH": [
+   20,
+   0
+  ],
+  "METAL": [
+   30,
+   0
+  ]
+ },
+ "rules": [
+  {
+   "rule": "width",
+   "layer": "DEVICE",
+   "min": 3.0
+  },
+  {
+   "rule": "space",
+   "layer": "DEVICE",
+   "min": 2.5
+  },
+  {
+   "rule": "width",
+   "layer": "HOLES",
+   "min": 4.0
+  },
+  {
+   "rule": "space",
+   "layer": "HOLES",
+   "min": 4.0
+  },
+  {
+   "rule": "width",
+   "layer": "TRENCH",
+   "min": 100.0
+  },
+  {
+   "rule": "space",
+   "layer": "TRENCH",
+   "min": 100.0
+  },
+  {
+   "rule": "width",
+   "layer": "METAL",
+   "min": 5.0
+  },
+  {
+   "rule": "space",
+   "layer": "METAL",
+   "min": 5.0
+  },
+  {
+   "rule": "enclosure",
+   "outer": "DEVICE",
+   "inner": "METAL",
+   "min": 3.0
+  },
+  {
+   "rule": "release",
+   "layer": "DEVICE",
+   "holes": "HOLES",
+   "open": "TRENCH",
+   "max": 8.0
+  }
+ ],
+ "dark": [
+  "HOLES",
+  "TRENCH"
+ ],
+ "substrate": "Si",
+ "wafer": 0.0,
+ "source": "Generic deep etching of a silicon-on-insulator wafer. All numbers are plausible assumptions of mems-sim, not those of a foundry."
+}
