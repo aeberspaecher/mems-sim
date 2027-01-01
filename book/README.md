@@ -7,9 +7,6 @@ read without a computer and without the notebooks. The built files are
 [`docs/_static/mems-book.pdf`](../docs/_static/mems-book.pdf) and the
 [solutions to the problems](../docs/_static/mems-book-solutions.pdf).
 
-Layout, style and build follow
-[A Guided Tour of Modern Optics](https://github.com/aeberspaecher/optics-book).
-
 ## Building
 
 Requirements: TeX Live with `latexmk`, `biber` and the `newpx`, `koma-script`,
