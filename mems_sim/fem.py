@@ -558,6 +558,7 @@ def von_mises(s):
 
 def _scatter(Ke, edof, n):
     k = edof.shape[1]
+    edof = edof.astype(np.int32)
     i, j = np.repeat(edof, k, axis=1).ravel(), np.tile(edof, (1, k)).ravel()
     return sparse.coo_matrix((Ke.ravel(), (i, j)), (n, n)).tocsc()
 

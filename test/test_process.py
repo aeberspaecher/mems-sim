@@ -118,3 +118,12 @@ def test_step_file(tmp_path):
     s = simple().build(LAY).select("poly")
     s.write_step(tmp_path/"a.step")
     assert bd.import_step(str(tmp_path/"a.step")).volume == pytest.approx(s.volume(), rel=1e-6)
+
+
+def test_cross_section_keeps_oxide_out_of_reach():
+    """The release works in the plane: the cut shows what `build()` leaves."""
+    wide = Layout({"ANCHOR": [], "POLY": [rect(0, 0, 100, 100)]})
+    for y, length in ((0, 60), (35, 0)):
+        x = simple().cross_section(wide, (-60, y), (60, y))
+        t = x.thickness("oxide")
+        assert t.mean()*120 == pytest.approx(2*length, abs=.5)

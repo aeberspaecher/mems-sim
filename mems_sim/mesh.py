@@ -14,6 +14,7 @@ the other films of the solid are listed in `Mesh.fixed`.
 for Abaqus and CalculiX, MSH for Gmsh and many more formats work.
 """
 
+import warnings
 from dataclasses import dataclass, field, replace
 
 import numpy as np
@@ -57,6 +58,10 @@ class Mesh:
     def from_solid(cls, solid, films=None, h=20.0, hz=None, refine=1, keep=None, grade=True):
         """Mesh a solid with bricks.
 
+        For outlines along x and y. Slanted and round edges turn into steps
+        that may hang together only at their corners; this gives a warning,
+        and `from_gmsh()` is the better choice.
+
         Parameters
         ----------
         solid : geometry.Solid
@@ -96,7 +101,10 @@ class Mesh:
             moving, rest = _piece(moving, rest, keep)
         P = np.concatenate([p for b in moving for p in b.polygons])
         lo, hi = P.min(0), P.max(0)
-        edges = np.concatenate([p for p, _ in _contacts(moving, rest)] + [np.zeros((0, 2))])
+        if any((np.abs(np.roll(p, 1, 0) - p).min(1) > 1e-3).any() for b in moving for p in b.polygons):
+            warnings.warn("slanted or round edges become steps of bricks, which is too soft; use Mesh.from_gmsh()",
+                          stacklevel=2)
+        edges = np.concatenate([_corners(p) for p, _ in _contacts(moving, rest)] + [np.zeros((0, 2))])
         V = np.r_[P, edges]
         t = max(b.z1 - b.z0 for b in moving)
         grid = []
@@ -396,6 +404,13 @@ def _piece(moving, rest, xy):
     lo, hi = min(b.z0 for b in moving), max(b.z1 for b in moving)
     cut = [(b, boolean(b.polygons, piece, "and")) for b in rest if b.z1 >= lo - 1e-6 and b.z0 <= hi + 1e-6]
     return moving, [replace(b, polygons=p) for b, p in cut if p]
+
+
+def _corners(polygon, shortest=.5):
+    """Ends of the longer sides along x and y; the arcs that an undercut leaves are dropped."""
+    d = np.roll(polygon, -1, 0) - polygon
+    straight = (np.abs(d).min(1) < 1e-3) & (np.abs(d).max(1) > shortest)
+    return polygon[straight | np.roll(straight, 1)]
 
 
 def _contacts(moving, rest):

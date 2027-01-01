@@ -452,7 +452,7 @@ class Process:
         P = p0 + np.linspace(0, 1, n)[:, None]*(p1 - p0)
         h = np.zeros(n)
         films = []                                              # [film, material, bottom, top]
-        for step in self.steps[:upto]:
+        for number, step in enumerate(self.steps[:upto]):
             if isinstance(step, Deposit):
                 top = _grow(x, h, step.thickness) if step.conformal else h + step.thickness
                 films.append([step.film, step.material, h.copy(), top])
@@ -483,7 +483,14 @@ class Process:
                         open_ = f[3] >= above - 1e-9
                         f[3] = np.where(open_, np.maximum(f[2], np.minimum(f[3], start - reach)), f[3])
             else:
-                films = [f for f in films if f[0] != step.film]
+                # what the acid reaches is decided in the plane of the wafer, not along the cut
+                left = self.build(layout, step.undercut + 10, upto=number + 1).select(step.film).bodies \
+                    if step.undercut < 1e3 else []
+                stays = inside(P, [q for b in left for q in b.polygons]) if left else np.zeros(n, bool)
+                for f in films:
+                    if f[0] == step.film:
+                        f[3] = np.where(stays, f[3], f[2])
+                films = [f for f in films if f[0] != step.film or stays.any()]
             h = np.max([f[3] for f in films] + [np.zeros(n)], axis=0)
         return CrossSection(x, [tuple(f) for f in films], self.substrate)
 

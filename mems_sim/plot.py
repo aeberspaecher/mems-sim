@@ -3,6 +3,8 @@
 Needs matplotlib. Every function draws into an axis and returns it.
 """
 
+import warnings
+
 import numpy as np
 
 from . import materials
@@ -147,7 +149,7 @@ def cross_section(ax, section, legend=True, substrate=1.0, exaggeration=None):
     ax.fill_between(x, -substrate, 0, color=FILM_COLORS["substrate"], lw=0, label="wafer")
     for name, mat, a, b in section.films:
         c = FILM_COLORS.get(name, materials.get(mat).color)
-        ax.fill_between(x, a, b, where=b > a + 1e-9, color=c, lw=0, label=name)
+        ax.fill_between(x, a, b, where=b > a + 1e-9, color=c, lw=0, label=name if (b > a + 1e-9).any() else None)
     top = max([b.max() for *_, b in section.films] + [0])
     ax.set(xlim=(x[0], x[-1]), ylim=(-substrate, top*1.08 + .1), xlabel="along the cut [µm]", ylabel="z [µm]")
     if exaggeration:
@@ -230,7 +232,7 @@ def top_view(ax, mesh, values=None, u=None, scale=None, cmap=None, limits=None, 
 
 
 def mesh3d(ax, mesh, values=None, u=None, scale=None, z_scale=1.0, cmap=None, limits=None, label="", edge=None,
-           colorbar=True, view=(35, -60), color=None):
+           colorbar=True, view=(35, -60), color=None, zoom=1.25):
     """A mesh in perspective.
 
     Parameters
@@ -262,6 +264,8 @@ def mesh3d(ax, mesh, values=None, u=None, scale=None, z_scale=1.0, cmap=None, li
         Elevation and azimuth [degrees].
     color : str, optional
         Single colour when there are no values.
+    zoom : float
+        Magnification; long and thin structures leave room for more.
 
     Returns
     -------
@@ -297,11 +301,11 @@ def mesh3d(ax, mesh, values=None, u=None, scale=None, z_scale=1.0, cmap=None, li
             cb.outline.set_visible(False)
     shade = np.clip(rgb*light[:, None], 0, 1)
     ax.add_collection3d(Poly3DCollection(P, facecolors=shade, edgecolors=edge or shade, linewidths=.2))
-    _frame3d(ax, X, view)
+    _frame3d(ax, X, view, zoom)
     return ax
 
 
-def solid3d(ax, solid, films=None, z_scale=1.0, view=(35, -60), h=1e9, clip=None):
+def solid3d(ax, solid, films=None, z_scale=1.0, view=(35, -60), h=1e9, clip=None, zoom=1.25):
     """A solid in perspective, one colour per film.
 
     Parameters
@@ -320,6 +324,8 @@ def solid3d(ax, solid, films=None, z_scale=1.0, view=(35, -60), h=1e9, clip=None
         Largest tile [µm]; smaller tiles hide each other more reliably.
     clip : (float, float, float, float), optional
         Show only ``(x0, y0, x1, y1)``, e.g. to look inside.
+    zoom : float
+        Magnification.
 
     Returns
     -------
@@ -342,7 +348,9 @@ def solid3d(ax, solid, films=None, z_scale=1.0, view=(35, -60), h=1e9, clip=None
         box = [rect((x0 + x1)/2, (y0 + y1)/2, x1 - x0, y1 - y0)]
         bodies = [replace(b, polygons=boolean(b.polygons, box, "and")) for b in bodies]
         bodies = [b for b in bodies if b.polygons]
-    m = Mesh.from_solid(Solid(bodies), films, h=h)
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")                     # steps are good enough for a picture
+        m = Mesh.from_solid(Solid(bodies), films, h=h)
     faces, cell = m.surface()
     X = m.points*[1, 1, z_scale]
     P = X[faces]
@@ -352,18 +360,18 @@ def solid3d(ax, solid, films=None, z_scale=1.0, view=(35, -60), h=1e9, clip=None
     film = np.array([films.index(b.film) for b in m.bodies])[m.body[cell]]
     rgb = np.array([to_rgb(FILM_COLORS.get(f, "#999999")) for f in films])[film]*light[:, None]
     ax.add_collection3d(Poly3DCollection(P, facecolors=rgb, edgecolors=rgb, linewidths=.2))
-    _frame3d(ax, X, view)
+    _frame3d(ax, X, view, zoom)
     shown = sorted(set(film))
     ax.legend(handles=[Patch(color=FILM_COLORS.get(films[i], "#999999"), label=films[i]) for i in shown], fontsize=9,
               loc="upper left")
     return ax
 
 
-def _frame3d(ax, X, view):
+def _frame3d(ax, X, view, zoom):
     lo, hi = X.min(0), X.max(0)
     size = np.maximum(hi - lo, 1e-9)
     ax.set(xlim=(lo[0], hi[0]), ylim=(lo[1], hi[1]), zlim=(lo[2], hi[2]))
-    ax.set_box_aspect(np.maximum(size, .01*size.max()), zoom=1.25)
+    ax.set_box_aspect(np.maximum(size, .01*size.max()), zoom=zoom)
     ax.view_init(*view)
     ax.set_axis_off()
 
@@ -394,11 +402,19 @@ def frame(ax, frame_, u=None, scale=None, labels=False):
     size = np.ptp(X, axis=0).max()
     seg = np.array([[i, j] for i, j, _ in frame_._beams])
     for poly, _, _ in frame_._plates:
-        ax.add_collection(PolyCollection(poly, facecolor="#e3effc" if u is None else "#f0f0f0", edgecolor="none"))
+        ax.add_collection(PolyCollection(poly, facecolor="#cfe4fb" if u is None else "#ededed", edgecolor="none"))
     if u is not None:
         ax.add_collection(LineCollection(X[seg], color="#c2c2c2", lw=1.2))
         d = np.asarray(u)[:, :2]
-        X = X + (scale if scale is not None else .1*size/max(np.abs(d).max(), 1e-30))*d
+        d = d*(scale if scale is not None else .1*size/max(np.abs(d).max(), 1e-30))
+        for poly, nodes, _ in frame_._plates:
+            # rigid motion that follows from the nodes on the plate: shift and a small rotation
+            c, m = X[nodes].mean(0), d[nodes].mean(0)
+            r = X[nodes] - c
+            turn = np.sum(r[:, 0]*d[nodes][:, 1] - r[:, 1]*d[nodes][:, 0])/max(np.sum(r**2), 1e-30)
+            moved = [p + m + turn*np.c_[-(p - c)[:, 1], (p - c)[:, 0]] for p in poly]
+            ax.add_collection(PolyCollection(moved, facecolor="#9dc8f7", edgecolor="none", alpha=.8))
+        X = X + d
     ax.add_collection(LineCollection(X[seg], color=BLUE, lw=2))
     fixed = X[sorted(frame_._fixed)]
     ax.plot(fixed[:, 0], fixed[:, 1], "s", color=YELLOW, ms=8, mec="white")

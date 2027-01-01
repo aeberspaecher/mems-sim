@@ -510,8 +510,11 @@ def buckling_stress(length, thickness, material="polySi"):
     return -strain*m.biaxial_modulus
 
 
-def guckel_rings(radii, width=5.0, beam_width=None, size=20.0, layer="POLY1", anchor="ANCHOR1"):
+def guckel_rings(radii, width=30.0, beam_width=4.0, size=20.0, layer="POLY1", anchor="ANCHOR1"):
     """A row of Guckel rings, see `elements.guckel_ring()`.
+
+    The ring has to be much stiffer than the crossbar: a narrow ring gives
+    way and hardly loads the bar.
 
     Parameters
     ----------
@@ -519,7 +522,7 @@ def guckel_rings(radii, width=5.0, beam_width=None, size=20.0, layer="POLY1", an
         Mean radii [µm].
     width : float
         Width of the rings [µm].
-    beam_width : float, optional
+    beam_width : float
         Width of the crossbars [µm].
     size : float
         Size of the anchors [µm].

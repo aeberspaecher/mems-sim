@@ -226,7 +226,9 @@ def folded_flexure(x, y, length, width, pitch, truss_width=None, direction=1, si
 
     The plate moves along x. The outer beams go from the plate along y to
     the truss, the inner ones from the truss back to an anchor between them.
-    Residual stress can relax because the truss is free.
+    Residual stress can relax because the truss is free. To leave room for
+    the anchor the inner beams are ``size + 4`` µm shorter than the outer
+    ones.
 
     Parameters
     ----------
@@ -602,7 +604,7 @@ def guckel_ring(radius, width, beam_width=None, size=14.0, x=0.0, y=0.0, n=48, l
 
     The ring is anchored at its two points on the x axis, the bar runs along
     y. Tension pulls the anchored points apart, the ring becomes oval and
-    squeezes the bar.
+    squeezes the bar. That needs a ring much stiffer than the bar.
 
     Parameters
     ----------

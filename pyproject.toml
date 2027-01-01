@@ -31,7 +31,7 @@ cad = ["build123d"]  # geometry: STEP export (OpenCascade)
 gmsh = ["gmsh"]  # mesh: tetrahedra for curved outlines (AGPL; needs the system library libGLU)
 notebooks = ["matplotlib", "jupyterlab", "ipywidgets"]
 docs = ["sphinx>=7", "furo", "numpydoc", "myst-nb", "sphinx-copybutton", "matplotlib"]
-test = ["pytest", "pytest-xdist", "matplotlib", "meshio", "klayout"]  # klayout: independent check of masks and design rules
+test = ["pytest>=8.2", "pytest-xdist", "matplotlib", "meshio", "klayout"]  # klayout: independent check of masks and design rules
 
 [project.urls]
 Homepage = "https://github.com/aeberspaecher/mems-sim"

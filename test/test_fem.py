@@ -156,3 +156,18 @@ def test_calculix_static():
     mesh = beam(both=False, h=10)
     a = ElasticModel(mesh).static([0, 300, 1000])[:len(mesh.points)]
     assert np.abs(calculix.static(mesh, [0, 300, 1000]) - a).max() < .01*np.abs(a).max()
+
+
+def test_round_outlines_need_tetrahedra():
+    """Steps of bricks are far too soft: warn; with tetrahedra a ring turns tension into buckling of its bar."""
+    pytest.importorskip("gmsh", exc_type=(ImportError, OSError))
+    from mems_sim import devices
+    solid = extrude(devices.guckel_rings([150]).layout, "POLY1", 2.0, anchor="ANCHOR1", stress=10.0)
+    with pytest.warns(UserWarning, match="from_gmsh"):
+        Mesh.from_solid(solid)
+    model = ElasticModel(Mesh.from_gmsh(solid, h=10))
+    _, s = model.residual_state()
+    bar = np.hypot(*(model.mesh.points[:, :2] - model.mesh.points[:, :2].mean(0)).T) < 15
+    assert s[bar, 1].mean() < 0
+    euler = -devices.buckling_stress(270, 2.0)                  # if the ring passed on all of the tension
+    assert euler < 10*model.buckling(1)[0][0] < 3*euler
