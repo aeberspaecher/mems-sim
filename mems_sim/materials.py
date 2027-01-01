@@ -1,0 +1,270 @@
+"""Materials: elastic constants, density, thermal expansion, permittivity.
+
+`get()` returns a `Material` from ``data/materials.json``; every entry names
+its source. Thin film properties depend on the process, so treat the values
+as starting points and replace them by measured ones with
+`Material.replace()`.
+
+Single crystal silicon is anisotropic. `Material.rotated()` turns the
+crystal: `silicon()` gives a (100) wafer whose x axis is along <110> (the
+wafer flat, the usual layout direction) or <100>.
+"""
+
+import json
+from dataclasses import dataclass, replace
+from functools import lru_cache
+from importlib.resources import files
+
+import numpy as np
+
+from .units import GPA, KG_M3
+
+_VOIGT = ((0, 0), (1, 1), (2, 2), (1, 2), (0, 2), (0, 1))
+
+
+def isotropic_stiffness(E, nu):
+    """Stiffness matrix of an isotropic material in Voigt notation.
+
+    Parameters
+    ----------
+    E : float
+        Young's modulus [MPa].
+    nu : float
+        Poisson ratio.
+
+    Returns
+    -------
+    C : ndarray, shape (6, 6)
+        Order xx, yy, zz, yz, xz, xy, with engineering shear strains.
+    """
+    lam, mu = E*nu/((1 + nu)*(1 - 2*nu)), E/(2*(1 + nu))
+    C = np.zeros((6, 6))
+    C[:3, :3] = lam
+    C[np.arange(6), np.arange(6)] += [2*mu]*3 + [mu]*3
+    return C
+
+
+def cubic_stiffness(c11, c12, c44):
+    """Stiffness matrix of a cubic crystal along its cube axes.
+
+    Parameters
+    ----------
+    c11, c12, c44 : float
+        Elastic constants [MPa].
+
+    Returns
+    -------
+    C : ndarray, shape (6, 6)
+        Voigt notation.
+    """
+    C = np.zeros((6, 6))
+    C[:3, :3] = c12
+    C[np.arange(6), np.arange(6)] = [c11]*3 + [c44]*3
+    return C
+
+
+def rotate_stiffness(C, R):
+    """Stiffness of a rotated body.
+
+    Parameters
+    ----------
+    C : ndarray, shape (6, 6)
+        Stiffness in the axes of the crystal.
+    R : ndarray, shape (3, 3)
+        Rotation matrix: column j is the crystal axis j in layout axes.
+
+    Returns
+    -------
+    C : ndarray, shape (6, 6)
+        Stiffness in layout axes.
+    """
+    T = np.empty((3, 3, 3, 3))
+    for a, (i, j) in enumerate(_VOIGT):
+        for b, (k, m) in enumerate(_VOIGT):
+            T[i, j, k, m] = T[j, i, k, m] = T[i, j, m, k] = T[j, i, m, k] = C[a, b]
+    T = np.einsum("ia,jb,kc,ld,abcd->ijkl", R, R, R, R, T)
+    return np.array([[T[i, j, k, m] for k, m in _VOIGT] for i, j in _VOIGT])
+
+
+@dataclass(frozen=True, eq=False)
+class Material:
+    """A linear elastic material.
+
+    Parameters
+    ----------
+    name : str
+        Name, also used as the key in meshes and exports.
+    C : ndarray, shape (6, 6)
+        Stiffness in Voigt notation [MPa].
+    rho : float
+        Density [kg/µm³].
+    cte : float
+        Linear thermal expansion [1/K].
+    eps_r : float
+        Relative permittivity.
+    color : str
+        Colour in plots.
+    source : str
+        Where the numbers come from.
+    """
+
+    name: str
+    C: np.ndarray
+    rho: float
+    cte: float = 0.0
+    eps_r: float = 1.0
+    color: str = "#999999"
+    source: str = ""
+
+    def youngs_modulus(self, direction=(1, 0, 0)):
+        """Young's modulus for uniaxial stress along a direction.
+
+        Parameters
+        ----------
+        direction : sequence of 3 floats
+            Direction in layout axes (need not be normalized).
+
+        Returns
+        -------
+        E : float
+            Young's modulus [MPa].
+        """
+        n = np.asarray(direction, float)/np.linalg.norm(direction)
+        s = np.array([n[i]*n[j] for i, j in _VOIGT])
+        e = np.linalg.solve(self.C, s)              # engineering shear strains
+        return 1/(s*e*[1, 1, 1, 1, 1, 1]).sum()
+
+    @property
+    def E(self):
+        """Young's modulus along x [MPa]."""
+        return self.youngs_modulus()
+
+    @property
+    def nu(self):
+        """Poisson ratio -ε_yy/ε_xx for stress along x."""
+        S = np.linalg.inv(self.C)
+        return -S[1, 0]/S[0, 0]
+
+    @property
+    def shear_modulus(self):
+        """Shear modulus in the xy plane [MPa]."""
+        return self.C[5, 5]
+
+    @property
+    def biaxial_modulus(self):
+        """In-plane stress per equal biaxial strain of a free film [MPa]."""
+        S = np.linalg.inv(self.C)
+        return 1/(S[0, 0] + S[0, 1])
+
+    def rotated(self, angle):
+        """The material turned about z (the wafer normal).
+
+        Parameters
+        ----------
+        angle : float
+            Angle of the crystal axes against the layout axes [rad].
+
+        Returns
+        -------
+        material : Material
+            The rotated material.
+        """
+        c, s = np.cos(angle), np.sin(angle)
+        return replace(self, C=rotate_stiffness(self.C, np.array([[c, -s, 0], [s, c, 0], [0, 0, 1]])))
+
+    def replace(self, E=None, nu=None, **changes):
+        """A copy with other values.
+
+        Parameters
+        ----------
+        E, nu : float, optional
+            New isotropic constants [MPa]; a value that is not given is kept.
+        **changes
+            Other fields, e.g. ``rho``.
+
+        Returns
+        -------
+        material : Material
+            The changed copy.
+        """
+        if E is not None or nu is not None:
+            changes["C"] = isotropic_stiffness(self.E if E is None else E, self.nu if nu is None else nu)
+        return replace(self, **changes)
+
+    def scaled(self, factor):
+        """A copy with all stiffnesses multiplied by a factor.
+
+        Parameters
+        ----------
+        factor : float
+            Factor on the stiffness matrix.
+
+        Returns
+        -------
+        material : Material
+            The changed copy.
+        """
+        return replace(self, C=self.C*factor)
+
+
+@lru_cache(None)
+def _database():
+    data = json.loads((files("mems_sim")/"data"/"materials.json").read_text(encoding="utf-8"))
+    out = {}
+    for name, d in data.items():
+        C = (cubic_stiffness(*(c*GPA for c in d["cubic_gpa"])) if "cubic_gpa" in d
+             else isotropic_stiffness(d["E_gpa"]*GPA, d["nu"]))
+        out[name] = Material(name, C, d["density"]*KG_M3, d["cte"], d["eps_r"], d["color"], d["source"])
+    return out
+
+
+def names():
+    """Names of the materials in the database.
+
+    Returns
+    -------
+    names : list of str
+        Names that `get()` accepts.
+    """
+    return list(_database())
+
+
+def get(name):
+    """A material of the database.
+
+    ``"Si"`` is returned for the usual orientation, see `silicon()`.
+
+    Parameters
+    ----------
+    name : str or Material
+        Name; a `Material` is passed through.
+
+    Returns
+    -------
+    material : Material
+        The material.
+    """
+    if isinstance(name, Material):
+        return name
+    if name not in _database():
+        raise KeyError(f"unknown material {name!r}, the database has {', '.join(names())}")
+    return silicon() if name == "Si" else _database()[name]
+
+
+def silicon(x_axis="110"):
+    """Single crystal silicon of a (100) wafer.
+
+    Parameters
+    ----------
+    x_axis : {"110", "100"}
+        Crystal direction along the x axis of the layout.
+
+    Returns
+    -------
+    material : Material
+        Anisotropic silicon.
+    """
+    if x_axis not in ("110", "100"):
+        raise ValueError('x_axis must be "110" or "100"')
+    Si = _database()["Si"]
+    return Si.rotated(np.pi/4) if x_axis == "110" else Si

@@ -1,0 +1,14 @@
+{
+  "Si": {"cubic_gpa": [165.5, 63.9, 79.5], "density": 2330, "cte": 2.6e-6, "eps_r": 11.7, "color": "#8a8f98",
+         "source": "Stiffness: J. J. Hall, Phys. Rev. 161, 756 (1967) as quoted in arXiv:2406.14691. Density: Kuramoto et al., Metrologia 57, 025006 (2020). Expansion and permittivity: typical textbook values."},
+  "polySi": {"E_gpa": 160, "nu": 0.22, "density": 2330, "cte": 2.8e-6, "eps_r": 11.7, "color": "#257de0",
+         "source": "Typical for LPCVD polysilicon; 158 GPa, 0.22 and 2.8 ppm/K in Table 2 of Micromachines 9, 108 (2018). Depends on grain structure and doping: measure it."},
+  "SiO2": {"E_gpa": 73, "nu": 0.17, "density": 2200, "cte": 0.55e-6, "eps_r": 3.9, "color": "#fbdca0",
+         "source": "E, density, expansion: bulk silica, sfu.ca/adm/materials.html. Poisson ratio and permittivity: typical textbook values."},
+  "Si3N4": {"E_gpa": 290, "nu": 0.27, "density": 3000, "cte": 2.3e-6, "eps_r": 7.5, "color": "#00b894",
+         "source": "E, Poisson ratio, density: LPCVD nitride, MIT 6.777 material property database. Expansion and permittivity: typical textbook values."},
+  "Al": {"E_gpa": 70, "nu": 0.35, "density": 2700, "cte": 23.1e-6, "eps_r": 1, "color": "#c2c2c2",
+         "source": "Typical textbook values of bulk aluminium."},
+  "Au": {"E_gpa": 78, "nu": 0.44, "density": 19300, "cte": 14.2e-6, "eps_r": 1, "color": "#f2a600",
+         "source": "Typical textbook values of bulk gold."}
+}

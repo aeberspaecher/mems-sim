@@ -1,0 +1,64 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mems-sim"
+dynamic = ["version"]
+description = "MEMS design and simulation: parametric layouts, photomasks, process model, finite elements, electrostatic transducers."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "BSD-3-Clause"
+authors = [{ name = "Alexander Eberspächer" }]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Education",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = [
+    "numpy",
+    "scipy>=1.10",
+    "gdstk>=0.9.50",
+    "scikit-fem>=10",
+]
+
+[project.optional-dependencies]
+plot = ["matplotlib"]
+io = ["meshio"]  # mesh: VTU, INP, MSH and other mesh formats
+cad = ["build123d"]  # geometry: STEP export (OpenCascade)
+gmsh = ["gmsh"]  # mesh: tetrahedra for curved outlines (AGPL; needs the system library libGLU)
+notebooks = ["matplotlib", "jupyterlab", "ipywidgets"]
+docs = ["sphinx>=7", "furo", "numpydoc", "myst-nb", "sphinx-copybutton", "matplotlib"]
+test = ["pytest", "pytest-xdist", "matplotlib", "meshio", "klayout"]  # klayout: independent check of masks and design rules
+
+[project.urls]
+Homepage = "https://github.com/aeberspaecher/mems-sim"
+
+[tool.pytest.ini_options]
+testpaths = ["test"]
+
+[tool.setuptools.packages.find]
+include = ["mems_sim*"]
+
+[tool.setuptools.dynamic]
+version = { attr = "mems_sim.__version__" }
+
+[tool.setuptools.package-data]
+mems_sim = ["data/*.json"]
+
+[tool.numpydoc_validation]
+checks = ["GL08", "PR01", "PR02", "PR03", "PR10", "RT01"]
+exclude = ['\._']
+
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E9", "F", "B006", "B018", "B028", "B904"]
+
+[tool.ruff.lint.per-file-ignores]
+"__init__.py" = ["F401"]
+"docs/konzept/*" = ["F403", "F405", "F841"]
