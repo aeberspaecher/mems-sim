@@ -73,8 +73,10 @@ circuit.small_signal(upper=5, lower=5).to_spice("sensor_ac.sub")
 
 ![Accelerometer: conductors in colours with their capacitance to the wafer, and the equivalent circuit](docs/images/circuit.png)
 
-See notebooks [340 (parasitics from the layout)](notebooks/340_parasitics_from_the_layout.ipynb)
-and [341 (equivalent circuits in SPICE)](notebooks/341_equivalent_circuits_in_spice.ipynb).
+A model with several modes goes into the same circuit. See notebooks
+[340 (parasitics from the layout)](notebooks/340_parasitics_from_the_layout.ipynb),
+[341 (equivalent circuits in SPICE)](notebooks/341_equivalent_circuits_in_spice.ipynb)
+and [342 (reduced models with parasitics)](notebooks/342_reduced_models_with_parasitics.ipynb).
 
 Is your device not among the built-in ones? Put it together from named parts, in Python or as a text file:
 

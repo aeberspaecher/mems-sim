@@ -8,7 +8,7 @@ types (`layout.Layout`, `geometry.Solid`, `mesh.Mesh`,
 Units everywhere: µm, µN, MPa, kg, s, V, pF (see `units`).
 """
 
-__version__ = "0.12.0"
+__version__ = "0.13.0"
 
 from . import units, materials, layout, elements, geometry, mesh, fem, nonlinear, frames  # noqa: E402
 from . import process, drc, masks, electrostatics, damping, rom, reduction, scatter, calculix, devices  # noqa: E402

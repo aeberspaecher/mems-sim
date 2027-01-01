@@ -30,6 +30,7 @@
  "330": "piezoelectric films",
  "340": "parasitics from the layout",
  "341": "equivalent circuits in SPICE",
+ "342": "reduced models with parasitics",
  "400": "process scatter and influences",
  "401": "wafer maps and correlated scatter",
  "402": "surrogate models",

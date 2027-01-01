@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.13.0
+
+Reduced models with several modes in the circuit of the layout.
+
+- `circuit.Extraction.circuit()` takes a `rom.CoupledModel`: the SPICE netlist holds all modes together with the lines and
+  parasitic capacitors of the layout. Also `circuit(rom=...)` of a recipe and of `devices.Gyroscope`
+- `Circuit.small_signal()` of such a circuit gives a `circuit.CoupledSignal` with one branch of R, L and C per mode, plain
+  SPICE elements and the admittance; damping and a constant rotation may couple the branches
+- `rom.CoupledModel.transduction()`; `to_spice()` refuses electrodes with the names of its own nodes
+- schematics list the modes of a coupled model
+- notebook 342 (reduced models with parasitics)
+
 ## 0.12.0
 
 Reduced models with several coupled modes.

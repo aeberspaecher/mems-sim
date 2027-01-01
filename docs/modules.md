@@ -63,8 +63,8 @@ print(full.check(small, 200e3))               # frequencies and response against
 ```
 
 The outputs are all that the small model knows of the large one: name every place where an electrode pulls or a sensor
-reads. `check()` measures the error of the reduction, not that of the mesh. `Extraction.circuit()` still takes a
-`ReducedModel`; a `CoupledModel` writes its own subcircuit with `to_spice()`.
+reads. `check()` measures the error of the reduction, not that of the mesh. `CoupledModel.to_spice()` writes the mechanics alone,
+`Extraction.circuit()` puts it into the lines and parasitic capacitors of the layout.
 
 ## Design for yield
 
@@ -103,11 +103,12 @@ frequencies, mass, coupling, quadrature. Measured numbers can go in directly,
 a GDSII file. Films with a `resistivity` conduct, films that touch are one
 conductor, and a bond pad in `Layout.contacts` gives it its name. Two pads on
 one conductor that should be apart show a short circuit. `Extraction.circuit()`
-adds the mechanics of a `ReducedModel`; the names of its electrodes are matched
-with conductors. Implanted resistors are given as `circuit.Implant`.
+adds the mechanics of a `ReducedModel` or a `CoupledModel`; the names of its electrodes are matched
+with conductors. All moving parts are one conductor. Implanted resistors are given as `circuit.Implant`.
 
 `Circuit.to_spice()` writes the nonlinear subcircuit for ngspice,
-`Circuit.small_signal()` the linear one around a bias for any SPICE.
+`Circuit.small_signal()` the linear one around a bias for any SPICE, with one branch of
+R, L and C per mode. A `Recipe` takes a model with several modes as `circuit(rom=...)`.
 
 ## Names in layouts
 

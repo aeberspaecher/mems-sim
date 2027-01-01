@@ -12,8 +12,11 @@ springs written down by hand, or a finite element model reduced by
 
 Exports: `state_space()` for control toolboxes and `to_spice()` for ngspice,
 so that the sensor can be simulated together with its readout circuit.
+`circuit.Extraction.circuit()` puts both models into the lines and parasitic
+capacitors of a layout.
 """
 
+import re
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 
@@ -744,6 +747,25 @@ class CoupledModel:
         q = self.rest(acceleration, **voltages)
         return float(sum(c.C(r @ q) for c, r in self._parts(name)))
 
+    def transduction(self, **voltages):
+        """Charge that the motion moves at constant voltages.
+
+        The same numbers are the forces on the coordinates per volt of a
+        small further voltage.
+
+        Parameters
+        ----------
+        **voltages : float
+            Voltage of each electrode [V].
+
+        Returns
+        -------
+        eta : dict of str to ndarray, shape (n,)
+            For every electrode V dC/dq at rest, per coordinate [pC/µm = µN/V].
+        """
+        q = self.rest(**voltages)
+        return {e: voltages.get(e, 0.0)*sum(float(c.dC(r @ q))*r for c, r in self._parts(e)) for e in self.electrodes}
+
     # ------------------------------------------------------------ time
     def _scaled(self):
         """Modes scaled so that 1 moves the output it moves most by 1 µm, and their squared circular frequencies."""
@@ -859,6 +881,9 @@ class CoupledModel:
         text : str
             The subcircuit.
         """
+        own = [q for q in self.electrodes if re.fullmatch(r"(q|v|gap)\d+|a[xyz]|rate|mass", q, re.I)]
+        if own:
+            raise ValueError(f"the subcircuit has nodes of its own called {', '.join(own)}: rename these electrodes")
         P, w2 = self._scaled()
         inverse = P.T*(1/np.einsum("ij,ik,kj->j", P, self.mass, P))[:, None]
         D, C, load = inverse @ self.damping @ P, inverse @ self.coriolis @ P, inverse @ self.load*G

@@ -28,7 +28,7 @@ last digit the place in the chapter. The parts and chapters are listed in
   - Damping and noise: [310 damping and thermal noise](310_damping_and_thermal_noise.ipynb)
   - Piezoresistance: [320 piezoresistors and bridge](320_piezoresistors_and_bridge.ipynb)
   - Piezoelectricity: [330 piezoelectric films](330_piezoelectric_films.ipynb)
-  - Equivalent circuits: [340 parasitics from the layout](340_parasitics_from_the_layout.ipynb), [341 equivalent circuits in SPICE](341_equivalent_circuits_in_spice.ipynb)
+  - Equivalent circuits: [340 parasitics from the layout](340_parasitics_from_the_layout.ipynb), [341 equivalent circuits in SPICE](341_equivalent_circuits_in_spice.ipynb), [342 reduced models with parasitics](342_reduced_models_with_parasitics.ipynb)
 - **4xx Variation and yield** (400–499)
   - Scatter and influences: [400 process scatter and influences](400_process_scatter_influences.ipynb), [401 wafer maps and correlated scatter](401_wafer_maps_correlated_scatter.ipynb), [402 surrogate models](402_surrogate_models.ipynb), [403 influences with interactions](403_influences_with_interactions.ipynb)
   - Design for yield: [410 design against line width](410_design_against_line_width.ipynb), [411 accelerometer for the best yield](411_accelerometer_for_the_best_yield.ipynb)
@@ -93,6 +93,7 @@ last digit the place in the chapter. The parts and chapters are listed in
 | [330 piezoelectric films](330_piezoelectric_films.ipynb) | `piezo`, `plates` | a measured bimorph, best thickness and electrode, coupling against beam theory |
 | [340 parasitics from the layout](340_parasitics_from_the_layout.ipynb) | `circuit`, `electrostatics` | conductors of a layout, plates, edges and squares by hand, a check in three dimensions, where the capacitance of a sensor goes |
 | [341 equivalent circuits in SPICE](341_equivalent_circuits_in_spice.ipynb) | `circuit`, `devices` | schematics and netlists from the masks, motional R, L, C by hand, ngspice, what parasitics do to an accelerometer |
+| [342 reduced models with parasitics](342_reduced_models_with_parasitics.ipynb) | `circuit`, `reduction`, `rom` | a filter of two joined plates: one R, L, C per mode by hand, one netlist of modes and layout, current past the plates through a badly grounded wafer; a mirror that tilts and sinks |
 
 ### 4xx Variation and yield
 
@@ -137,7 +138,7 @@ and are skipped without them, except where noted:
 |---|---|---|
 | gmsh (needed) | 210 test structures for stress | `pip install gmsh`, system library libGLU |
 | CalculiX | 002 files for other tools, 101 folded-beam resonator | `apt install calculix-ccx` |
-| ngspice | 002 files for other tools, 341 equivalent circuits in SPICE, 501 accelerometer with readout circuit | `apt install ngspice` |
+| ngspice | 002 files for other tools, 341 equivalent circuits in SPICE, 342 reduced models with parasitics, 501 accelerometer with readout circuit | `apt install ngspice` |
 | KLayout, build123d, meshio | 002 files for other tools, 201 design rules and mask sets | `pip install klayout build123d meshio` |
 
 To run all notebooks and store their outputs:
