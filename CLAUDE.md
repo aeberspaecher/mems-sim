@@ -25,6 +25,8 @@ this. Notebooks are committed with their outputs.
 - Every file format has a test that reads the file with a foreign tool.
 - GPL and AGPL programs (KLayout, gmsh, CalculiX) stay optional.
 - Numbers carry their source. An assumption is called an assumption.
+- Layouts show intuitive names: layers in the legend (`plot.LAYER_NAMES`), bond
+  pads through `Layout.contacts`, other parts with `plot.tag()`.
 - Show results as figures where possible. Animate modes (`plot.swing()`) only
   where the motion shows more than a picture; it costs about 1 MB.
 - Notebooks compare with a calculation by hand wherever one exists: beam and

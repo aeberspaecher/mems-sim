@@ -32,6 +32,7 @@ last digit the place in the chapter. The parts and chapters are listed in
   - Acceleration: [500 capacitive accelerometer](500_capacitive_accelerometer.ipynb), [501 accelerometer with readout circuit](501_accelerometer_with_readout_circuit.ipynb), [502 yield of the accelerometer](502_yield_of_the_accelerometer.ipynb)
   - Pressure: [510 piezoresistive pressure sensor](510_piezoresistive_pressure_sensor.ipynb), [511 burst pressure](511_burst_pressure.ipynb)
   - Mirrors: [520 piezoelectric mirror](520_piezoelectric_mirror.ipynb)
+  - Rate of rotation: [530 decoupled gyroscope](530_decoupled_gyroscope.ipynb), [531 quadrature error](531_quadrature_error.ipynb)
 <!-- toc:overview-end -->
 
 ## All notebooks
@@ -95,6 +96,8 @@ last digit the place in the chapter. The parts and chapters are listed in
 | [510 piezoresistive pressure sensor](510_piezoresistive_pressure_sensor.ipynb) | `devices`, `plates`, `piezoresistive`, `yields` | masks, stress, output by hand and in three dimensions, tolerances |
 | [511 burst pressure](511_burst_pressure.ipynb) | `plates`, `strength`, `surrogate` | measured membranes, signal against strength, risk as part of the yield |
 | [520 piezoelectric mirror](520_piezoelectric_mirror.ipynb) | `devices`, `piezo`, `frames` | a published mirror, two coupled masses by hand, resonance, steering |
+| [530 decoupled gyroscope](530_decoupled_gyroscope.ipynb) | `devices`, `gyro` | modes in motion, two coupled oscillators by hand, bandwidth, noise against a published value, from motion to rate |
+| [531 quadrature error](531_quadrature_error.ipynb) | `gyro`, `frames`, `fem` | L springs by hand, 24 measured sensors, every spring of the gyroscope, equal legs, yield, turned crystal |
 <!-- toc:table-end -->
 
 ## Running the notebooks

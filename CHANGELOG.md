@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.7.0
+
+Stage 6 of the concept: rate sensors.
+
+- `gyro`: Coriolis coupling, distance of the modes, bandwidth, noise, quadrature,
+  tuning by voltage, simulation in time with demodulation, SPICE; works with
+  the beam model and with finite elements
+- `Gyroscope`: decoupled gyroscope in the style of METU, with an error for the width of each beam
+- layouts show names for layers and bond pads (`Layout.contacts`, `plot.tag()`);
+  13 older notebooks updated
+- fixed: `layout.offset()` could cut a slit into polygons with holes when shrinking them,
+  and `layout.boolean()` could lose area around holes. The results of the older
+  notebooks did not change.
+- notebooks 530 (decoupled gyroscope) and 531 (quadrature error)
+
 ## 0.6.0
 
 Stage 5b of the concept: strength and stability.

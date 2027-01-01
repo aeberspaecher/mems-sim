@@ -67,3 +67,29 @@ def test_klayout_reads_the_same_shapes(tmp_path, suffix):
         region.merge()
         assert region.area()*k.dbu**2 == pytest.approx(area(v), rel=1e-4)
         assert region.bbox().width()*k.dbu == pytest.approx(np.ptp(np.concatenate(v)[:, 0]), abs=2e-3)
+
+
+def test_holes_keep_their_place_when_shrinking(capfd):
+    """A net with many holes: shrinking must not open slits, and gdstk must not fill the screen."""
+    from mems_sim.devices import Gyroscope
+    from mems_sim.layout import area, boolean, offset
+    device = Gyroscope().layout["DEVICE"]
+    small = offset(device, -.2)
+    mirrored = [p*[-1, 1] for p in small]
+    links = [np.array([[x - 5, -460], [x + 5, -460], [x + 5, -440], [x - 5, -440]]) for x in (270., -270.)]
+    left, right = (area(boolean(small, [q], "and")) for q in links)
+    assert left == pytest.approx(right, rel=1e-9)
+    assert area(boolean(small, mirrored, "xor")) < 1e-3*area(small)
+    grown = boolean(offset(small, .2), device, "not")
+    assert area(grown) < 1.
+    assert "GDSTK" not in capfd.readouterr().err
+
+
+def test_boolean_with_holes_keeps_the_area():
+    from mems_sim.devices import Gyroscope
+    from mems_sim.layout import area, boolean
+    lay = Gyroscope().layout
+    a, b = lay["DEVICE"], lay["TRENCH"]
+    both = area(boolean(a, b, "and"))
+    assert area(boolean(a, b, "or")) == pytest.approx(area(boolean(a, [], "or")) + area(boolean(b, [], "or")) - both, rel=1e-9)
+    assert area(boolean(a, b, "not")) == pytest.approx(area(boolean(a, [], "or")) - both, rel=1e-9)

@@ -10,6 +10,8 @@ map, name to ``(layer, datatype)``; `process.Process.layermap` has the one
 of a process.
 """
 
+import contextlib
+import os
 import warnings
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -59,9 +61,27 @@ def boolean(a, b, operation):
     return _boolean(a, b, operation)
 
 
+@contextlib.contextmanager
+def _quiet():
+    """gdstk prints its complaints past Python, straight to the error output."""
+    try:
+        keep = os.dup(2)
+    except OSError:                                                     # no error output at all
+        yield
+        return
+    null = os.open(os.devnull, os.O_WRONLY)
+    try:
+        os.dup2(null, 2)
+        yield
+    finally:
+        os.dup2(keep, 2)
+        os.close(keep)
+        os.close(null)
+
+
 def _boolean(a, b, operation, depth=0):
     """gdstk sometimes cannot link a hole with the outline around it; then the plane is cut in two."""
-    with warnings.catch_warnings(record=True) as found:
+    with warnings.catch_warnings(record=True) as found, _quiet():
         warnings.simplefilter("always")
         out = [p.points for p in gdstk.boolean(a, b, operation, precision=PRECISION)]
     if not found:

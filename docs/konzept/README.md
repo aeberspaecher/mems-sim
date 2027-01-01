@@ -2,7 +2,7 @@
 
 mems-sim führt einen Parametersatz durch die ganze Kette: Layout, Masken, Prozess, FEM, Wandler, Sensor, Yield. Jedes Glied ist einzeln nutzbar und spricht Standardformate. Nach jeder Ausbaustufe gibt es ein fertiges Beispiel mit Notebooks.
 
-**Stand:** Die Stufen 0 bis 5b sind gebaut, siehe [README](../../README.md) und [Notebooks](../../notebooks/README.md). Abweichungen vom ursprünglichen Plan stehen jeweils als Nachtrag dabei.
+**Stand:** Die Stufen 0 bis 6 sind gebaut, siehe [README](../../README.md) und [Notebooks](../../notebooks/README.md). Abweichungen vom ursprünglichen Plan stehen jeweils als Nachtrag dabei.
 
 Inhalt: [Ausbaustufen](#1-ausbaustufen) · [Architektur](#2-architektur) · [Schnittstellen](#3-modular-und-offen-für-andere-tools) · [Elemente](#4-elementbibliothek) · [Prozess](#5-prozessmodell) · [FEM](#6-fem) · [Wandler](#7-wandler) · [Yield](#8-monte-carlo-yield-und-einflussstärken) · [Beispiele](#9-beispiel-designs) · [Lernmaterial](#10-notebooks-und-begleitbüchlein) · [Risiken](#11-risiken)
 
@@ -142,6 +142,14 @@ Jeder Wandler bekommt zwei Modelle: eine schnelle Formel für Entwurf und Monte 
 > - **Drucksensor:** Die Randspannung trifft eine veröffentlichte Simulation (140 statt 138 MPa). Das Ausgangssignal des Motorola MPX100 liegt mit 43 mV unter dem Datenblatt (60 mV), ohne Dotierungsverlust mit 69 mV darüber. Die Dotierung ist die größte Unsicherheit.
 > - **Abweichung vom Plan:** Die ursprünglich vorgesehene Druckreferenz (Tran et al. 2018, [PMC6069098](https://pmc.ncbi.nlm.nih.gov/articles/PMC6069098/)) passt nicht: 5,21 µm dort gegen 7,6 µm nach linearer Plattentheorie. Große Auslenkung erklärt nur etwa 10 % (Stufe 5b), der Rest ist offen. Deshalb dienen andere Veröffentlichungen als Vergleich.
 > - **AlN-Spiegel:** Meinel et al. 2020 nennen die Maße von Aktoren und Federn nicht. Drei Maße sind an Design 1 angepasst, Design 2 folgt daraus mit höchstens 2 % Fehler in fünf Frequenzen. Der Aktor bewegt sich mit 40 statt gemessenen 29 nm/V zu stark, der Spiegelrand passt (10 gegen 10,6 nm/V).
+
+> **Nachtrag aus Stufe 6:** Coriolis-Kopplung, Modenabstand, Quadratur und Rauschen sind gebaut (`gyro`), dazu ein entkoppelter Kreisel nach dem Vorbild der METU (`devices.Gyroscope`).
+>
+> - **Rauschen:** Mit den Massen der METU ergeben sich die veröffentlichten 1,71 °/h/√Hz bei einer Güte von 2260. Veröffentlicht ist „einige Tausend“.
+> - **Quadratur, L-Federn:** 24 vermessene Sensoren zeigen 1210 °/s ([PMC9144994](https://pmc.ncbi.nlm.nih.gov/articles/PMC9144994/)). Das Modell gibt 730 bis 3600 °/s für 3 bis 15 kHz. Die Frequenz ist nicht veröffentlicht, deshalb ist nur die Größenordnung geprüft.
+> - **Quadratur, gefaltete Federn:** METU nennt 438 °/s für 0,4 µm Breitenfehler, aber weder Länge noch Form der Federn. Im eigenen Entwurf sind es 2080 °/s bei ungleichen und 47 °/s bei gleich langen Schenkeln. Grund: Die Momente beider Balken heben sich am Umkehrpunkt nur bei gleicher Länge auf, und zwar unabhängig von der Breite.
+> - **Anisotropie:** Ein um 1° verdrehter Kristall gibt 13 °/s (FEM).
+> - **Offen:** schräge Seitenwände, Querkräfte der Antriebskämme, Elektroden zum Ausgleich der Quadratur, Stimmgabel aus zwei Massen.
 
 ## 8. Monte Carlo, Yield und Einflussstärken
 

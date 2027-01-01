@@ -158,6 +158,14 @@
      "notebooks": [
       "520_piezoelectric_mirror"
      ]
+    },
+    {
+     "title": "Rate of rotation",
+     "intro": "A vibrating mass feels the Coriolis force, and every flaw of its springs.",
+     "notebooks": [
+      "530_decoupled_gyroscope",
+      "531_quadrature_error"
+     ]
     }
    ]
   }

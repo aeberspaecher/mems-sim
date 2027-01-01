@@ -145,3 +145,10 @@ def test_gyroscope_masks_and_build():
     assert sum(area(b.polygons) for b in solid.bodies) == pytest.approx(drawn, rel=.02)
     mesh = g.mesh(PDK, h=200)
     assert len(mesh.fixed) and np.ptp(mesh.points[:, 0]) < 2*g.layout.bbox[2]
+
+
+def test_a_perfect_device_has_no_quadrature_in_finite_elements():
+    """The mirrored springs cancel; a slit of the polygon functions once gave 96 °/s here."""
+    d = devices.Gyroscope()
+    s = d.sensor(PDK, model=d.fem(PDK, h=80))
+    assert abs(s.quadrature) < .1
