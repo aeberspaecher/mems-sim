@@ -295,6 +295,44 @@ class Scaled(Capacitor):
 
 
 # ---------------------------------------------------------------- balance with a spring
+def tilting_plate(width, inner, outer, gap, lever, direction=1, factor=1.0, n=6):
+    """Plate that turns above an electrode, as a capacitor of the height of its edge.
+
+    Each strip of the plate is a parallel plate whose gap changes with its
+    distance from the axis. The integral over the strips, which is
+    ε b/θ ln((g - θ a₁)/(g - θ a₂)), is done with Gauss points. So the result
+    works like any other capacitor, also in `rom` and in SPICE.
+
+    Parameters
+    ----------
+    width : float
+        Length of the electrode along the axis [µm].
+    inner, outer : float
+        Distances of its edges from the axis [µm], not negative.
+    gap : float
+        Gap of the level plate [µm].
+    lever : float
+        Distance from the axis at which the displacement is measured [µm].
+    direction : {1, -1}
+        1 if a positive displacement closes the gap.
+    factor : float
+        Correction of the area, for holes or fringing fields.
+    n : int
+        Number of Gauss points.
+
+    Returns
+    -------
+    capacitor : Sum
+        The capacitor.
+    """
+    if not 0 <= inner < outer:
+        raise ValueError("the electrode needs 0 <= inner < outer")
+    s, weight = np.polynomial.legendre.leggauss(n)
+    arm = (inner + outer + s*(outer - inner))/2/lever
+    strip = weight/2*(outer - inner)*width
+    return Sum([ParallelPlate(a/q, gap/q, direction, factor=factor) for a, q in zip(strip, arm)])
+
+
 def voltage_at(k, capacitor, x, load=0.0):
     """Voltage that holds a displacement.
 

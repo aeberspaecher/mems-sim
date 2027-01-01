@@ -22,5 +22,24 @@
   "AlN": {"hexagonal_gpa": [345, 125, 120, 395, 118], "density": 3260, "cte": 4.2e-6, "eps_r": 11, "color": "#00b894",
           "e31_e33_e15": [-0.45, 1.55, -0.48], "eps": [9, 9, 11],
           "source": "Stiffness, piezoelectric constants, permittivity, density: Table 2 of Acta Acustica, article aacus210072 (2022). They give d31 = -2.3 pm/V; films of 0.1 µm reached -1.9 pm/V (Sinha et al., Transducers 2009). Expansion: typical textbook value.",
-         "strength": {"value": 1620, "modulus": 9.42, "area": 1490000.0, "source": "Sputtered film of 0.22 µm, membranes of 973 µm in diameter, both faces: E. Österlund et al., J. Alloys Compd. 772, 306 (2019)."}}
+         "strength": {"value": 1620, "modulus": 9.42, "area": 1490000.0, "source": "Sputtered film of 0.22 µm, membranes of 973 µm in diameter, both faces: E. Österlund et al., J. Alloys Compd. 772, 306 (2019)."}},
+  "PZT": {
+    "E_gpa": 70,
+    "nu": 0.3,
+    "density": 7600,
+    "cte": 4e-06,
+    "eps_r": 1000,
+    "color": "#6a4ce2",
+    "e31_e33_e15": [
+      -5.0,
+      23.3,
+      17.0
+    ],
+    "eps": [
+      1000,
+      1000,
+      1000
+    ],
+    "source": "Assumptions in the usual range of films near Zr/Ti = 52/48; e33 and e15 are textbook values of soft bulk ceramic. e31 is chosen so that e31,f = -15 C/m². Mazzalai et al. (EPFL, J. Microelectromech. Syst.) measured -18.3 C/m² at 100 kV/cm on 1 µm of PZT 53/47. Linear: no hysteresis, no depolarization."
+  }
 }

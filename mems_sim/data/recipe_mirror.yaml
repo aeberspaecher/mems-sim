@@ -1,0 +1,41 @@
+# Micromirror that tilts about y: a plate on two torsion bars above two electrodes.
+# A voltage on one electrode pulls its side down.
+name: mirror
+parameters:
+  W: 120                    # width of the mirror
+  H: 100                    # height of the mirror
+  L: 60                     # length of the torsion bars
+  w: 2                      # their width
+steps:
+  - plate: mirror
+    size: [W, H]
+    hole: 4
+
+  - path: hinge
+    at: [mirror.top, mirror.bottom]
+    route: [L]
+    width: w
+
+  - anchor: post
+    at: hinge.end
+    size: 16
+
+  - electrode: left
+    under: mirror
+    side: left
+
+  - electrode: right
+    under: mirror
+    side: right
+
+  - pad: Left
+    at: [-170, 0]
+    to: left.contact
+
+  - pad: Right
+    at: [170, 0]
+    to: right.contact
+
+  - pad: Mirror
+    at: [0, H/2 + L + 110]
+    to: post.1.contact

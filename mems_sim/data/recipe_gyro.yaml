@@ -1,0 +1,87 @@
+# Gyroscope for rotation about z: combs shake the mass along x, the Coriolis force moves it along y.
+# One mass does both, on L-shaped springs: Lx sets the drive frequency, Ly the sense frequency.
+name: gyro
+parameters:
+  Lx: 150                   # piece of a spring along y, bends when the mass moves along x
+  Ly: 140                   # piece along x, bends when the mass moves along y
+  w: 2
+  W: 130                    # size of the mass
+  H: 330
+steps:
+  - plate: mass
+    size: [W, H]
+    hole: 4
+
+  - path: leg
+    at: [mass.top, mass.bottom]
+    shift: [4 - W/2, W/2 - 4]
+    route: [Lx, outward, Ly]
+    width: w
+
+  - anchor: foot
+    at: leg.end
+
+  - comb: drive_right
+    at: mass.right
+    shift: [-115, 115]
+    fingers: 8
+
+  - comb: drive_left
+    at: mass.left
+    shift: [-115, 115]
+    fingers: 8
+
+  - gap_comb: sense
+    at: [mass.left, mass.right]
+    fingers: 6
+
+  - shield: ground          # two areas at the potential of the mass: below it ...
+    size: [W + 10, H]
+
+  - shield: bar             # ... and across to the upper feet
+    size: [W + 2*Ly + 10, 8]
+    at: [0, H/2 + Lx]
+
+  - pad: Mass
+    at: [0, H/2 + Lx + 90]
+    to: ground.contact
+
+  # bond pads on the right
+  - pad: Drive_right_top
+    at: [W/2 + 235, 230]
+    to: drive_right.2.contact
+    via: [[W/2 + 135, 230], [W/2 + 135, 115]]
+
+  - pad: Plus_right
+    at: [W/2 + 235, 110]
+    to: sense.2.plus
+    via: [[W/2 + 155, 110], [W/2 + 155, 84], [W/2 + 68.5, 84]]
+
+  - pad: Minus_right
+    at: [W/2 + 235, 0]
+    to: sense.2.minus
+    via: [[W/2 + 165, 0], [W/2 + 165, 70], [W/2 + 80.5, 70]]
+
+  - pad: Drive_right_bottom
+    at: [W/2 + 235, -115]
+    to: drive_right.1.contact
+
+  # bond pads on the left
+  - pad: Drive_left_top
+    at: [-W/2 - 235, 230]
+    to: drive_left.2.contact
+    via: [[-W/2 - 135, 230], [-W/2 - 135, 115]]
+
+  - pad: Plus_left
+    at: [-W/2 - 235, 110]
+    to: sense.1.plus
+    via: [[-W/2 - 155, 110], [-W/2 - 155, 84], [-W/2 - 68.5, 84]]
+
+  - pad: Minus_left
+    at: [-W/2 - 235, 0]
+    to: sense.1.minus
+    via: [[-W/2 - 165, 0], [-W/2 - 165, 70], [-W/2 - 80.5, 70]]
+
+  - pad: Drive_left_bottom
+    at: [-W/2 - 235, -115]
+    to: drive_left.1.contact

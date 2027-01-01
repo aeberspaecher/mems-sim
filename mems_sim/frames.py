@@ -208,10 +208,14 @@ class Frame:
 
     def _build(self, prestress=True):
         n = len(self.xy)
-        entries = []
+        entries, known = [], {}
         for i, j, w in self._beams:
             d = np.r_[6*i:6*i + 6, 6*j:6*j + 6]
-            entries.append((d, *self._element(i, j, w)))
+            # equal beams have equal matrices, and most designs repeat a spring
+            key = (*np.round(np.subtract(self.xy[j], self.xy[i]), 9), w, self._coat.get((i, j)))
+            if key not in known:
+                known[key] = self._element(i, j, w)
+            entries.append((d, *known[key]))
         # node displacement = T q + g: plates are rigid apart from their free expansion
         owner = {}
         for p, (_, nodes, _) in enumerate(self._plates):

@@ -263,6 +263,9 @@ def folded_flexure(x, y, length, width, pitch, truss_width=None, direction=1, si
     for s in (-1, 1):
         out += _beam([(x + 1.5*s*pitch, y), (x + 1.5*s*pitch, top)], width, layer)
         out += _beam([(x + .5*s*pitch, top), (x + .5*s*pitch, top - d*length + d*(size + 4))], width, layer)
+        # across the joints: polygons that only share an edge may stay separate
+        out += Element(Layout({layer: [rect(x + 1.5*s*pitch, top, width, 1), rect(x + .5*s*pitch, top, width, 1),
+                                       rect(x + .5*s*pitch, ya, width, 1)]}))
         out += clamp(x + .5*s*pitch, ya)
     nodes = [(x + q*pitch, top) for q in (-1.5, -.5, .5, 1.5)]
     truss = [rect(x, top + d*wt/2, 3*pitch + width, wt)]
@@ -495,7 +498,8 @@ def comb_drive(n, length, width, gap, overlap, x=0.0, y=0.0, direction=1, spine=
     xf = x + (np.arange(n + 1) - n/2)*pitch
     tip = y + d*(length - overlap)
     base = tip + d*length
-    fingers = [rect(q, (tip + base)/2, width, length) for q in xf]
+    # half a micrometre into the bar: polygons that only share an edge may stay separate
+    fingers = [rect(q, (tip + base)/2 + d*.25, width, length + .5) for q in xf]
     w = n*pitch + width
     bar = rect(x, base + d*spine/2, w, spine)
     fixed = Element(Layout({layer: fingers + [bar], anchor_layer: [rect(x, base + d*spine/2, w - 4, spine - 4)]},
@@ -556,7 +560,7 @@ def gap_comb(n, length, width, gap, gap_back, overlap, x=0.0, y=0.0, side=1, pad
     for sign, name, shift in ((1, "upper", 0.0), (-1, "lower", pad + 3.0)):
         far = x + s*(length + 4 + shift)
         for q in yc:
-            fingers.append(rect((x0 + far)/2, q + sign*(width + gap), abs(far - x0), width))
+            fingers.append(rect((x0 + far)/2 + s*.25, q + sign*(width + gap), abs(far - x0) + .5, width))
             # the long fingers of the lower electrode pass between the pads of the upper one
             yp = q + pitch/2 - (width + gap) if name == "upper" else q - (width + gap)
             fingers.append(rect(far + s*pad/2, yp, pad, tall))

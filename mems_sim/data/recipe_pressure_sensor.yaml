@@ -1,0 +1,17 @@
+# Pressure sensor: a square silicon membrane with a piezoresistor at the middle of each edge.
+# The four resistors form a bridge. Made on a silicon-on-insulator wafer (process piezo_soi).
+name: pressure_sensor
+parameters:
+  side: 700                 # side of the membrane
+  inset: 8                  # distance of the resistors from its edge
+steps:
+  - membrane: membrane
+    size: [side, side]
+    rim: 200
+
+  - resistor: R
+    at: [membrane.left, membrane.bottom, membrane.right, membrane.top]
+    length: 50
+    width: 8
+    inset: inset
+    doping: 3e18
