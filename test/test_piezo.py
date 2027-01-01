@@ -9,6 +9,7 @@ from mems_sim.layout import rect
 from mems_sim.mesh import Mesh
 from mems_sim.piezo import PiezoModel, coupling
 from mems_sim.plates import Laminate, Plate
+from mems_sim.units import EPS0
 
 SQUARE = [rect(0, 0, 1000, 1000)]
 
@@ -121,6 +122,44 @@ def test_aluminium_nitride_coefficients():
     assert -2.6e-6 < al.d31 < -1.9e-6
     assert -1.1 < al.e31f < -.8                                      # measured films: about -1.05 C/m²
     assert al.with_d31(-2e-6).d31 == pytest.approx(-2e-6)
+
+
+# d31, d33, d15 in pm/V. PZT: Berlincourt, Morgan technical publication TP-226. KNN: Zhang et al. 2009. BaTiO3: Wedlock 1964
+@pytest.mark.parametrize("name, published", [
+    ("PZT-4", (-123, 289, 496)), ("PZT-5A", (-171, 374, 584)), ("PZT-5H", (-274, 593, 741)),
+    ("KNN", (-32, 90, 125)), ("BaTiO3", (-78, 190, 270))])
+def test_strain_constants_follow_from_stress_constants(name, published):
+    """d = e C⁻¹ against measured values that are not in the database."""
+    m = materials.get(name)
+    d = np.linalg.solve(m.C, m.e.T).T*1e6
+    assert (d[2, 0], d[2, 2], d[0, 4]) == pytest.approx(published, rel=.05)
+
+
+def test_free_permittivity_of_pzt():
+    """A free ceramic stores more charge than a clamped one: ε^T = ε^S + d e, against TP-226."""
+    for name, free in (("PZT-4", 1300), ("PZT-5A", 1700), ("PZT-5H", 3400)):
+        m = materials.get(name)
+        d = np.linalg.solve(m.C, m.e.T).T
+        assert m.eps[2] + d[2] @ m.e[2]/EPS0 == pytest.approx(free, rel=.03)
+
+
+def test_scandium_makes_aluminium_nitride_stronger_and_softer():
+    al, sc = materials.get("AlN"), materials.get("AlScN")
+    assert sc.e31f < 2*al.e31f
+    # Lu et al., APL Mater. 2018, from the curvature of wafers; c12 and c13 carry the largest errors
+    assert sc.biaxial_modulus == pytest.approx(371e3, rel=.15)
+
+
+@pytest.mark.parametrize("name", ["AlScN", "ZnO", "KNN", "BaTiO3", "PZT-4", "PZT-5A", "PZT-5H"])
+def test_cantilever_of_every_material_against_laminate(name):
+    # wide against the film: at 10 µm the film relaxes at its free sides and the beam bends 5 % less
+    R, film = [rect(50, 0, 100, 40)], materials.get(name)
+    solid = Solid([Body(R, 0, 5, materials.get("Si"), "si"), Body(R, 5, 6, film, "film")])
+    mesh = Mesh.from_solid(solid, h=5)
+    model = PiezoModel(mesh, {"low": (R, 5), "top": (R, 6)}, fixed=np.nonzero(mesh.points[:, 0] < 1e-9)[0])
+    u = model.solve_coupled({"low": 0., "top": 1.}).u
+    tip = u[np.argmin(((model.nodes - [100, 0, 0])**2).sum(1)), 2]
+    assert abs(tip) == pytest.approx(abs(Laminate([("Si", 5.), (film, 1.)]).curvature(1.)[0])*100**2/2, rel=.015)
 
 
 # ---------------------------------------------------------- piezoresistors

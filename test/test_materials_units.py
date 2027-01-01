@@ -50,3 +50,11 @@ def test_replace():
     m = materials.get("polySi").replace(E=150e3)
     assert m.E == pytest.approx(150e3) and m.nu == pytest.approx(.22)
     assert m.scaled(1.1).E == pytest.approx(165e3)
+
+
+def test_copper_and_titanium():
+    cu, ti = materials.get("Cu"), materials.get("Ti")
+    assert not cu.strength.brittle and ti.strength is None             # only a tensile strength is known for titanium
+    # speed of sound in a thin rod, handbook values of the bulk metals: 3.8 and 5.1 km/s
+    assert np.sqrt(cu.E/cu.rho)*1e-9 == pytest.approx(3.75, rel=.05)
+    assert np.sqrt(ti.E/ti.rho)*1e-9 == pytest.approx(5.08, rel=.05)
