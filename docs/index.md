@@ -13,7 +13,7 @@
 - {doc}`book`: *A Guided Tour of MEMS and MEMS Design*, a textbook for
   self-study with examples, problems and solutions.
 - {doc}`booklet`: one sensor from the idea to the yield, for a first read.
-- {doc}`examples`: 47 notebooks with figures.
+- {doc}`examples`: 50 notebooks with figures.
 - {doc}`modules`: what each module does and how they fit together.
 - {doc}`conventions`: units, axes and signs. Read this before comparing
   results with a textbook.

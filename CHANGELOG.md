@@ -5,6 +5,9 @@
 - `materials`: copper and titanium; the piezoelectric films AlScN (32 % scandium) and ZnO; the bulk ceramics KNN, BaTiO3,
   PZT-4, PZT-5A and PZT-5H. `"PZT"` stays the film it was
 - notebook 330 (piezoelectric films) compares the piezoelectric materials as actuators and sensors
+- notebook 203 (processes at a glance): the three processes that come with the package, step by step and in labelled cuts
+  through devices made with them
+- `plot.cross_section(handle=...)` squeezes the thick handle wafer of the SOI processes
 - notebook 102 (reduced-order models) and chapter 13 of the book explain the reduction as a projection on a basis, in bras and kets, with a
   bar as the example: eigenmodes give the partial fractions of its exact response, Krylov's shapes its continued fraction
 

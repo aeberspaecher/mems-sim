@@ -170,7 +170,7 @@ def _scale(ax, x, y, width):
                 fontsize=9, annotation_clip=False)
 
 
-def cross_section(ax, section, legend=True, substrate=1.0, exaggeration=None):
+def cross_section(ax, section, legend=True, substrate=1.0, exaggeration=None, handle=None):
     """Draw the films along a cut.
 
     Parameters
@@ -186,20 +186,39 @@ def cross_section(ax, section, legend=True, substrate=1.0, exaggeration=None):
     exaggeration : float, optional
         Stretch of the z axis against x; by default the axis fills the
         frame.
+    handle : float, optional
+        For processes on a silicon-on-insulator wafer: squeeze the thick
+        film ``"handle"`` to this height [µm], so that it fits into one
+        picture with the thin films. The axis then counts from the top of
+        the handle wafer, and the height of the wafer is written into it.
 
     Returns
     -------
     ax : matplotlib axes
         The axis.
     """
-    x = section.x
-    ax.fill_between(x, -substrate, 0, color=FILM_COLORS["substrate"], lw=0, label="wafer")
-    for name, mat, a, b in section.films:
+    x, films = section.x, section.films
+    if handle:
+        full = next((b.max() for name, _, _, b in films if name == "handle"), 0)
+        if not full:
+            raise ValueError('only a section with the film "handle" can be drawn with handle=...')
+
+        def squeeze(z):
+            return np.where(z < full, (z/full - 1)*handle, z - full)
+        films = [(name, mat, squeeze(a), squeeze(b)) for name, mat, a, b in films]
+        substrate = handle
+    else:
+        ax.fill_between(x, -substrate, 0, color=FILM_COLORS["substrate"], lw=0, label="wafer")
+    for name, mat, a, b in films:
         c = FILM_COLORS.get(name, materials.get(mat).color)
         ax.fill_between(x, a, b, where=b > a + 1e-9, color=c, lw=0, 
                         label=_name(name, FILM_NAMES) if (b > a + 1e-9).any() else None)
-    top = max([b.max() for *_, b in section.films] + [0])
+    top = max([b.max() for *_, b in films] + [0])
     ax.set(xlim=(x[0], x[-1]), ylim=(-substrate, top*1.08 + .1), xlabel="along the cut [µm]", ylabel="z [µm]")
+    if handle:
+        ax.set_ylabel("above the handle [µm]")
+        ax.set_yticks([-handle, *(t for t in ax.get_yticks() if 0 <= t <= top)])
+        ax.set_yticklabels([f"−{full:g}", *(f"{t:g}" for t in ax.get_yticks()[1:])])
     if exaggeration:
         ax.set_aspect(exaggeration)
     ax.grid(False)

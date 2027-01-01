@@ -107,13 +107,14 @@ notebooks/141_contact_and_stiction
 
 From drawn polygons to a built structure and to the files for the mask shop.
 
-### Making structures (200–202)
+### Making structures (200–203)
 
 Film stacks, design rules, mask sets and deep etching.
 
 - {doc}`200 Process and cross sections <notebooks/200_process_and_cross_sections>`
 - {doc}`201 Design rules and mask sets <notebooks/201_design_rules_and_mask_sets>`
 - {doc}`202 Deep etching of SOI <notebooks/202_deep_etching_of_soi>`
+- {doc}`203 Processes at a glance <notebooks/203_processes_at_a_glance>`
 
 ### Measuring the process (210)
 
@@ -128,6 +129,7 @@ Structures that make the residual stress visible.
 notebooks/200_process_and_cross_sections
 notebooks/201_design_rules_and_mask_sets
 notebooks/202_deep_etching_of_soi
+notebooks/203_processes_at_a_glance
 notebooks/210_test_structures_for_stress
 ```
 

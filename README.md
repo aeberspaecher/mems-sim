@@ -145,7 +145,7 @@ only numpy, scipy, gdstk and scikit-fem, all under permissive licenses.
 
 Start with the notebook
 [000 from parameters to a device](notebooks/000_from_parameters_to_a_device.ipynb),
-or pick one from the [list of 47 notebooks](notebooks/README.md). They are
+or pick one from the [list of 50 notebooks](notebooks/README.md). They are
 stored with their figures.
 
 The book [*A Guided Tour of MEMS and MEMS Design*](docs/_static/mems-book.pdf) (126 pages, with
