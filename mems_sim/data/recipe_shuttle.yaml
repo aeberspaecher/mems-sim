@@ -1,0 +1,43 @@
+# A plate on four folded springs. One comb drives it along x, the other one senses the motion.
+# All lengths in µm. A number may be a formula of the parameters.
+name: shuttle
+parameters:
+  L: 150                    # length of the springs
+  w: 2                      # their width
+steps:
+  - plate: mass
+    size: [100, 100]
+    hole: 4                 # etch holes, so that the acid reaches the oxide below
+
+  - path: arm               # four copies: two edges times two shifts
+    at: [mass.top, mass.bottom]
+    shift: [-44, 44]
+    route: [L, outward, 12, back, L - 20]
+    width: w
+    cross_width: 3*w        # a stiff end, so that the beams stay parallel
+
+  - anchor: foot
+    at: arm.end
+
+  - comb: drive
+    at: mass.right
+    fingers: 8
+
+  - comb: sense
+    at: mass.left
+    fingers: 8
+
+  - shield: ground          # keeps the wafer below the mass at its potential
+    size: [110, 168]
+
+  - pad: Mass
+    at: [0, -270]
+    to: ground.contact
+
+  - pad: Drive
+    at: [190, 0]
+    to: drive.contact
+
+  - pad: Sense
+    at: [-190, 0]
+    to: sense.contact

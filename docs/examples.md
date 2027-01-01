@@ -10,7 +10,7 @@ part, the tens digit the chapter, the last digit the place in the chapter.
 
 ## 0xx Start here
 
-One device from its parameters to the response, the units and materials, and the files that connect mems-sim with other tools.
+One device from its parameters to the response, the units and materials, the files that connect mems-sim with other tools, and how to build and optimize devices of your own.
 
 ### Orientation (000–002)
 
@@ -20,6 +20,18 @@ Read the first notebook for the big picture.
 - {doc}`001 Units, scaling and materials <notebooks/001_units_scaling_materials>`
 - {doc}`002 Files for other tools <notebooks/002_files_for_other_tools>`
 
+### Build your own device (010–016)
+
+Put a device together from named parts, in Python or in a text file, and let a design study choose its sizes. Each example is checked by hand and followed to its electrical side.
+
+- {doc}`010 Build your own device <notebooks/010_build_your_own_device>`
+- {doc}`011 Accelerometer from parts <notebooks/011_accelerometer_from_parts>`
+- {doc}`012 Gyroscope from parts <notebooks/012_gyroscope_from_parts>`
+- {doc}`013 Pressure sensor from parts <notebooks/013_pressure_sensor_from_parts>`
+- {doc}`014 Micromirror from parts <notebooks/014_micromirror_from_parts>`
+- {doc}`015 Design study <notebooks/015_design_study>`
+- {doc}`016 Piezoelectric mirror with torsion bars <notebooks/016_piezoelectric_mirror_with_torsion_bars>`
+
 ```{toctree}
 :hidden:
 :caption: 0xx Start here
@@ -27,6 +39,13 @@ Read the first notebook for the big picture.
 notebooks/000_from_parameters_to_a_device
 notebooks/001_units_scaling_materials
 notebooks/002_files_for_other_tools
+notebooks/010_build_your_own_device
+notebooks/011_accelerometer_from_parts
+notebooks/012_gyroscope_from_parts
+notebooks/013_pressure_sensor_from_parts
+notebooks/014_micromirror_from_parts
+notebooks/015_design_study
+notebooks/016_piezoelectric_mirror_with_torsion_bars
 ```
 
 ## 1xx Mechanics

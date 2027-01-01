@@ -10,7 +10,7 @@
 ## Where to start
 
 - {doc}`install`: Python package and optional tools.
-- {doc}`examples`: 33 notebooks with figures.
+- {doc}`examples`: 40 notebooks with figures.
 - {doc}`modules`: what each module does and how they fit together.
 - {doc}`conventions`: units, axes and signs. Read this before comparing
   results with a textbook.

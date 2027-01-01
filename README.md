@@ -76,11 +76,38 @@ circuit.small_signal(upper=5, lower=5).to_spice("sensor_ac.sub")
 See notebooks [340 (parasitics from the layout)](notebooks/340_parasitics_from_the_layout.ipynb)
 and [341 (equivalent circuits in SPICE)](notebooks/341_equivalent_circuits_in_spice.ipynb).
 
+Is your device not among the built-in ones? Put it together from named parts, in Python or as a text file:
+
+```yaml
+name: shuttle
+parameters: {L: 150, w: 2}
+steps:
+  - plate: mass
+    size: [100, 100]
+    hole: 4
+  - path: arm                     # four folded springs
+    at: [mass.top, mass.bottom]
+    shift: [-44, 44]
+    route: [L, outward, 12, back, L - 20]
+    width: w
+  - anchor: foot
+    at: arm.end
+  - comb: drive
+    at: mass.right
+    fingers: 8
+```
+
+`python -m mems_sim.recipe shuttle.yaml` checks it and prints its frequencies, and a design study
+finds the best arrangement and sizes. See notebooks [010 (build your own device)](notebooks/010_build_your_own_device.ipynb)
+and [015 (design study)](notebooks/015_design_study.ipynb).
+
+![One text file, four springs: straight, folded, L-shaped and the flexure](docs/images/recipe.png)
+
 ## Modules
 
 | | Modules | What they do |
 |---|---|---|
-| Design | `layout`, `elements`, `devices` | polygons on named layers, GDSII and OASIS; springs, combs, plates, anchors, marks; complete devices and test structures |
+| Design | `layout`, `elements`, `devices`, `recipe`, `study` | polygons on named layers, GDSII and OASIS; springs, combs, plates, anchors, marks; complete devices and test structures; devices of your own from named parts in Python or YAML; the best arrangement and sizes |
 | Making | `process`, `drc`, `masks` | deposit, etch, release, tolerances; design rules; wafer, alignment marks, one file per mask |
 | Mechanics | `geometry`, `mesh`, `fem`, `frames`, `plates`, `strength`, `materials` | solids and STEP; bricks and tetrahedra; deflection, stress, residual stress, modes, buckling; fast beam model; plates and stacks of films, also with large deflection; principal stress, safety margin, probability of fracture |
 | Transducers | `electrostatics`, `piezoresistive`, `piezo`, `damping`, `rom`, `gyro`, `circuit` | capacitance and force, field solution, pull-in; resistors and bridge; coupled finite elements for piezoelectric films; gas films and noise; reduced model in time and frequency; Coriolis force, quadrature and noise of rate sensors; conductors, parasitics and equivalent circuits from the masks |
@@ -107,7 +134,7 @@ only numpy, scipy, gdstk and scikit-fem, all under permissive licenses.
 
 Start with the notebook
 [000 from parameters to a device](notebooks/000_from_parameters_to_a_device.ipynb),
-or pick one from the [list of 33 notebooks](notebooks/README.md). They are
+or pick one from the [list of 40 notebooks](notebooks/README.md). They are
 stored with their figures.
 
 ## How far to trust it

@@ -13,6 +13,8 @@ Design
    mems_sim.layout
    mems_sim.elements
    mems_sim.devices
+   mems_sim.recipe
+   mems_sim.study
 
 Process and masks
 -----------------

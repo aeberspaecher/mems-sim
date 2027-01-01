@@ -1,0 +1,62 @@
+# Accelerometer, sensitive along y: a long mass on four folded springs, with fingers between fixed ones.
+# The arrangement follows US 5,345,824 and the ADXL50, the gap is 2 µm as the process asks for.
+name: accelerometer
+parameters:
+  cells: 21                 # moving fingers on each side
+  gap: 2
+  finger: 3                 # width of the fingers
+  back: 3                   # distance between neighbouring cells
+  W: 54                     # size of the mass
+  H: cells*(3*finger + 2*gap + back) + 20
+  L: 97                     # length of the springs
+  w: 2                      # their width
+steps:
+  - plate: mass
+    size: [W, H]
+    hole: 4
+    pitch: 18
+
+  - path: arm
+    at: [mass.left, mass.right]
+    shift: [4 - H/2, H/2 - 4]
+    route: [L, outward, 16, back, L]
+    width: w
+    cross_width: 3*w
+
+  - anchor: foot            # the springs end above and below the mass
+    at: arm.end
+    size: [W/2 - 3, 12]
+
+  - gap_comb: sense         # motion towards +y closes the gaps to sense_plus
+    at: [mass.left, mass.right]
+    fingers: cells
+    length: 115
+    width: finger
+    gap: gap
+    gap_back: back
+    overlap: 104
+
+  - shield: ground          # at the potential of the mass, reaches below its feet
+    size: [W + 18, H + 40]
+
+  - pad: Mass
+    at: [0, -H/2 - 130]
+    to: ground.contact
+
+  - pad: Plus_left
+    at: [-W/2 - 123.5, H/2 + 90]
+    to: sense.1.plus
+
+  - pad: Minus_left
+    at: [-W/2 - 223.5, H/2 + 90]
+    to: sense.1.minus
+    via: [[-W/2 - 223.5, H/2 + 15], [-W/2 - 135.5, H/2 + 15]]
+
+  - pad: Plus_right
+    at: [W/2 + 123.5, H/2 + 90]
+    to: sense.2.plus
+
+  - pad: Minus_right
+    at: [W/2 + 223.5, H/2 + 90]
+    to: sense.2.minus
+    via: [[W/2 + 223.5, H/2 + 15], [W/2 + 135.5, H/2 + 15]]

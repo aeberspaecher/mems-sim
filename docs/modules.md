@@ -8,6 +8,7 @@ wherever a file format fits.
 | Data type | Made by | Used by |
 |---|---|---|
 | `layout.Layout` | `elements`, `devices`, `Layout.read()` | `process`, `drc`, `masks` |
+| `recipe.Recipe` | Python, YAML files, `recipe.load()` | everything a device of `devices` is good for, `study` |
 | `geometry.Solid` | `Process.build()`, `geometry.extrude()` | `mesh`, STEP |
 | `mesh.Mesh` | `Mesh.from_solid()`, `Mesh.from_gmsh()`, `Mesh.read()` | `fem`, `calculix` |
 | `fem.Modes` | `ElasticModel.modes()`, `Frame.modes()` | `rom` |
@@ -16,6 +17,13 @@ wherever a file format fits.
 | `circuit.Extraction` | `circuit.extract()` from a `Layout` and a `Process` | `plot.nets()`, `Extraction.circuit()` |
 | `circuit.Circuit` | `Extraction.circuit()`, `Device.circuit()` | schematic, SPICE |
 | table of deviations | `Variation.sample()`, `design()`, `wafers()`, `read_runs()` | `surrogate`, `yields`, CSV |
+
+## A device from a text file
+
+`recipe` builds a device from named parts. The file is data, so people and programs can write it, and
+a formula in it can only calculate. `options` switch between arrangements, `vary` gives ranges, and
+`study.optimize()` searches both. `Recipe.model()` picks the mechanics: beams for a mass on
+springs, plate theory for a membrane, finite elements for a mirror.
 
 ## Two models of the mechanics
 

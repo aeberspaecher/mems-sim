@@ -1,0 +1,60 @@
+# A family for design studies: one plate with combs, held by four kinds of springs.
+# 'options' are the topologies, 'vary' the ranges of the parameters.
+name: suspensions
+options:
+  spring: [straight, folded, L_shaped, flexure]   # the first one is built
+parameters:
+  W: 100                    # size of the plate
+  H: 90
+  L: 150                    # length of the springs
+  w: 2                      # their width
+  n: 5                      # fingers of each comb
+vary:                       # lowest, highest, step (0.1 if left out)
+  W: [70, 160, 1]
+  H: [50, 120, 1]
+  L: [50, 300, 1]
+  w: [2, 4]
+steps:
+  - plate: mass
+    size: [W, H]
+    hole: 4
+
+  - path: arm
+    when: {spring: straight}
+    at: [mass.top, mass.bottom]
+    shift: [6 - W/2, W/2 - 6]
+    route: [L]
+    width: w
+
+  - path: arm
+    when: {spring: folded}
+    at: [mass.top, mass.bottom]
+    shift: [6 - W/2, W/2 - 6]
+    route: [L, outward, 12, back, L - 20]
+    width: w
+    cross_width: 3*w
+
+  - path: arm
+    when: {spring: L_shaped}
+    at: [mass.top, mass.bottom]
+    shift: [6 - W/2, W/2 - 6]
+    route: [L, outward, 40]
+    width: w
+
+  - anchor: foot
+    when: {spring: [straight, folded, L_shaped]}
+    at: arm.end
+
+  - folded_flexure: flexure
+    when: {spring: flexure}
+    at: [mass.top, mass.bottom]
+    length: L
+    width: w
+
+  - comb: drive
+    at: mass.right
+    fingers: n
+
+  - comb: sense
+    at: mass.left
+    fingers: n

@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.9.0
+
+Devices of your own, and design studies.
+
+- `recipe`: a device from named parts (plates, springs, combs, electrodes, membranes, resistors,
+  piezoelectric meanders), written in Python or YAML. `Recipe` checks for loose pieces, short circuits and broken
+  rules, reports the main numbers, and works like the built-in devices
+- `options` (arrangements) and `vary` (ranges) in a recipe, `study.optimize()` finds the best sizes for
+  every arrangement
+- `python -m mems_sim.recipe my_device.yaml` prints problems and numbers, `--schema` the format as JSON Schema
+- finished recipes: accelerometer, gyroscope, pressure sensor, electrostatic mirror, piezoelectric mirror after
+  DE 10 2018 215 528 A1, and a family of four suspensions
+- `electrostatics.tilting_plate()`: a plate that turns, for reduced models and SPICE
+- `materials`: PZT
+- `elements`: fingers and trusses overlap the parts they join, so that no polygons only share an edge
+- `frames`: equal beams are calculated once, about twice as fast
+- new dependencies `pyyaml` and `threadpoolctl`
+- notebooks 010 (build your own device) to 016 (piezoelectric mirror with torsion bars)
+
 ## 0.8.0
 
 Equivalent circuits with parasitics.

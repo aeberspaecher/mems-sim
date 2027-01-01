@@ -1,0 +1,64 @@
+# Mirror for slow scanning after the published patent application DE 10 2018 215 528 A1.
+# Meander springs with a piezoelectric film turn the mirror about x. Two torsion bars
+# hold the axis and keep the mirror from moving up and down. 'options' are the variants
+# of the application and its prior art.
+#
+# From the application: the arrangement (figures 1 and 5), a meander of at least 8 mm,
+# 1 to 2 µm of PZT, a tilt of at least 4°. All other dimensions are choices of mems-sim.
+name: piezo_mirror
+options:
+  torsion: [bars, none]             # 'none' is the prior art
+  springs: [four, two]              # figure 1, or only the upper pair as in claim 1
+parameters:
+  W: 1000                           # width of the mirror; its height follows from L
+  n: 10                             # limbs of each meander
+  L: 2000                           # length of a limb, 10 x 2000 µm = 20 mm
+  b: 100                            # width of a limb
+  gap: 30                           # between limbs
+  link: 60                          # width of the pieces that join the limbs
+  bar: 20                           # width of the torsion bars
+  t: 35                             # thickness of the silicon, common for such mirrors are 35 to 50 µm
+  reach: n*(b + gap) + gap          # room for a meander beside the mirror
+films:
+  device: {thickness: t}
+  aln: {material: PZT, thickness: 2}
+  metal: {thickness: 0.2}
+vary:
+  n: [6, 12, 2]
+  L: [1000, 2600, 10]
+  b: [60, 200, 5]
+  bar: [10, 60, 1]
+steps:
+  - rim: frame
+    opening: [W + 2*reach, 2*L + 100]
+    width: 300
+
+  - plate: mirror
+    size: [W, 2*L - 2*gap + 100]
+
+  - path: bar
+    when: {torsion: bars}
+    at: [mirror.left, mirror.right]
+    to: [frame.left, frame.right]
+    width: bar
+
+  - piezo_meander: upper
+    at: frame.top
+    to: mirror
+    shift: [b/2 + gap - W/2 - reach, W/2 + reach - gap - b/2]
+    limbs: n
+    length: L
+    width: b
+    gap: gap
+    link: link
+
+  - piezo_meander: lower
+    when: {springs: four}
+    at: frame.bottom
+    to: mirror
+    shift: [b/2 + gap - W/2 - reach, W/2 + reach - gap - b/2]
+    limbs: n
+    length: L
+    width: b
+    gap: gap
+    link: link

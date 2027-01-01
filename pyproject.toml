@@ -22,6 +22,8 @@ dependencies = [
     "scipy>=1.10",
     "gdstk>=0.9.50",
     "scikit-fem>=10",
+    "pyyaml",
+    "threadpoolctl",
 ]
 
 [project.optional-dependencies]
@@ -31,7 +33,7 @@ cad = ["build123d"]  # geometry: STEP export (OpenCascade)
 gmsh = ["gmsh"]  # mesh: tetrahedra for curved outlines (AGPL; needs the system library libGLU)
 notebooks = ["matplotlib", "jupyterlab", "ipywidgets"]
 docs = ["sphinx>=7", "furo", "numpydoc", "myst-nb", "sphinx-copybutton", "matplotlib"]
-test = ["pytest>=8.2", "pytest-xdist", "matplotlib", "meshio", "klayout"]  # klayout: independent check of masks and design rules
+test = ["pytest>=8.2", "pytest-xdist", "matplotlib", "meshio", "klayout", "jsonschema"]  # klayout: independent check of masks and design rules
 
 [project.urls]
 Homepage = "https://github.com/aeberspaecher/mems-sim"
@@ -47,7 +49,7 @@ include = ["mems_sim*"]
 version = { attr = "mems_sim.__version__" }
 
 [tool.setuptools.package-data]
-mems_sim = ["data/*.json"]
+mems_sim = ["data/*.json", "data/*.yaml"]
 
 [tool.numpydoc_validation]
 checks = ["GL08", "PR01", "PR02", "PR03", "PR10", "RT01"]

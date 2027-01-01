@@ -13,6 +13,7 @@ last digit the place in the chapter. The parts and chapters are listed in
 <!-- toc:overview-start -->
 - **0xx Start here** (000–099)
   - Orientation: [000 from parameters to a device](000_from_parameters_to_a_device.ipynb), [001 units, scaling and materials](001_units_scaling_materials.ipynb), [002 files for other tools](002_files_for_other_tools.ipynb)
+  - Build your own device: [010 build your own device](010_build_your_own_device.ipynb), [011 accelerometer from parts](011_accelerometer_from_parts.ipynb), [012 gyroscope from parts](012_gyroscope_from_parts.ipynb), [013 pressure sensor from parts](013_pressure_sensor_from_parts.ipynb), [014 micromirror from parts](014_micromirror_from_parts.ipynb), [015 design study](015_design_study.ipynb), [016 piezoelectric mirror with torsion bars](016_piezoelectric_mirror_with_torsion_bars.ipynb)
 - **1xx Mechanics** (100–199)
   - Springs and modes: [100 beams and springs](100_beams_and_springs.ipynb), [101 folded-beam resonator](101_folded_beam_resonator.ipynb)
   - Residual stress: [110 residual stress and buckling](110_residual_stress_buckling.ipynb)
@@ -46,6 +47,13 @@ last digit the place in the chapter. The parts and chapters are listed in
 | [000 from parameters to a device](000_from_parameters_to_a_device.ipynb) | `devices`, `process`, `rom` | a comb-driven resonator from the mask to its response in air |
 | [001 units, scaling and materials](001_units_scaling_materials.ipynb) | `units`, `materials` | why small machines are different; film data with sources; anisotropy of silicon |
 | [002 files for other tools](002_files_for_other_tools.ipynb) | `layout`, `geometry`, `mesh`, `calculix`, `rom` | GDSII, OASIS, STEP, VTU, MSH, INP, SPICE and JSON, read back by other programs |
+| [010 build your own device](010_build_your_own_device.ipynb) | `recipe`, `elements`, `frames` | a device from named parts in Python or YAML, checks that explain mistakes, coupled masses against theory, variants in one file |
+| [011 accelerometer from parts](011_accelerometer_from_parts.ipynb) | `recipe`, `rom`, `circuit` | mass, folded springs and fingers step by step; by hand, beams, finite elements; charge amplifier with parasitics in ngspice |
+| [012 gyroscope from parts](012_gyroscope_from_parts.ipynb) | `recipe`, `gyro`, `circuit` | L-shaped springs set two frequencies; drive as a resonant circuit; signal and tuning |
+| [013 pressure sensor from parts](013_pressure_sensor_from_parts.ipynb) | `recipe`, `plates`, `piezoresistive`, `circuit` | membrane by plate theory, bridge, noise and bandwidth in ngspice, size against linearity |
+| [014 micromirror from parts](014_micromirror_from_parts.ipynb) | `recipe`, `fem`, `rom`, `circuit` | torsion bars, tilt and pull-in by hand and with finite elements, linear drive, step response in ngspice |
+| [015 design study](015_design_study.ipynb) | `study`, `recipe`, `frames` | four kinds of springs, each with its best sizes; stress drift by hand; check in three dimensions |
+| [016 piezoelectric mirror with torsion bars](016_piezoelectric_mirror_with_torsion_bars.ipynb) | `recipe`, `study`, `piezo` | four arrangements after a patent application, tilt by hand, equivalent circuit, smallest voltage for 4°, price of thickness |
 
 ### 1xx Mechanics
 

@@ -3,7 +3,7 @@
   {
    "number": "0",
    "title": "Start here",
-   "intro": "One device from its parameters to the response, the units and materials, and the files that connect mems-sim with other tools.",
+   "intro": "One device from its parameters to the response, the units and materials, the files that connect mems-sim with other tools, and how to build and optimize devices of your own.",
    "chapters": [
     {
      "title": "Orientation",
@@ -12,6 +12,19 @@
       "000_from_parameters_to_a_device",
       "001_units_scaling_materials",
       "002_files_for_other_tools"
+     ]
+    },
+    {
+     "title": "Build your own device",
+     "intro": "Put a device together from named parts, in Python or in a text file, and let a design study choose its sizes. Each example is checked by hand and followed to its electrical side.",
+     "notebooks": [
+      "010_build_your_own_device",
+      "011_accelerometer_from_parts",
+      "012_gyroscope_from_parts",
+      "013_pressure_sensor_from_parts",
+      "014_micromirror_from_parts",
+      "015_design_study",
+      "016_piezoelectric_mirror_with_torsion_bars"
      ]
     }
    ]

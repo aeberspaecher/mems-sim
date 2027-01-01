@@ -1115,3 +1115,64 @@ def _mechanics(ax, rom, x0, y0):
              f"f₀ = {quantity(abs(rom.frequency), 'Hz')}", f"Q = {float(f'{rom.quality:.3g}'):g}"]
     ax.text(x, y0 - .65, "\n".join(lines), va="top", fontsize=8, color=INK, linespacing=1.4)
     return wall + .2
+
+
+# ---------------------------------------------------------------- recipes
+ROLE_COLORS = {"wiring": "#c3c8cf", "electrode": ORANGE, "anchor": YELLOW, "spring": AQUA, "moving": BLUE,
+               "resistor": VIOLET, "piezo": RED, "piezo_minus": VIOLET}
+ROLE_NAMES = {"wiring": "wiring on the wafer", "electrode": "fixed electrode", "anchor": "anchor, held by the wafer",
+              "spring": "spring", "moving": "moving part", "resistor": "resistor",
+              "piezo": "piezo film, +V", "piezo_minus": "piezo film, −V"}
+
+
+def parts(ax, recipe, names=True, legend=True, scale_bar=True, view=None):
+    """Draw a recipe with its parts coloured by what they do and labelled by name.
+
+    Parameters
+    ----------
+    ax : matplotlib axes
+        Where to draw.
+    recipe : recipe.Recipe
+        The recipe.
+    names : bool or sequence of str
+        Write the names at the parts, or only these names.
+    legend, scale_bar : bool
+        What to add.
+    view : (float, float, float, float), optional
+        Part of the layout to show, ``(x0, y0, x1, y1)`` [µm].
+
+    Returns
+    -------
+    ax : matplotlib axes
+        The axis.
+    """
+    from matplotlib.collections import PolyCollection
+    from matplotlib.patches import Patch
+    pieces = recipe.parts()
+    soi = any(r == "resistor" for _, r, _ in pieces)          # a membrane: what lies on top must stay visible
+    for i, role in enumerate(ROLE_COLORS):
+        # wiring lies below the structure, on a membrane it lies on top
+        z = 1 + (6 if soi and role == "wiring" else i)
+        z += 6 if soi and role == "resistor" else 0
+        for _, r, lay in pieces:
+            if r == role:
+                polygons = [p for v in lay.merged().layers.values() for p in v]
+                ax.add_collection(PolyCollection(polygons, facecolor=ROLE_COLORS[role], zorder=z,
+                                                 # thin springs stay visible in small pictures
+                                                 edgecolor=ROLE_COLORS[role] if role == "spring" else "none", lw=.8,
+                                                 alpha=.35 if soi and role in ("moving", "anchor") else 1))
+    x0, y0, x1, y1 = view or recipe.layout.bbox
+    m = 0 if view else .05*max(x1 - x0, y1 - y0)
+    ax.set(xlim=(x0 - m, x1 + m), ylim=(y0 - m, y1 + m), aspect="equal")
+    _bare(ax)
+    for name, x, y in recipe.labels() if names else []:
+        if (names is True or name.split(" ")[0] in names) and x0 <= x <= x1 and y0 <= y <= y1:
+            tag(ax, name.replace("_", " "), x, y, zorder=20)
+    if legend:
+        there = [r for r in ROLE_COLORS if any(q == r for _, q, _ in pieces)]
+        label = {**ROLE_NAMES, **({"anchor": "thick rim", "moving": "membrane", "wiring": "leads and bond pads"} if soi else {})}
+        ax.legend(handles=[Patch(color=ROLE_COLORS[r], label=label[r]) for r in there[::-1]], loc="upper left",
+                  bbox_to_anchor=(1.0, 1.0), fontsize=9)
+    if scale_bar and not view:
+        _scale(ax, x0, y0 - m/2, x1 - x0)
+    return ax
