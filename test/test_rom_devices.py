@@ -205,6 +205,7 @@ def test_cubic_spring():
         assert np.allclose(a*np.hypot(1 - 1e-9*w**2 + .375*a**2, 1e-7*w), .02, rtol=1e-6)
 
 
+@pytest.mark.skipif(shutil.which("ngspice") is None, reason="ngspice is not installed")
 def test_ngspice_knows_the_cubic_spring(tmp_path):
     m = ReducedModel(1e-9, 1.0, 6e-6, {"p": es.ParallelPlate(1e4, 2, 1)}, cubic=.8)
     m.to_spice(tmp_path/"s.sub")
