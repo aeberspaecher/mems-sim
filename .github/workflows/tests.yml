@@ -1,0 +1,50 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # the package alone, tests of missing tools are skipped
+          - python-version: "3.11"
+            extras: ""
+          # with every tool that reads our files
+          - python-version: "3.13"
+            extras: ",io,cad,gmsh"
+    env:
+      OPENBLAS_NUM_THREADS: 1
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: pyproject.toml
+      - name: Install CalculiX, ngspice and the library for gmsh
+        if: matrix.extras != ''
+        run: sudo apt-get update && sudo apt-get install -y calculix-ccx ngspice libglu1-mesa
+      - name: Install mems-sim
+        run: python -m pip install -e ".[test${{ matrix.extras }}]"
+      - name: Run tests
+        run: python -m pytest -n auto -rs
+
+  lint:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python -m pip install ruff
+      - run: ruff check .

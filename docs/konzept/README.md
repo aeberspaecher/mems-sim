@@ -2,6 +2,8 @@
 
 mems-sim führt einen Parametersatz durch die ganze Kette: Layout, Masken, Prozess, FEM, Wandler, Sensor, Yield. Jedes Glied ist einzeln nutzbar und spricht Standardformate. Nach jeder Ausbaustufe gibt es ein fertiges Beispiel mit Notebooks.
 
+**Stand:** Die Stufen 0 bis 3 sind gebaut, siehe [README](../../README.md) und [Notebooks](../../notebooks/README.md). Abweichungen vom ursprünglichen Plan stehen jeweils als Nachtrag dabei.
+
 Inhalt: [Ausbaustufen](#1-ausbaustufen) · [Architektur](#2-architektur) · [Schnittstellen](#3-modular-und-offen-für-andere-tools) · [Elemente](#4-elementbibliothek) · [Prozess](#5-prozessmodell) · [FEM](#6-fem) · [Wandler](#7-wandler) · [Yield](#8-monte-carlo-yield-und-einflussstärken) · [Beispiele](#9-beispiel-designs) · [Lernmaterial](#10-notebooks-und-begleitbüchlein) · [Risiken](#11-risiken)
 
 ## 1. Ausbaustufen
@@ -25,17 +27,17 @@ Stufe 1 enthält schon eine kleine Streuungsrechnung. Der volle Umfang folgt in 
 
 ![Kette vom Design bis zum Yield](bilder/02_architektur.png)
 
-So könnte Stufe 1 aussehen (Entwurf, noch nicht implementiert):
+So sieht der Aufruf heute aus:
 
 ```python
-import mems_sim as ms
+from mems_sim import devices, process
 
-pdk = ms.process.load("surface_poly")              # Schichtplan, Regeln, Streuung
-res = ms.devices.FoldedBeamResonator(mass=(100, 100), L=150, w=2)
+pdk = process.load("surface_poly")                 # Schichtplan, Regeln, Streuung
+res = devices.FoldedBeamResonator(plate=(100, 90), length=150, width=2)
 
-res.layout(pdk).write("resonator.gds")             # Maske
-solid = pdk.build(res.layout(pdk))                 # Prozess: 3D-Geometrie
-modes = ms.fem.modes(solid, prestress=True)        # Eigenfrequenzen
+res.layout.write("resonator.gds", pdk.layermap)    # Maske
+res.solid(pdk).write_step("resonator.step")        # Prozess: 3D-Geometrie
+res.fem(pdk).modes(4)                              # Eigenfrequenzen mit Eigenspannung
 ```
 
 Festlegungen:
@@ -43,7 +45,7 @@ Festlegungen:
 - **Einheiten:** µm, µN, MPa, kg, s. Diese Einheiten passen ohne Umrechnungsfaktor zusammen.
 - **Python ab 3.11**, weil das aktuelle scikit-fem 13.1 das verlangt.
 - **Code, Docstrings und Notebooks auf Englisch**, wie in pyoptics.
-- **Lizenz-Vorschlag: BSD-3-Clause**, wie pyoptics.
+- **Lizenz: BSD-3-Clause**, wie pyoptics.
 
 ## 3. Modular und offen für andere Tools
 
@@ -55,7 +57,9 @@ Drei Regeln sichern das ab:
 2. **Löser sind austauschbar.** Eingebaut ist scikit-fem. Andere Löser wie CalculiX oder NGSolve hängen sich über dieselbe kleine Schnittstelle ein.
 3. **Jedes Format hat einen Rundlauftest in der CI:** schreiben, mit dem fremden Tool lesen, vergleichen.
 
-Schon ausprobiert: GDSII und OASIS aus gdstk liest KLayout maßhaltig. Ein Hexaedernetz übersteht den Weg über VTU, INP und MSH. Die übrigen Formate im Bild sind geplant und noch nicht getestet.
+Schon ausprobiert: GDSII und OASIS aus gdstk liest KLayout maßhaltig. Ein Hexaedernetz übersteht den Weg über VTU, INP und MSH. 
+
+Nachtrag zu den Stufen 0 bis 3: STEP (OpenCascade), die CalculiX-Eingabe und SPICE (ngspice) sind jetzt gebaut und haben Rundlauftests. Verilog-A und FMU bleiben geplant.
 
 | Aufgabe | Wahl | Lizenz laut PyPI | Rolle |
 |---|---|---|---|
@@ -98,6 +102,8 @@ Eigenspannung muss von Anfang an mitgerechnet werden:
 ![Frequenz über Eigenspannung und Yield](bilder/05_yield.png)
 
 Bei geraden, beidseitig eingespannten Balken senken −20 MPa die Frequenz von 39,8 auf 15,5 kHz. Im unteren Bild fällt der Yield dadurch auf 54 %. Die blaue Kurve steht für eine ideal spannungsfreie Aufhängung, der eine gefaltete Feder nahekommt.
+
+> **Nachtrag aus Stufe 1:** Das Bild und die Probe setzen die volle Schichtspannung im Balken an. Ein schmaler, freigelegter Balken behält aber nur den Anteil (1 − ν), bei Polysilizium 78 %. Eine Platte zwischen den Balken erhöht ihn wieder, weil sie sich mit ausdehnt. Beides hebt sich bei diesem Beispiel fast auf, deshalb passte die einfache Rechnung. Das Paket rechnet beide Effekte richtig, geprüft gegen CalculiX.
 
 ## 7. Wandler
 

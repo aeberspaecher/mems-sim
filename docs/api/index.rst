@@ -1,0 +1,58 @@
+API reference
+=============
+
+Each page starts with the module docstring, followed by every public class
+and function. Units and signs are described in :doc:`../conventions`.
+
+Design
+------
+
+.. autosummary::
+   :toctree: generated
+
+   mems_sim.layout
+   mems_sim.elements
+   mems_sim.devices
+
+Process and masks
+-----------------
+
+.. autosummary::
+   :toctree: generated
+
+   mems_sim.process
+   mems_sim.drc
+   mems_sim.masks
+
+Mechanics
+---------
+
+.. autosummary::
+   :toctree: generated
+
+   mems_sim.materials
+   mems_sim.geometry
+   mems_sim.mesh
+   mems_sim.fem
+   mems_sim.frames
+   mems_sim.calculix
+
+Transducers and sensors
+-----------------------
+
+.. autosummary::
+   :toctree: generated
+
+   mems_sim.electrostatics
+   mems_sim.damping
+   mems_sim.rom
+   mems_sim.scatter
+
+Utilities
+---------
+
+.. autosummary::
+   :toctree: generated
+
+   mems_sim.units
+   mems_sim.plot
