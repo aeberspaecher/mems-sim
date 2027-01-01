@@ -26,6 +26,7 @@ last digit the place in the chapter. The parts and chapters are listed in
   - Damping and noise: [310 damping and thermal noise](310_damping_and_thermal_noise.ipynb)
   - Piezoresistance: [320 piezoresistors and bridge](320_piezoresistors_and_bridge.ipynb)
   - Piezoelectricity: [330 piezoelectric films](330_piezoelectric_films.ipynb)
+  - Equivalent circuits: [340 parasitics from the layout](340_parasitics_from_the_layout.ipynb), [341 equivalent circuits in SPICE](341_equivalent_circuits_in_spice.ipynb)
 - **4xx Variation and yield** (400–499)
   - Scatter and influences: [400 process scatter and influences](400_process_scatter_influences.ipynb), [401 wafer maps and correlated scatter](401_wafer_maps_correlated_scatter.ipynb), [402 surrogate models](402_surrogate_models.ipynb), [403 influences with interactions](403_influences_with_interactions.ipynb)
 - **5xx Devices** (500–599)
@@ -76,6 +77,8 @@ last digit the place in the chapter. The parts and chapters are listed in
 | [310 damping and thermal noise](310_damping_and_thermal_noise.ipynb) | `damping` | squeeze and slide films, six measured plates, pressure, noise |
 | [320 piezoresistors and bridge](320_piezoresistors_and_bridge.ipynb) | `piezoresistive`, `plates` | directions, doping, bridge, the element of the MPX100 against data sheet and COMSOL |
 | [330 piezoelectric films](330_piezoelectric_films.ipynb) | `piezo`, `plates` | a measured bimorph, best thickness and electrode, coupling against beam theory |
+| [340 parasitics from the layout](340_parasitics_from_the_layout.ipynb) | `circuit`, `electrostatics` | conductors of a layout, plates, edges and squares by hand, a check in three dimensions, where the capacitance of a sensor goes |
+| [341 equivalent circuits in SPICE](341_equivalent_circuits_in_spice.ipynb) | `circuit`, `devices` | schematics and netlists from the masks, motional R, L, C by hand, ngspice, what parasitics do to an accelerometer |
 
 ### 4xx Variation and yield
 
@@ -115,7 +118,7 @@ and are skipped without them, except where noted:
 |---|---|---|
 | gmsh (needed) | 210 test structures for stress | `pip install gmsh`, system library libGLU |
 | CalculiX | 002 files for other tools, 101 folded-beam resonator | `apt install calculix-ccx` |
-| ngspice | 002 files for other tools, 501 accelerometer with readout circuit | `apt install ngspice` |
+| ngspice | 002 files for other tools, 341 equivalent circuits in SPICE, 501 accelerometer with readout circuit | `apt install ngspice` |
 | KLayout, build123d, meshio | 002 files for other tools, 201 design rules and mask sets | `pip install klayout build123d meshio` |
 
 To run all notebooks and store their outputs:

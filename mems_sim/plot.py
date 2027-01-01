@@ -1028,7 +1028,7 @@ def schematic(ax, circuit, least=None):
             col = len(columns) - 1
         columns[col].append((lo, hi))
         place[k] = col
-    x_link, wide = 4.3, .95
+    x_link, wide = 4.3, 1.2
     x_hub = x_link + wide*len(columns) + 1.3
     low = -step*(len(rows) - 1) - (1.5 if hub else .6)
 
@@ -1086,9 +1086,9 @@ def schematic(ax, circuit, least=None):
     if c.rom is not None:
         right = _mechanics(ax, c.rom, x_hub, -step*(len(rows) - 1)/2)
     if left_out:
-        ax.text(x_hub, low - .25, f"{left_out} capacitors below {quantity(least*1e-12, 'F')} are not drawn", fontsize=8,
+        ax.text(x_hub, low - .5, f"{left_out} capacitors below {quantity(least*1e-12, 'F')} are not drawn", fontsize=8,
                 color=GREY, ha="right")
-    ax.set(xlim=(-1.9, right), ylim=(low - .4, .65), aspect="equal")
+    ax.set(xlim=(-1.9, right), ylim=(low - .65, .65), aspect="equal")
     _bare(ax)
     return ax
 

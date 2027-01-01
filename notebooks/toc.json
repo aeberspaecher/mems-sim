@@ -80,7 +80,7 @@
   {
    "number": "3",
    "title": "Transducers",
-   "intro": "Electrostatic, piezoresistive and piezoelectric transducers, and the gas that damps the motion.",
+   "intro": "Electrostatic, piezoresistive and piezoelectric transducers, the gas that damps the motion, and the circuit that a sensor is for its electronics.",
    "chapters": [
     {
      "title": "Electrostatics",
@@ -109,6 +109,14 @@
      "intro": "Voltage becomes motion, and motion becomes charge.",
      "notebooks": [
       "330_piezoelectric_films"
+     ]
+    },
+    {
+     "title": "Equivalent circuits",
+     "intro": "Lines, pads and the moving mass as a netlist for the circuit designer.",
+     "notebooks": [
+      "340_parasitics_from_the_layout",
+      "341_equivalent_circuits_in_spice"
      ]
     }
    ]

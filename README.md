@@ -59,6 +59,23 @@ already look like a fast turn. Folded springs with equally long legs avoid most 
 See notebooks [530 (decoupled gyroscope)](notebooks/530_decoupled_gyroscope.ipynb) and
 [531 (quadrature error)](notebooks/531_quadrature_error.ipynb).
 
+What does the circuit designer get? The masks also give the electrical side: which
+parts are one conductor, the resistance of lines and springs, and the capacitance
+of everything that lies on top of or beside something else. Out come a schematic
+and netlists for ngspice, nonlinear or with plain R, L and C:
+
+```python
+circuit = sensor.circuit(pdk)
+circuit.draw(ax)                                     # schematic
+circuit.to_spice("sensor.sub")                       # nonlinear, for any voltage
+circuit.small_signal(upper=5, lower=5).to_spice("sensor_ac.sub")
+```
+
+![Accelerometer: conductors in colours with their capacitance to the wafer, and the equivalent circuit](docs/images/circuit.png)
+
+See notebooks [340 (parasitics from the layout)](notebooks/340_parasitics_from_the_layout.ipynb)
+and [341 (equivalent circuits in SPICE)](notebooks/341_equivalent_circuits_in_spice.ipynb).
+
 ## Modules
 
 | | Modules | What they do |
@@ -66,7 +83,7 @@ See notebooks [530 (decoupled gyroscope)](notebooks/530_decoupled_gyroscope.ipyn
 | Design | `layout`, `elements`, `devices` | polygons on named layers, GDSII and OASIS; springs, combs, plates, anchors, marks; complete devices and test structures |
 | Making | `process`, `drc`, `masks` | deposit, etch, release, tolerances; design rules; wafer, alignment marks, one file per mask |
 | Mechanics | `geometry`, `mesh`, `fem`, `frames`, `plates`, `strength`, `materials` | solids and STEP; bricks and tetrahedra; deflection, stress, residual stress, modes, buckling; fast beam model; plates and stacks of films, also with large deflection; principal stress, safety margin, probability of fracture |
-| Transducers | `electrostatics`, `piezoresistive`, `piezo`, `damping`, `rom`, `gyro` | capacitance and force, field solution, pull-in; resistors and bridge; coupled finite elements for piezoelectric films; gas films and noise; reduced model in time and frequency; Coriolis force, quadrature and noise of rate sensors |
+| Transducers | `electrostatics`, `piezoresistive`, `piezo`, `damping`, `rom`, `gyro`, `circuit` | capacitance and force, field solution, pull-in; resistors and bridge; coupled finite elements for piezoelectric films; gas films and noise; reduced model in time and frequency; Coriolis force, quadrature and noise of rate sensors; conductors, parasitics and equivalent circuits from the masks |
 | Yield | `scatter`, `variation`, `surrogate`, `yields` | quick Monte Carlo; lots, wafers and correlations; fast models from a few runs; influences with interactions; yield with confidence limits |
 | Exchange | `calculix`, `plot` | CalculiX as a second solver; figures |
 
@@ -90,7 +107,7 @@ only numpy, scipy, gdstk and scikit-fem, all under permissive licenses.
 
 Start with the notebook
 [000 from parameters to a device](notebooks/000_from_parameters_to_a_device.ipynb),
-or pick one from the [list of 31 notebooks](notebooks/README.md). They are
+or pick one from the [list of 33 notebooks](notebooks/README.md). They are
 stored with their figures.
 
 ## How far to trust it
@@ -112,6 +129,8 @@ stored with their figures.
 | coupled piezoelectric elements | measured bimorph, 116 nm (Sinha et al. 2009) | 103 nm |
 | piezoelectric mirror | published simulation of a second design (Meinel et al. 2020) | five frequencies within 2 % |
 | electrostatics | plate formulas; fit of Sakurai and Tamaru for a strip | exact; within 6 % |
+| parasitic capacitance from the masks | finite volumes in three dimensions, three fingers of 30 µm | 5 to 8 % too low, 16 % for a pair behind another |
+| equivalent circuit | ngspice, nonlinear and linear netlist | within 0.01 % |
 | gas damping | six measured perforated plates (arXiv:0802.3076) | 6 to 21 % too low |
 | accelerometer | published ADXL50 figures | 5.55 N/m (5.6), 60 fF without fringing (60) |
 | gyroscope, thermal noise | 1.71 °/h/√Hz, quality "a few thousands" (Tatar et al. 2012) | the same at a quality of 2260 |
@@ -132,7 +151,7 @@ The springs of the METU gyroscope are published without lengths and shape. The s
 the quadrature is therefore checked, not its exact value.
 
 Limits: linear mechanics (large deflection only for plates, no contact), no fatigue, strengths of other processes than yours, electrostatics in
-two dimensions, rigid plates in the beam model. The process descriptions are
+two dimensions, parasitics that do not change with the motion, rigid plates in the beam model. The process descriptions are
 generic. Film data come from a published handbook of 2001 where the file says
 so; the other numbers are assumptions, and so is the division of the scatter
 among lots, wafers and chips, except for one published furnace measurement. Use the design kit of your foundry for

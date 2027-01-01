@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.8.0
+
+Equivalent circuits with parasitics.
+
+- `circuit`: conductors of a layout and their names, capacitance by overlap,
+  between side walls and at edges, resistance of lines and springs, implanted
+  resistors; circuits with the moving mass as SPICE netlists, nonlinear or with
+  plain R, L, C around a bias
+- `Device.circuit()` for the resonator, accelerometer, pressure sensor, mirror and gyroscope
+- `plot.schematic()` draws a circuit, `plot.nets()` the conductors of a layout
+- `process`: films have a `resistivity`, `Process.stacks()` gives the regions with the same films
+- `electrostatics.Scaled`: a share of a capacitor
+- fixed: the metal lines of `PressureSensor` lay beside the insulating oxide and
+  were short-circuited through the silicon. Stress and output did not change.
+- notebooks 340 (parasitics from the layout) and 341 (equivalent circuits in SPICE)
+
 ## 0.7.0
 
 Stage 6 of the concept: rate sensors.

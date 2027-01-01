@@ -18,6 +18,8 @@
  "310": "damping and thermal noise",
  "320": "piezoresistors and bridge",
  "330": "piezoelectric films",
+ "340": "parasitics from the layout",
+ "341": "equivalent circuits in SPICE",
  "400": "process scatter and influences",
  "401": "wafer maps and correlated scatter",
  "402": "surrogate models",
