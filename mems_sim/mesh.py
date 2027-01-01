@@ -122,7 +122,9 @@ class Mesh:
         z = _lines(z, hz or np.inf, 1)
         X, Y = grid
         cx, cy, cz = ((g[1:] + g[:-1])/2 for g in (X, Y, z))
-        xy = np.stack(np.meshgrid(cx, cy, indexing="ij"), -1).reshape(-1, 2)
+        # not quite the centres: those can lie on the seam of a polygon with a hole and count as outside
+        ax, ay = (g[:-1] + q*np.diff(g) for g, q in ((X, .487), (Y, .513)))
+        xy = np.stack(np.meshgrid(ax, ay, indexing="ij"), -1).reshape(-1, 2)
         fill = np.full((len(cx), len(cy), len(cz)), -1)
         for i, b in enumerate(moving):
             m = inside(xy, b.polygons).reshape(len(cx), len(cy))

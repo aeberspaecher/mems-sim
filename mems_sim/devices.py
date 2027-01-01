@@ -16,11 +16,13 @@ everything else::
 - `PressureSensor`: square membrane with four piezoresistors in a bridge,
 - `PiezoMirror`: round mirror between four aluminium nitride actuators, in
   the style of Meinel et al. 2020,
+- `Gyroscope`: rate sensor with separate drive and sense plates, after the
+  decoupled gyroscopes of METU,
 - `cantilevers()`, `bridges()`, `guckel_rings()`, `pointers()`: arrays of
   test structures for residual stress, with the formulas to read them.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from functools import cached_property
 
 import numpy as np
@@ -28,7 +30,9 @@ import numpy as np
 from . import damping, elements as el, electrostatics as es, materials, piezoresistive as pr
 from .fem import ElasticModel
 from .frames import Frame
-from .layout import Layout, area as polygon_area, boolean, disk, offset, rect, stepped_disk
+from .geometry import Solid
+from .gyro import analyse
+from .layout import Layout, Port, area as polygon_area, boolean, disk, offset, rect, stepped_disk
 from .mesh import Mesh
 from .piezo import PiezoModel
 from .plates import Laminate, Plate
@@ -192,11 +196,11 @@ class FoldedBeamResonator(Device):
         if self.pads:
             out += el.electrode(w - 6, h + 32)                          # shield, joins the anchors of the plate
             low = -h/2 - self.length - 75
-            out += el.pad(0, low, to=[(0, 0)])
+            out += el.pad(0, low, to=[(0, 0)], name="Mass")
             if self.fingers:
                 for s in (-1, 1):
                     xc = s*(w/2 + 2*self.finger[0] - self.overlap + 4)
-                    out += el.pad(xc + s*75, 0, to=[(xc, 0)])
+                    out += el.pad(xc + s*75, 0, to=[(xc, 0)], name="Right comb" if s > 0 else "Left comb")
         out.layout.name = "RESONATOR"
         return out
 
@@ -345,12 +349,13 @@ class Accelerometer(Device):
                 y1 = p.y - n*self.cell_pitch
                 x = s*(xs - 50 + 110*k)
                 out += el.pad(x, -drop - 30, size, [(x, -drop + 25 + 20*(1 - k)), (p.x, -drop + 25 + 20*(1 - k)),
-                                                    (p.x, y1 + 1)], 9.0)
+                                                    (p.x, y1 + 1)], 9.0,
+                              name=f"Sense\n{name}\n{side}")
                 if self.test_cells:
                     p = ports[f"test_{name}_{side}"]
                     out += el.pad(x, drop + 30, size, [(x, drop - 25 - 20*(1 - k)), (p.x, drop - 25 - 20*(1 - k)),
-                                                       (p.x, p.y - 1)], 9.0)
-        out += el.pad(0, -drop - 30, size, [(0, -H/2)], 20.0)
+                                                       (p.x, p.y - 1)], 9.0, name=f"Self-test\n{name}\n{side}")
+        out += el.pad(0, -drop - 30, size, [(0, -H/2)], 20.0, name="Mass,\nshield")
         return out
 
     def rom(self, process, modes=None, pressure=None, parasitic=0.0):
@@ -495,7 +500,8 @@ class PressureSensor(Device):
         windows += [rect(q*(L + 10), d*(out + 2), 8, 8) for d in (-1, 1) for q in (-1, 1)]
         oxide = boolean(oxide, windows, "not")
         lay = Layout({"SOI": [rect(0, 0, 2*chip, 2*chip)], "TRENCH": [rect(0, 0, self.side, self.side)],
-                      "RESISTOR": res, "LEAD": lead, "PADOXIDE": oxide, "PADMETAL": metal}, name="PRESSURE")
+                      "RESISTOR": res, "LEAD": lead, "PADOXIDE": oxide, "PADMETAL": metal}, name="PRESSURE",
+                     contacts={"Supply": (-far, far), "Output A": (far, far), "Output B": (-far, -far), "Ground": (far, -far)})
         return el.Element(lay)
 
     @property
@@ -669,7 +675,9 @@ class PiezoMirror(Device):
         metal.append(rect(chip - 60, chip - 60, 80, 80))                       # contact to the silicon below
         metal += offset(self._mirror(), -5.0)
         lay = Layout({"SOI": boolean(soi, [], "or"), "PZFILM": aln, "PADMETAL": metal,
-                      "TRENCH": [rect(0, 0, 2*self.cavity, 2*self.cavity)]}, name="MIRROR")
+                      "TRENCH": [rect(0, 0, 2*self.cavity, 2*self.cavity)]}, name="MIRROR",
+                     contacts={f"Actuator {k + 1}": tuple(self._turn([(-self.cavity - 50, -y)], k)[0]) for k in range(4)})
+        lay.contacts["Silicon\n(common)"] = (chip - 60, chip - 60)
         beams, fixed, rim = [], [], []
         for k in range(4):
             beams += [(self._turn(bar, k), W), (self._turn(spring, k), self.spring[k % 2])]
@@ -834,6 +842,275 @@ class PiezoMirror(Device):
 
 
 # ---------------------------------------------------------------- test structures
+@dataclass
+class Gyroscope(Device):
+    """Angular rate sensor with separate drive and sense parts, for SOI.
+
+    The proof mass in the middle can move along x and y. Two drive plates at its
+    left and right can only move along x, two sense plates above and below only
+    along y. So the drive motion reaches the sense plates only through the
+    proof mass, and unequal springs cause little quadrature.
+
+    The principle is that of the decoupled gyroscopes of METU, Ankara. Beam
+    width, thickness, gap and proof mass follow E. Tatar's thesis (2010) and the
+    paper of Tatar et al. (2012). Neither gives lengths of springs; those here
+    lead to the published frequencies. The arrangement of the plates is a choice
+    of mems-sim.
+
+    Parameters
+    ----------
+    proof : float
+        Side of the square proof mass [µm].
+    side : float
+        Width of the drive and sense plates [µm].
+    link : float
+        Length of the beams from the proof mass to the plates [µm].
+    hairpin : float
+        Distance from the drive plates to the turn of their folded springs [µm].
+    fold : float
+        Distance between their two beams [µm].
+    post : float
+        Height of the posts on which the outer beams of these springs start
+        [µm]. The inner beams end 28 µm from the plate. With posts of the
+        same height both have the same length, and an error of a width then
+        hardly pushes the plate along y.
+    beam : float
+        Length of the straight springs of the sense plates [µm].
+    width : float
+        Width of all beams as drawn [µm].
+    fingers : int
+        Moving fingers of each drive comb, 0 for none.
+    finger : (float, float)
+        Length and width of the fingers [µm].
+    gap, overlap : float
+        Gap and overlap of the fingers [µm].
+    sense_gap : float
+        Gap between the sense plates and their electrodes [µm].
+    hole, hole_pitch : float
+        Etch holes, not needed where the handle is open [µm].
+    errors : dict of int to float
+        Deviations of the width of single beams [µm], by their number in
+        `springs`.
+    """
+
+    proof: float = 900.0
+    side: float = 250.0
+    link: float = 200.0
+    hairpin: float = 164.0
+    fold: float = 24.0
+    post: float = 28.0
+    beam: float = 158.0
+    width: float = 4.4
+    fingers: int = 60
+    finger: tuple = (40.0, 4.0)
+    gap: float = 2.5
+    overlap: float = 20.0
+    sense_gap: float = 2.5
+    hole: float = 0.0
+    hole_pitch: float = 0.0
+    errors: dict = field(default_factory=dict)
+
+    film = "device"
+    mask = "DEVICE"
+
+    @property
+    def _edges(self):
+        """Half the proof mass, inner and outer edge of the plates."""
+        a = self.proof/2
+        return a, a + self.link, a + self.link + self.side
+
+    @cached_property
+    def springs(self):
+        """Group and centre line of every beam: a list of (str, ndarray).
+
+        The groups are ``"drive link"`` (proof mass to drive plate), ``"sense
+        link"``, ``"drive spring"`` (folded) and ``"sense spring"``.
+        """
+        a, b, c = self._edges
+        out = []
+        for s in (1, -1):
+            for v in (.93*a, .6*a, -.6*a, -.93*a):
+                out.append(("drive link", [(s*a, v), (s*b, v)]))
+        for s in (1, -1):
+            for v in (.93*a, .6*a, -.6*a, -.93*a):
+                out.append(("sense link", [(v, s*a), (v, s*b)]))
+        end = a + self.hairpin
+        for s in (1, -1):
+            for d in (1, -1):
+                for x, back in ((b + 14, b + 14 + self.fold), (c - 14, c - 14 - self.fold)):
+                    out.append(("drive spring", [(s*x, d*(a + self.post)), (s*x, d*end)]))
+                    out.append(("drive spring", [(s*back, d*end), (s*back, d*(a + 28))]))
+        for s in (1, -1):
+            for d in (1, -1):
+                for y in (b + 30, c - 30):
+                    out.append(("sense spring", [(d*a, s*y), (d*(a + self.beam), s*y)]))
+        return [(name, np.array(p, float)) for name, p in out]
+
+    def _element(self):
+        a, b, c = self._edges
+        end, w = a + self.hairpin, self.width
+        if self.gap <= 0 or end + 30 > b + 30 + self.side:
+            raise ValueError("the folded springs are too long for the plates")
+        ends = {name: np.concatenate([p for g, p in self.springs if g == name]) for name in
+                ("drive link", "sense link", "drive spring", "sense spring")}
+        out = el.Element()
+
+        def add(polygons, *points):
+            p = np.concatenate(points)
+            out.layout.layers.setdefault(self.mask, []).extend(polygons)
+            out.plates.append((polygons, p))
+
+        def plate(x, y, dx, dy, extra=()):
+            poly = [rect(x, y, dx, dy)]
+            if self.hole:
+                poly = boolean(poly, el.holes(dx, dy, self.hole, self.hole_pitch, x=x, y=y), "not")
+            return poly + list(extra)
+
+        def at(name, where):
+            p = ends[name]
+            return p[where(p[:, 0], p[:, 1])]
+        near = 1e-6
+        links = np.concatenate([ends["drive link"], ends["sense link"]])
+        add(plate(0, 0, 2*a, 2*a), links[np.abs(links).max(1) < a + near])
+        fixed = el.Element(Layout({self.mask: []}))
+        for s in (1, -1):
+            extra = []
+            if self.fingers:
+                m, f = el.comb_drive(self.fingers, *self.finger, self.gap, self.overlap, spine=60, layer=self.mask,
+                                     anchor_layer="_")
+                turn = -s*np.pi/2
+                extra = Layout({"m": m}).transformed(s*c, 0, turn)["m"]
+                f = f.transformed(s*c, 0, turn)
+                fixed.layout.layers[self.mask] += f.layout[self.mask]
+                fixed.layout.ports["right" if s > 0 else "left"] = f.layout.ports["comb"]
+            if self.post:
+                extra += [rect(s*x, d*(a + self.post/2), 12, self.post) for x in (b + 14, c - 14) for d in (1, -1)]
+            add(plate(s*(b + c)/2, 0, self.side, 2*a, extra),
+                at("drive link", lambda x, y, s=s: np.abs(x - s*b) < near),
+                at("drive spring", lambda x, y, s=s: (x*s > 0) & (np.abs(np.abs(y) - a - self.post) < near) & (np.abs(x - s*(b + c)/2) > self.side/2 - 15)))
+        for s in (1, -1):
+            add(plate(0, s*(b + c)/2, 2*a, self.side),
+                at("sense link", lambda x, y, s=s: np.abs(y - s*b) < near),
+                at("sense spring", lambda x, y, s=s: (y*s > 0) & (np.abs(np.abs(x) - a) < near)))
+            y = s*(c + self.sense_gap)
+            fixed.layout.layers[self.mask].append(rect(0, y + s*50, 2*a - 24, 100))
+            fixed.layout.ports["top" if s > 0 else "bottom"] = Port(0, y + s*100, s*np.pi/2)
+        for i, (name, p) in enumerate(self.springs):
+            out += el.beam(*p, w + self.errors.get(i, 0.0), layer=self.mask)
+            if name == "sense spring":
+                out += el.clamp(*p[1])
+            elif name == "drive spring" and abs(p[1][1]) < end - near:
+                out += el.clamp(*p[1])
+        # the piece at the turn of each folded spring moves as a small plate
+        solid = []
+        for s in (1, -1):
+            for d in (1, -1):
+                for x in (b + 14 + self.fold/2, c - 14 - self.fold/2):
+                    poly = [rect(s*x, d*(end + 6), self.fold + w + 4, 12)]
+                    add(poly, [(s*(x - self.fold/2), d*end), (s*(x + self.fold/2), d*end)])
+                # solid corner with a tongue between the folded springs, and a foot where they end
+                tongue = (b + c)/2
+                x0, y0, far = a + self.beam, end + 30, c + 260
+                solid += [rect(s*(x0 + far)/2, d*(y0 + far)/2, far - x0, far - y0),
+                          rect(s*tongue, d*(a + 12 + end + 32)/2, self.side - 56 - 2*self.fold, end - a + 20),
+                          rect(s*tongue, d*(a + 12 + 8), self.side - 12 - 2*self.fold, 16)]
+        out.layout.layers[self.mask] += boolean(solid, [], "or")
+        out += fixed
+        # the handle is open below everything that moves; the tongues hang from the corners
+        x0, y0, reach = a + self.beam, end + 30, c + self.finger[0] + 4
+        hole = [rect(0, 0, 2*x0, 2*c + 12), rect(0, 0, 2*c + 8, 2*y0), rect(0, 0, 2*reach, 2*a + 8)]
+        out.layout.layers["TRENCH"] = boolean(hole, [], "or")
+        metal = [rect(s*(c + 150), d*(c + 150), 120, 120) for s in (1, -1) for d in (1, -1)]
+        metal += [rect(0, s*(c + self.sense_gap + 50), 120, 60) for s in (1, -1)]
+        out.layout.layers["METAL"] = metal
+        out.layout.contacts = {"Mass": (c + 150, c + 150), "Sense\nelectrode +": (0, c + self.sense_gap + 50),
+                               "Sense\nelectrode −": (0, -c - self.sense_gap - 50)}
+        if self.fingers:
+            out.layout.contacts |= {"Drive\ncomb +": (c + 90, 0), "Drive\ncomb −": (-c - 90, 0)}
+        out.layout.name = "GYROSCOPE"
+        return out
+
+    def mesh(self, process, h=50.0, **options):
+        """Finite element mesh of the moving part, without the combs.
+
+        The solid corners are cut off where they stand on the handle. The
+        fingers would need many elements and add 1 % to the mass.
+
+        Parameters
+        ----------
+        process : Process
+            The process.
+        h : float
+            Largest element in the plane [µm]; the beams need at least four
+            along their length.
+        **options
+            Further arguments of `Mesh.from_solid()`.
+
+        Returns
+        -------
+        mesh : Mesh
+            The mesh.
+        """
+        if self.fingers:
+            return replace(self, fingers=0).mesh(process, h, **options)
+        window = offset(self.layout["TRENCH"], 24.0)
+        solid = self.solid(process).select(self.film)
+        bodies = [replace(b, polygons=boolean(b.polygons, window, "and")) for b in solid.bodies]
+        return Mesh.from_solid(Solid(bodies) + self._supports(process), self.film, h=h, keep=self.keep, **options)
+
+    def _place(self, axis, side=0):
+        """Selects the nodes of the drive (x) or the sense plates (y)."""
+        a, b, c = self._edges
+        i = 0 if axis == "x" else 1
+
+        def where(x):
+            r = x[:, i]*side if side else np.abs(x[:, i])
+            return (r > b - 1e-6) & (r < c + 1e-6) & (np.abs(x[:, 1 - i]) < a + 1e-6)
+        return where
+
+    def sensor(self, process, model=None, amplitude=3.5, quality=2000.0, **options):
+        """Reduced model with both modes, the Coriolis coupling and the quadrature.
+
+        Parameters
+        ----------
+        process : Process
+            The process.
+        model : ElasticModel, optional
+            Finite elements from `fem()`, by default the beam model.
+        amplitude : float
+            Drive amplitude [µm].
+        quality : float
+            Quality factor of the sense mode.
+        **options
+            Further arguments of `gyro.analyse()`.
+
+        Returns
+        -------
+        sensor : gyro.RateSensor
+            The sensor.
+        """
+        model = self.frame(process) if model is None else model
+        s = analyse(model, self._place("x"), self._place("y"), amplitude, **options)
+        return replace(s, sense_quality=quality)
+
+    def electrodes(self, process):
+        """Sense capacitors: a dict with ``"top"`` and ``"bottom"``.
+
+        Parameters
+        ----------
+        process : Process
+            The process.
+
+        Returns
+        -------
+        electrodes : dict of str to electrostatics.ParallelPlate
+            For a displacement along +y.
+        """
+        loss = process.etch_of(self.mask).loss
+        area = (self.proof - 24)*process.film(self.film).thickness
+        return {n: es.ParallelPlate(area, self.sense_gap + loss, d) for n, d in (("top", 1), ("bottom", -1))}
+
+
 def cantilevers(lengths, width=10.0, pitch=None, size=40.0, layer="POLY1", anchor="ANCHOR1"):
     """Cantilevers of different lengths on one anchor: they show bending.
 

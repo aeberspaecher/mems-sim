@@ -464,6 +464,28 @@ class ElasticModel:
         v0 = np.random.default_rng(0).standard_normal(len(I))
         return self._pack(*eigsh(K, n, M, sigma=0, OPinv=op, v0=v0))
 
+    def system(self, prestress=True):
+        """Matrices for an analysis of one's own, e.g. in `gyro`.
+
+        Parameters
+        ----------
+        prestress : bool
+            Include the residual stress of the films.
+
+        Returns
+        -------
+        system : gyro.System
+            Stiffness, mass, Coriolis matrix, and the displacement of the
+            nodes from the unknowns.
+        """
+        from .gyro import System
+        I, n = self.free, 3*self.n_nodes
+        K = self.K + self.geometric_stiffness() if prestress and self.has_residual_stress else self.K
+        turn = sparse.csc_matrix(([-1.0, 1.0], ([0, 1], [1, 0])), (3, 3))           # z × displacement
+        C = self.M @ sparse.kron(sparse.identity(self.n_nodes), turn, format="csc")
+        T = sparse.identity(n, format="csc")[:, I]
+        return System(K[I][:, I], self.M[I][:, I], C[I][:, I], T)
+
     def _pack(self, lam, V):
         """Sort, sign and expand eigenvectors."""
         I, n, o = self.free, len(lam), np.argsort(lam)
