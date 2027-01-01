@@ -24,6 +24,19 @@ In between, `plates` handles membranes and stacks of films with few unknowns.
 Meshes of bricks (`Mesh.from_solid()`) fit outlines along x and y. Round and
 slanted outlines need tetrahedra (`Mesh.from_gmsh()`).
 
+Both `fem` and `frames` are linear. `plates.Plate.large()` is the exception: it
+stretches the plate when it bends by more than about a quarter of its thickness,
+and it follows a plate after buckling.
+
+## From stress to strength
+
+`strength` takes stresses as plain arrays with six components per point, or three
+for a plate. They can come from `fem`, `plates` or any other program.
+`check()` compares each film with the right criterion, `failure_probability()`
+gives the risk of a brittle part as a number that fits `surrogate` and `yields`.
+The strengths are part of `materials`; measured ones go in as
+``Strength(value, modulus, area, source)``.
+
 ## From stress to voltage and back
 
 `piezoresistive` takes the stress as a function of the position,

@@ -14,12 +14,14 @@ laminates with finite elements for thin plates (bicubic, conforming)::
 It solves pressure, acceleration, voltage, residual tension and modes in
 milliseconds. `fem` and `piezo` check it in three dimensions.
 
-The theory is linear: it holds while the deflection stays below about a
+`static()` is linear: it holds while the deflection stays below about a
 quarter of the thickness. Beyond that the plate stretches and becomes
-stiffer. Shear deformation is left out, which matters when the span is less
+stiffer, and `large()` takes over (von Kármán's theory, with edges that
+cannot move inwards). Under compression a plate buckles: `buckling()` gives
+the stress, `large()` the shape afterwards. Shear deformation is left out, which matters when the span is less
 than about 20 thicknesses. Edges are rigid clamps, hinges or free; the film
-slides freely in its plane, so a stress gradient or a voltage bends the
-plate but does not tension it.
+slides freely in its plane except in `large()`, so a stress gradient or a
+voltage bends the plate but does not tension it.
 
 Outlines along x and y are exact; others become steps.
 """
@@ -31,6 +33,7 @@ from scipy import sparse
 from scipy.sparse.linalg import LinearOperator, eigsh, splu
 
 from . import materials
+from .fem import _splu
 from .layout import as_polygons, inside
 from .mesh import _lines
 from .units import G
@@ -208,8 +211,9 @@ class Plate:
         Its films.
     patches : sequence of (polygons, Laminate)
         Parts with other films, e.g. below an electrode; later ones win.
-    h : float
-        Largest element [µm].
+    h : float or callable
+        Largest element [µm], or a function of the position ``h(x, axis)``
+        with axis 0 or 1, e.g. to refine the edges for `large()`.
     edge : {"clamped", "hinged", "free"}
         What holds the rim.
     hold : sequence of polygons, optional
@@ -230,7 +234,7 @@ class Plate:
         hi = np.max([p.max(0) for p in outline], 0)
         V = np.concatenate([q for p in [outline] + [p for p, _ in patches] for q in p])
         V = V[((V >= lo - 1e-6) & (V <= hi + 1e-6)).all(1)]
-        X, Y = (self._grid(V[:, a], h) for a in (0, 1))
+        X, Y = (self._grid(V[:, a], (lambda x, a=a: h(x, a)) if callable(h) else h) for a in (0, 1))
         cx, cy = (X[1:] + X[:-1])/2, (Y[1:] + Y[:-1])/2
         c = np.stack(np.meshgrid(cx, cy, indexing="ij"), -1).reshape(-1, 2)
         keep = inside(c, outline)
@@ -253,7 +257,7 @@ class Plate:
     def _grid(v, h):
         v = np.unique(np.round(v, 6))
         # outlines with many short sides: no grid line for every vertex
-        v = v[np.r_[True, np.diff(v) > h/8]] if len(v) > 40 else v
+        v = v[np.r_[True, np.diff(v) > h/8]] if len(v) > 40 and not callable(h) else v
         return _lines(v, h, 1)
 
     # ------------------------------------------------------------ set up
@@ -301,6 +305,7 @@ class Plate:
 
     def _hold(self, edge, hold):
         held = np.zeros((len(self.xy), 4), bool)
+        fixed = np.zeros((len(self.xy), 4), bool)     # the same for displacement in the plane
         if edge != "free":
             sides = np.stack([self.cells, np.roll(self.cells, -1, 1)], 2).reshape(-1, 2)
             _, first, count = np.unique(np.sort(sides, 1), axis=0, return_index=True, return_counts=True)
@@ -310,9 +315,13 @@ class Plate:
             for a in (0, 1):                          # sides along x, along y
                 on = sides[np.abs(self.xy[sides[:, 0], 1 - a] - self.xy[sides[:, 1], 1 - a]) < 1e-9].ravel()
                 held[on, 0] = held[on, 1 + a] = True
+                fixed[on, 0] = fixed[on, 1 + a] = True
                 if edge == "clamped":
                     held[on] = True
+        if edge == "free" or not fixed.any():
+            fixed[0, 0] = True                        # no rigid motion
         self.free = np.nonzero(~held.ravel())[0]
+        self._inplane = (np.nonzero(~fixed.ravel())[0],)*2
 
     # ------------------------------------------------------------ solutions
     def _stiffness(self, prestress):
@@ -411,6 +420,151 @@ class Plate:
         W[:, self.free] = V[:, o].T
         return PlateModes(np.sign(lam[o])*np.sqrt(np.abs(lam[o]))/(2*np.pi), W)
 
+    def buckling(self, n=1):
+        """Factors on the residual stress at which the plate buckles.
+
+        Parameters
+        ----------
+        n : int
+            Number of buckling modes.
+
+        Returns
+        -------
+        factor : ndarray, shape (n,)
+            Positive factors, smallest first. Below 1 the plate has buckled;
+            infinity means no stress of this sign buckles it.
+        shape : ndarray, shape (n, 4 n_nodes)
+            Shapes, largest deflection 1.
+        """
+        K, T = self.K[self.free][:, self.free].tocsc(), self.T[self.free][:, self.free]
+        op = LinearOperator(K.shape, matvec=splu(K).solve, dtype=float)
+        W = np.zeros((n, self.K.shape[0]))
+        if not np.abs(T.data).max(initial=0):
+            return np.full(n, np.inf), W
+        mu, V = eigsh(-T, n, K, which="LA", Minv=op, v0=np.random.default_rng(0).standard_normal(K.shape[0]))
+        o = np.argsort(-mu)
+        W[:, self.free] = V[:, o].T
+        W /= np.abs(W[:, ::4]).max(1)[:, None]
+        with np.errstate(divide="ignore"):
+            return np.where(mu[o] > 1e-12, 1/np.maximum(mu[o], 1e-300), np.inf), W
+
+    def large(self, pressure=0.0, acceleration=0.0, load=None, prestress=True, start=None, tol=1e-8):
+        """Static deflection that also stretches the plate.
+
+        Solves the equations of von Kármán with Newton's method. Held edges
+        cannot move in the plane, in the height of the neutral plane of the
+        first laminate.
+
+        Parameters
+        ----------
+        pressure : float
+            Pressure from above [MPa].
+        acceleration : float
+            Inertial load along z [g].
+        load : ndarray, optional
+            Further loads on the deflection.
+        prestress : bool
+            Include the residual stress of the films.
+        start : ndarray, shape (4 n,), optional
+            First guess of the deflection. Without one and without a load, a
+            plate that has buckled starts from its first buckling shape.
+        tol : float
+            Largest relative change in the last step.
+
+        Returns
+        -------
+        w : ndarray, shape (4 n,)
+            Deflection as from `static()`.
+        inplane : ndarray, shape (2, 4 n)
+            Displacement along x and y, in the same form; `stress()` takes
+            it.
+        """
+        n = 4*len(self.xy)
+        f = np.zeros(3*n)
+        f[:n] = self.load(pressure, acceleration) + (0 if load is None else load)
+        q = np.zeros(3*n)
+        free = np.r_[self.free, n + self._inplane[0], 2*n + self._inplane[1]]
+        if start is None and prestress and not f.any():
+            factor, shape = self.buckling()
+            if factor[0] < 1:
+                # height of a buckled plate, from the energy of one wave
+                start = shape[0]*self.laminates[0].thickness*1.2*np.sqrt(1/factor[0] - 1)
+        if start is not None:
+            q[:n] = start
+        elif f.any():
+            # a sheet without stiffness in bending is a better guess than the linear solution
+            w = self.static(pressure, acceleration, load, prestress and (self.T.diagonal() >= 0).all())
+            t = min(q.thickness for q in self.laminates)
+            q[:n] = w/(1 + .6*(np.abs(w[::4]).max()/t)**(2/3))
+        moving = np.r_[np.zeros(n, bool), np.ones(2*n, bool)][free]
+        # in-plane displacement that belongs to the first guess
+        K, r = self._tangent(q, prestress)
+        q[free[moving]] -= _splu(K[free[moving]][:, free[moving]]).solve(r[free[moving]])
+        K, r = self._tangent(q, prestress)
+        size = np.linalg.norm((r - f)[free])
+        for _ in range(60):
+            d = np.zeros(3*n)
+            d[free] = _splu(K[free][:, free]).solve((f - r)[free])
+            biggest = np.abs(q[:n:4]).max() + 1e-12
+            step = min(1.0, 2*biggest/max(np.abs(d[:n:4]).max(), 1e-300)) if q.any() else 1.0
+            for _ in range(8):
+                new = q + step*d
+                K, r = self._tangent(new, prestress)
+                now = np.linalg.norm((r - f)[free])
+                if now < 2*size or now < 1e-9*np.linalg.norm(f):
+                    break
+                step /= 2
+            q, size = new, now
+            if step == 1 and np.abs(d[:n:4]).max() < tol*np.abs(q[:n:4]).max() + 1e-14:
+                return q[:n], q[n:].reshape(2, n)
+        raise RuntimeError("no solution found: try a smaller load first and pass its deflection as start")
+
+    def _tangent(self, q, prestress):
+        """Stiffness and internal forces for deflection and displacement in the plane."""
+        z0 = self.laminates[0].neutral
+        A, B, D, N0, M0 = [], [], [], [], []
+        for lam in self.laminates:
+            A.append(lam.A)
+            B.append(lam.B - z0*lam.A)
+            D.append(lam.D - 2*z0*lam.B + z0**2*lam.A)
+            s = np.array([s for _, _, s in lam.layers])*bool(prestress)
+            t = np.diff(lam.z)
+            N0.append((s*t).sum()*np.array([1, 1, 0]))
+            M0.append((s*t*((lam.z[1:] + lam.z[:-1])/2 - z0)).sum()*np.array([1, 1, 0]))
+        S = np.stack([np.block([[a, b], [b, d]]) for a, b, d in zip(A, B, D)])[self.kind]
+        S0 = np.stack([np.r_[a, b] for a, b in zip(N0, M0)])[self.kind]
+        n, m = 4*len(self.xy), len(self.cells)
+        dof = np.concatenate([self._dof, self._dof + n, self._dof + 2*n], 1)
+        qe = q[dof]
+        g, gw = np.polynomial.legendre.leggauss(4)
+        K, R = np.zeros((m, 48, 48)), np.zeros((m, 48))
+        for s, ws in zip((g + 1)/2, gw/2):
+            for t, wt in zip((g + 1)/2, gw/2):
+                _, px, py, pxx, pyy, pxy = self._shape(s, t)
+                wx, wy = (px*qe[:, :16]).sum(1), (py*qe[:, :16]).sum(1)
+                E = np.zeros((m, 6, 48))
+                E[:, 0, 16:32], E[:, 1, 32:], E[:, 2, 16:32], E[:, 2, 32:] = px, py, py, px
+                strain = np.einsum("mai,mi->ma", E, qe)
+                strain[:, 0] += wx**2/2
+                strain[:, 1] += wy**2/2
+                strain[:, 2] += wx*wy
+                E[:, 0, :16], E[:, 1, :16] = wx[:, None]*px, wy[:, None]*py
+                E[:, 2, :16] = wx[:, None]*py + wy[:, None]*px
+                E[:, 3, :16], E[:, 4, :16], E[:, 5, :16] = -pxx, -pyy, -2*pxy
+                strain[:, 3:] = np.einsum("mai,mi->ma", E[:, 3:, :16], qe[:, :16])
+                F = np.einsum("mab,mb->ma", S, strain) + S0
+                dA = ws*wt*self.size.prod(1)
+                K += E.transpose(0, 2, 1) @ (S @ E)*dA[:, None, None]
+                R += np.einsum("mai,ma->mi", E, F)*dA[:, None]
+                xx, yy = px[:, :, None]*px[:, None], py[:, :, None]*py[:, None]
+                xy = px[:, :, None]*py[:, None]
+                K[:, :16, :16] += (xx*F[:, 0, None, None] + yy*F[:, 1, None, None]
+                                   + (xy + xy.transpose(0, 2, 1))*F[:, 2, None, None])*dA[:, None, None]
+        i, j = np.repeat(dof, 48, 1).ravel(), np.tile(dof, (1, 48)).ravel()
+        r = np.zeros(3*n)
+        np.add.at(r, dof, R)
+        return sparse.coo_matrix((K.ravel(), (i, j)), (3*n, 3*n)).tocsr(), r
+
     def charge(self, w, patch, voltage=0.0, layer=None):
         """Charge on the upper electrode of a piezoelectric layer.
 
@@ -464,8 +618,8 @@ class Plate:
                 out[k] = one._shape(*r[e[0]])[:, 0] @ w[self._dof[e[0]]]
         return out, cell
 
-    def stress(self, w, xy, z=None):
-        """Bending stress at points.
+    def stress(self, w, xy, z=None, inplane=None):
+        """Stress at points.
 
         Parameters
         ----------
@@ -475,6 +629,9 @@ class Plate:
             Points [µm].
         z : float, optional
             Height, by default the upper surface of the laminate [µm].
+        inplane : ndarray, shape (2, 4 n), optional
+            Displacement in the plane from `large()`. Without it, only the
+            stress from bending.
 
         Returns
         -------
@@ -483,12 +640,18 @@ class Plate:
         """
         v, cell = self.at(w, xy)
         out = np.full((len(v), 3), np.nan)
+        if inplane is not None:
+            (ux, uy), z0 = (self.at(q, xy)[0][:, 1:3] for q in inplane), self.laminates[0].neutral
+            strain = np.c_[ux[:, 0] + v[:, 1]**2/2, uy[:, 1] + v[:, 2]**2/2, ux[:, 1] + uy[:, 0] + v[:, 1]*v[:, 2]]
         for k in np.nonzero(cell >= 0)[0]:
             lam = self.laminates[self.kind[cell[k]]]
             kappa = -v[k, 3:]*[1, 1, 2]
             top = lam.z[-1] if z is None else z
             i = int(np.clip(np.searchsorted(lam.z, top - 1e-9) - 1, 0, len(lam.Q) - 1))
-            out[k] = lam.Q[i] @ (top*kappa - np.linalg.solve(lam.A, lam.B @ kappa))
+            if inplane is None:
+                out[k] = lam.Q[i] @ (top*kappa - np.linalg.solve(lam.A, lam.B @ kappa))
+            else:
+                out[k] = lam.Q[i] @ (strain[k] + (top - z0)*kappa)
         return out
 
 

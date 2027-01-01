@@ -36,6 +36,7 @@ Mechanics
    mems_sim.fem
    mems_sim.frames
    mems_sim.plates
+   mems_sim.strength
    mems_sim.calculix
 
 Transducers and sensors

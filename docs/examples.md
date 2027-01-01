@@ -31,7 +31,7 @@ notebooks/002_files_for_other_tools
 
 ## 1xx Mechanics
 
-Springs, modes, residual stress and plates, with fast models and three-dimensional finite elements side by side.
+Springs, modes, residual stress, plates and strength, with fast models and three-dimensional finite elements side by side.
 
 ### Springs and modes (100–101)
 
@@ -52,6 +52,14 @@ Membranes and stacks of films, compared with plate theory.
 
 - {doc}`120 Plates and membranes <notebooks/120_plates_and_membranes>`
 
+### Strength and stability (130–132)
+
+When a part yields, breaks or buckles.
+
+- {doc}`130 Stress and strength <notebooks/130_stress_and_strength>`
+- {doc}`131 Fracture probability <notebooks/131_fracture_probability>`
+- {doc}`132 Buckling and large deflection <notebooks/132_buckling_and_large_deflection>`
+
 ```{toctree}
 :hidden:
 :caption: 1xx Mechanics
@@ -60,6 +68,9 @@ notebooks/100_beams_and_springs
 notebooks/101_folded_beam_resonator
 notebooks/110_residual_stress_buckling
 notebooks/120_plates_and_membranes
+notebooks/130_stress_and_strength
+notebooks/131_fracture_probability
+notebooks/132_buckling_and_large_deflection
 ```
 
 ## 2xx Process and masks
@@ -165,11 +176,12 @@ A capacitive sensor, its circuit and its yield.
 - {doc}`501 Accelerometer with readout circuit <notebooks/501_accelerometer_with_readout_circuit>`
 - {doc}`502 Yield of the accelerometer <notebooks/502_yield_of_the_accelerometer>`
 
-### Pressure (510)
+### Pressure (510–511)
 
 A membrane with four resistors.
 
 - {doc}`510 Piezoresistive pressure sensor <notebooks/510_piezoresistive_pressure_sensor>`
+- {doc}`511 Burst pressure <notebooks/511_burst_pressure>`
 
 ### Mirrors (520)
 
@@ -185,6 +197,7 @@ notebooks/500_capacitive_accelerometer
 notebooks/501_accelerometer_with_readout_circuit
 notebooks/502_yield_of_the_accelerometer
 notebooks/510_piezoresistive_pressure_sensor
+notebooks/511_burst_pressure
 notebooks/520_piezoelectric_mirror
 ```
 

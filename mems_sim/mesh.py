@@ -141,7 +141,7 @@ class Mesh:
         return mesh
 
     @classmethod
-    def from_gmsh(cls, solid, films=None, h=10.0, h_min=None, keep=None, curvature=12):
+    def from_gmsh(cls, solid, films=None, h=10.0, h_min=None, keep=None, curvature=12, size=None):
         """Mesh a solid with tetrahedra (needs gmsh).
 
         Parameters
@@ -159,6 +159,9 @@ class Mesh:
         curvature : float
             Not used for polygons with short edges, which set the size
             themselves; kept for smooth outlines.
+        size : callable, optional
+            Edge length [µm] at a point (x, y, z), to refine corners and
+            holes. Lengths stay between `h_min` and `h`.
 
         Returns
         -------
@@ -208,6 +211,9 @@ class Mesh:
             gmsh.option.setNumber("Mesh.MeshSizeMin", h_min or h/10)
             gmsh.option.setNumber("Mesh.MeshSizeExtendFromBoundary", 1)
             gmsh.option.setNumber("Mesh.MeshSizeFromCurvature", curvature)
+            if size is not None:
+                gmsh.option.setNumber("Mesh.MeshSizeExtendFromBoundary", 0)
+                gmsh.model.mesh.setSizeCallback(lambda dim, tag, x, y, z, lc: float(size((x, y, z))))
             gmsh.model.mesh.generate(3)
             tags, xyz, _ = gmsh.model.mesh.getNodes()
             where = {t: i for i, t in enumerate(tags)}

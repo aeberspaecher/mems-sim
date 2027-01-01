@@ -17,6 +17,7 @@ last digit the place in the chapter. The parts and chapters are listed in
   - Springs and modes: [100 beams and springs](100_beams_and_springs.ipynb), [101 folded-beam resonator](101_folded_beam_resonator.ipynb)
   - Residual stress: [110 residual stress and buckling](110_residual_stress_buckling.ipynb)
   - Plates: [120 plates and membranes](120_plates_and_membranes.ipynb)
+  - Strength and stability: [130 stress and strength](130_stress_and_strength.ipynb), [131 fracture probability](131_fracture_probability.ipynb), [132 buckling and large deflection](132_buckling_and_large_deflection.ipynb)
 - **2xx Process and masks** (200–299)
   - Making structures: [200 process and cross sections](200_process_and_cross_sections.ipynb), [201 design rules and mask sets](201_design_rules_and_mask_sets.ipynb), [202 deep etching of SOI](202_deep_etching_of_soi.ipynb)
   - Measuring the process: [210 test structures for stress](210_test_structures_for_stress.ipynb)
@@ -29,7 +30,7 @@ last digit the place in the chapter. The parts and chapters are listed in
   - Scatter and influences: [400 process scatter and influences](400_process_scatter_influences.ipynb), [401 wafer maps and correlated scatter](401_wafer_maps_correlated_scatter.ipynb), [402 surrogate models](402_surrogate_models.ipynb), [403 influences with interactions](403_influences_with_interactions.ipynb)
 - **5xx Devices** (500–599)
   - Acceleration: [500 capacitive accelerometer](500_capacitive_accelerometer.ipynb), [501 accelerometer with readout circuit](501_accelerometer_with_readout_circuit.ipynb), [502 yield of the accelerometer](502_yield_of_the_accelerometer.ipynb)
-  - Pressure: [510 piezoresistive pressure sensor](510_piezoresistive_pressure_sensor.ipynb)
+  - Pressure: [510 piezoresistive pressure sensor](510_piezoresistive_pressure_sensor.ipynb), [511 burst pressure](511_burst_pressure.ipynb)
   - Mirrors: [520 piezoelectric mirror](520_piezoelectric_mirror.ipynb)
 <!-- toc:overview-end -->
 
@@ -52,6 +53,9 @@ last digit the place in the chapter. The parts and chapters are listed in
 | [101 folded-beam resonator](101_folded_beam_resonator.ipynb) | `devices`, `fem`, `calculix` | design for 30 kHz, modes, convergence, second solver |
 | [110 residual stress and buckling](110_residual_stress_buckling.ipynb) | `fem`, `frames` | frequency under stress, buckling, folded springs |
 | [120 plates and membranes](120_plates_and_membranes.ipynb) | `plates`, `fem` | square membranes against plate theory, tension, stacks of films |
+| [130 stress and strength](130_stress_and_strength.ipynb) | `strength`, `fem`, `layout` | principal stresses against Mohr's circle, safety margin per film, corners, stress at holes |
+| [131 fracture probability](131_fracture_probability.ipynb) | `strength`, `materials` | weakest link, size effect, prediction of published tests |
+| [132 buckling and large deflection](132_buckling_and_large_deflection.ipynb) | `plates` | von Kármán plates against Levy and by hand, critical stress, shape after buckling |
 
 ### 2xx Process and masks
 
@@ -89,6 +93,7 @@ last digit the place in the chapter. The parts and chapters are listed in
 | [501 accelerometer with readout circuit](501_accelerometer_with_readout_circuit.ipynb) | `rom` | the sensor in a half bridge, solved by ngspice |
 | [502 yield of the accelerometer](502_yield_of_the_accelerometer.ipynb) | `variation`, `surrogate`, `yields`, `devices` | specification, yield of 750 wafers, causes of loss, better process or better design |
 | [510 piezoresistive pressure sensor](510_piezoresistive_pressure_sensor.ipynb) | `devices`, `plates`, `piezoresistive`, `yields` | masks, stress, output by hand and in three dimensions, tolerances |
+| [511 burst pressure](511_burst_pressure.ipynb) | `plates`, `strength`, `surrogate` | measured membranes, signal against strength, risk as part of the yield |
 | [520 piezoelectric mirror](520_piezoelectric_mirror.ipynb) | `devices`, `piezo`, `frames` | a published mirror, two coupled masses by hand, resonance, steering |
 <!-- toc:table-end -->
 
