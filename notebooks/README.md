@@ -21,7 +21,7 @@ last digit the place in the chapter. The parts and chapters are listed in
   - Strength and stability: [130 stress and strength](130_stress_and_strength.ipynb), [131 fracture probability](131_fracture_probability.ipynb), [132 buckling and large deflection](132_buckling_and_large_deflection.ipynb)
   - Large deflection and contact: [140 large deflection](140_large_deflection_and_snap_through.ipynb), [141 contact and stiction](141_contact_and_stiction.ipynb)
 - **2xx Process and masks** (200–299)
-  - Making structures: [200 process and cross sections](200_process_and_cross_sections.ipynb), [201 design rules and mask sets](201_design_rules_and_mask_sets.ipynb), [202 deep etching of SOI](202_deep_etching_of_soi.ipynb)
+  - Making structures: [200 process and cross sections](200_process_and_cross_sections.ipynb), [201 design rules and mask sets](201_design_rules_and_mask_sets.ipynb), [202 deep etching of SOI](202_deep_etching_of_soi.ipynb), [203 processes at a glance](203_processes_at_a_glance.ipynb)
   - Measuring the process: [210 test structures for stress](210_test_structures_for_stress.ipynb)
 - **3xx Transducers** (300–399)
   - Electrostatics: [300 parallel plate and pull-in](300_parallel_plate_and_pull_in.ipynb), [301 comb drive](301_comb_drive.ipynb)
@@ -80,6 +80,7 @@ last digit the place in the chapter. The parts and chapters are listed in
 | [200 process and cross sections](200_process_and_cross_sections.ipynb) | `process` | film stack, step by step cross sections, release, tolerances |
 | [201 design rules and mask sets](201_design_rules_and_mask_sets.ipynb) | `drc`, `masks` | rule check, wafer map, alignment marks, files for the mask shop, KLayout |
 | [202 deep etching of SOI](202_deep_etching_of_soi.ipynb) | `process`, `fem` | thick single crystal structures, sloped walls, etching from the back |
+| [203 processes at a glance](203_processes_at_a_glance.ipynb) | `process`, `plot`, `devices` | the three processes compared, step by step and in labelled cuts through devices |
 | [210 test structures for stress](210_test_structures_for_stress.ipynb) | `devices`, `fem` | bridges, rings, pointers and cantilevers that show residual stress |
 
 ### 3xx Transducers

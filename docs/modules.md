@@ -129,6 +129,11 @@ measured chips can enter anywhere:
 
 `scatter` is the short way for a first look at one device.
 
+## Processes
+
+Three processes come with the package: `surface_poly`, `soi` and `piezo_soi`. Notebook
+[203 (processes at a glance)](notebooks/203_processes_at_a_glance.ipynb) compares them and cuts through devices of each.
+
 ## Your own process
 
 Save a process with `Process.save()`, change the numbers in the JSON file and

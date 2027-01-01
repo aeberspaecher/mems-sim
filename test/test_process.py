@@ -127,3 +127,22 @@ def test_cross_section_keeps_oxide_out_of_reach():
         x = simple().cross_section(wide, (-60, y), (60, y))
         t = x.thickness("oxide")
         assert t.mean()*120 == pytest.approx(2*length, abs=.5)
+
+
+def test_cross_section_with_a_squeezed_handle():
+    plt = pytest.importorskip("matplotlib.pyplot")
+    from mems_sim import plot
+    pdk = process.load("soi")
+    lay = Layout({"DEVICE": [rect(0, 0, 100, 100)]})
+    fig, ax = plt.subplots()
+    plot.cross_section(ax, pdk.cross_section(lay, (-60, 0), (60, 0)), handle=20)
+    heights = {c.get_label(): c.get_paths()[0].vertices[:, 1] for c in ax.collections if c.get_paths()}
+    handle = next(z for name, z in heights.items() if "(handle)" in name)
+    device = next(z for name, z in heights.items() if "(device)" in name)
+    assert (handle.min(), handle.max()) == pytest.approx((-20, 0))
+    assert (device.min(), device.max()) == pytest.approx((2, 27))
+    assert ax.get_yticklabels()[0].get_text() == "−400"
+    surface = process.load("surface_poly").cross_section(Layout({"POLY1": [rect(0, 0, 50, 50)]}), (-30, 0), (30, 0))
+    with pytest.raises(ValueError, match="handle"):
+        plot.cross_section(ax, surface, handle=20)
+    plt.close(fig)
