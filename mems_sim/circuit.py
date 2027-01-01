@@ -38,6 +38,7 @@ from scipy.sparse.linalg import splu
 from scipy.spatial import cKDTree
 
 from . import electrostatics as es, materials
+from .rom import CoupledModel
 from .geometry import _interior, loops
 from .layout import area, boolean, inside, offset
 from .units import EPS0, G
@@ -698,6 +699,8 @@ class Extraction:
             The circuit.
         """
         active = {}
+        if isinstance(rom, CoupledModel):
+            raise TypeError("the circuit takes a ReducedModel; a CoupledModel writes its own subcircuit with to_spice()")
         if rom is not None:
             if mass is None:
                 mass = next((n for n in self.nets if n.startswith("mass")), None)

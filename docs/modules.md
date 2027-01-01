@@ -13,6 +13,7 @@ wherever a file format fits.
 | `mesh.Mesh` | `Mesh.from_solid()`, `Mesh.from_gmsh()`, `Mesh.read()` | `fem`, `calculix` |
 | `fem.Modes` | `ElasticModel.modes()`, `Frame.modes()` | `rom` |
 | `rom.ReducedModel` | `ReducedModel.from_modes()`, `devices` | SPICE, state space |
+| `rom.CoupledModel` | `reduction.FullModel.reduce()` from a `Frame` or an `ElasticModel`, or by hand from matrices | SPICE, state space |
 | `gyro.RateSensor` | `gyro.analyse()` from a `Frame` or an `ElasticModel`, `devices.Gyroscope` | time signals, SPICE, `surrogate` |
 | `circuit.Extraction` | `circuit.extract()` from a `Layout` and a `Process` | `plot.nets()`, `Extraction.circuit()` |
 | `circuit.Circuit` | `Extraction.circuit()`, `Device.circuit()` | schematic, SPICE |
@@ -49,6 +50,21 @@ structure by its own gap.
 Results go back to the simple models: `fit_spring()` turns a path into a linear
 and a cubic spring constant, and `ReducedModel(cubic=...)` uses them in time, in frequency and in SPICE.
 `ReducedModel.transient(stop=..., bounce=...)` adds mechanical stops.
+
+## From a large model to a small one
+
+`rom.ReducedModel` is one mode. `rom.CoupledModel` has several that damping, electrodes or a rotation couple, e.g. the
+tilt and the sinking of a mirror. `reduction.FullModel` makes one from finite elements or beams:
+
+```python
+full = FullModel(model, {"left": (on_left_plate, "x"), "right": (on_right_plate, "x")})
+small = full.reduce(band=200e3, tol=1e-3)     # the smallest model that is good enough up to 200 kHz
+print(full.check(small, 200e3))               # frequencies and response against the full model
+```
+
+The outputs are all that the small model knows of the large one: name every place where an electrode pulls or a sensor
+reads. `check()` measures the error of the reduction, not that of the mesh. `Extraction.circuit()` still takes a
+`ReducedModel`; a `CoupledModel` writes its own subcircuit with `to_spice()`.
 
 ## Design for yield
 

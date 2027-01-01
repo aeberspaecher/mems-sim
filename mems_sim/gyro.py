@@ -38,12 +38,15 @@ class System:
         Coriolis matrix [kg]: the force is ``-2 Ω C q'``.
     T : scipy.sparse matrix
         Gives the displacement of all nodes, ordered x, y, z node by node.
+    load : ndarray, optional
+        Forces of a uniform inertial field along x, y and z [µN per µm/s²].
     """
 
     K: object
     M: object
     C: object
     T: object
+    load: object = None
 
 
 @dataclass

@@ -333,7 +333,7 @@ class Frame:
         C = T.T @ full @ sparse.kron(sparse.identity(len(self.xy)), turn) @ T
         C = C + sparse.csc_matrix(plates) @ sparse.kron(sparse.identity(T.shape[1]//6), turn)
         keep = np.nonzero(np.arange(T.shape[0]) % 6 < 3)[0]
-        return System(K, M, sparse.csc_matrix(C), T[keep])
+        return System(K, M, sparse.csc_matrix(C), T[keep], M @ self._rigid(T.shape[1]))
 
     def _rigid(self, nq):
         """Unit translations in the reduced coordinates."""

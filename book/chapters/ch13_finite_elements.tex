@@ -77,8 +77,31 @@ The same spring can be calculated on four levels (\cref{tab:levels}). None is be
   \end{tabularx}
 \end{table}
 
-At the top of the hierarchy stands the \emph{reduced model}: after the modes are known, the device is described by mass, stiffness and damping of one or two of them, together with its capacitors as functions of the displacement. This is the box of
+At the top of the hierarchy stands the \emph{reduced model}: after the modes are known, the device is described by mass, stiffness and damping of a few of them, together with its capacitors as functions of the displacement. This is the box of
 \cref{ch:circuits}. It takes microseconds and serves for shocks, circuits, and the hundred thousand chips of the next two chapters.
+
+\subsection{From many unknowns to a few}\label{sec:reduction}
+
+A reduced model can be taken from the large one without looking at it. The idea is the one of \cref{sec:fem_idea} once more: search among a limited family of shapes. This time the family is not made of small pieces but of
+a few shapes of the whole structure. Write them as the columns of a matrix $V$, and the displacements of all nodes as $u = Vq$. The large matrices turn into small ones,
+\begin{equation}
+  K_\mathrm{r} = V^\mathsf{T} K V ,\qquad M_\mathrm{r} = V^\mathsf{T} M V ,
+  \label{eq:projection}
+\end{equation}
+with one row for each shape. All depends on the choice of the shapes.
+
+Take the bar with two elements. Its mass matrix is $\frac{\rho Ah}{6}\begin{bmatrix}4 & 1\\ 1 & 2\end{bmatrix}$. A force at the end stretches it evenly, which gives the shape $V = (\frac12, 1)^\mathsf{T}$. With \eqref{eq:projection}
+it has the stiffness $K_\mathrm{r} = c/2 = EA/L$ and the mass $M_\mathrm{r} = \rho AL/3$: one mass on one spring, without guessing. Its frequency is \SI{10.3}{\percent} above the exact one, while both unknowns together are
+\SI{2.6}{\percent} above. A frequency from fewer shapes is never lower, as with Rayleigh's shortcut in \cref{sec:beam_modes}.
+
+What should the next shape be? The eigenmodes come to mind, but the answer to a force needs a little of all of them. A better choice is to ask what the inertia of the first shape does: load the structure with the forces $MV$ and take the shape that
+results, then repeat. This is \emph{Krylov's method}. That of Craig and Bampton \parencite{CraigBampton1968} holds the places where forces act, moves one at a time, and adds the vibrations of what lies between. Its coordinates are the displacements of these places, so
+for two plates joined by a beam it returns the two masses and three springs of \cref{sec:coupled}.
+
+A mirror on torsion bars shows what this is good for. Forty thousand unknowns shrink to five, with the frequencies up to \SI{150}{\kilo\hertz} right to five digits. A model that only tilts snaps down at \SI{14.8}{\volt}. The one with five coordinates knows that the electrode also pulls the mirror down, and
+snaps at \SI{13.5}{\volt}.
+
+Two warnings. The reduced model can only be as good as the large one, and it repeats the errors of its mesh faithfully. And its shapes are those of small motion: a beam that stretches or buckles needs more.
 
 \section{When to believe it}\label{sec:trust}
 
@@ -129,7 +152,7 @@ where it is easy.
 
 \begin{computebox}
 \Notebook{101} refines a mesh and asks a second program. \Notebook{130} shows a sharp and a rounded corner. \Notebook{120} finds out how thick a plate may be before plate theory fails.
-\Notebook{530} compares three levels of a model for a gyroscope.
+\Notebook{102} reduces a finite element model and measures the error. \Notebook{530} compares three levels of a model for a gyroscope.
 \end{computebox}
 
 \section*{Further reading}
