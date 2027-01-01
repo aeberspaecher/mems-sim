@@ -63,6 +63,25 @@ def cubic_stiffness(c11, c12, c44):
     return C
 
 
+def hexagonal_stiffness(c11, c12, c13, c33, c44):
+    """Stiffness of a hexagonal crystal, or of a film with fibre texture.
+
+    Parameters
+    ----------
+    c11, c12, c13, c33, c44 : float
+        Elastic constants [MPa], the sixfold axis along z.
+
+    Returns
+    -------
+    C : ndarray, shape (6, 6)
+        Voigt order xx, yy, zz, yz, xz, xy, engineering shear strains.
+    """
+    C = np.diag([c11, c11, c33, c44, c44, (c11 - c12)/2]).astype(float)
+    C[0, 1] = C[1, 0] = c12
+    C[:2, 2] = C[2, :2] = c13
+    return C
+
+
 def rotate_stiffness(C, R):
     """Stiffness of a rotated body.
 
@@ -106,6 +125,13 @@ class Material:
         Colour in plots.
     source : str
         Where the numbers come from.
+    e : ndarray, shape (3, 6), optional
+        Piezoelectric stress constants [C/m² = pC/µm²]: the charge
+        displacement along x, y, z per strain in Voigt notation. The film is
+        polar along z and alike in all directions of the plane.
+    eps : ndarray, shape (3,), optional
+        Relative permittivity along x, y, z at constant strain, by default
+        `eps_r` in all directions.
     """
 
     name: str
@@ -115,6 +141,38 @@ class Material:
     eps_r: float = 1.0
     color: str = "#999999"
     source: str = ""
+    e: np.ndarray | None = None
+    eps: np.ndarray | None = None
+
+    @property
+    def e31f(self):
+        """Transverse constant of a film that is free to get thicker [C/m²]."""
+        C = self.C
+        return 0.0 if self.e is None else float(self.e[2, 0] - C[0, 2]/C[2, 2]*self.e[2, 2])
+
+    @property
+    def d31(self):
+        """In-plane strain of the free film per field along z [µm/V; 1e-6 = 1 pm/V]."""
+        return 0.0 if self.e is None else float(np.linalg.solve(self.C, self.e[2])[0])
+
+    def with_d31(self, d31):
+        """A piezoelectric material with another transverse effect.
+
+        Parameters
+        ----------
+        d31 : float
+            New value, e.g. from a measurement [µm/V].
+
+        Returns
+        -------
+        material : Material
+            e31 is changed, e33 and e15 are kept.
+        """
+        if self.e is None:
+            raise ValueError(f"{self.name} is not piezoelectric")
+        e, C = self.e.copy(), self.C
+        e[2, :2] = d31*(C[0, 0] + C[0, 1] - 2*C[0, 2]**2/C[2, 2]) + C[0, 2]/C[2, 2]*e[2, 2]
+        return replace(self, e=e)
 
     def youngs_modulus(self, direction=(1, 0, 0)):
         """Young's modulus for uniaxial stress along a direction.
@@ -213,8 +271,14 @@ def _database():
     out = {}
     for name, d in data.items():
         C = (cubic_stiffness(*(c*GPA for c in d["cubic_gpa"])) if "cubic_gpa" in d
+             else hexagonal_stiffness(*(c*GPA for c in d["hexagonal_gpa"])) if "hexagonal_gpa" in d
              else isotropic_stiffness(d["E_gpa"]*GPA, d["nu"]))
-        out[name] = Material(name, C, d["density"]*KG_M3, d["cte"], d["eps_r"], d["color"], d["source"])
+        e = eps = None
+        if "e31_e33_e15" in d:
+            e31, e33, e15 = d["e31_e33_e15"]
+            e = np.array([[0, 0, 0, 0, e15, 0], [0, 0, 0, e15, 0, 0], [e31, e31, e33, 0, 0, 0]], float)
+            eps = np.array(d["eps"], float)
+        out[name] = Material(name, C, d["density"]*KG_M3, d["cte"], d["eps_r"], d["color"], d["source"], e, eps)
     return out
 
 

@@ -75,6 +75,13 @@ def torsion_constant(w, t):
     return a*b**3/3*(1 - 192*b/(np.pi**5*a)*(np.tanh(n*np.pi*a/(2*b))/n**5).sum())
 
 
+def _shear(material, ex):
+    """Shear moduli of a beam along ex: in the plane, and in the upright plane."""
+    R = np.array([[ex[0], ex[1], 0], [-ex[1], ex[0], 0], [0, 0, 1]])
+    S = np.linalg.inv(materials.rotate_stiffness(material.C, R))
+    return 1/S[5, 5], 1/S[4, 4]
+
+
 class Frame:
     """A suspension of beams and rigid plates in one film.
 
@@ -93,6 +100,7 @@ class Frame:
     def __init__(self, thickness, material="polySi", stress=0.0, shear=True):
         self.t, self.material, self.stress, self.shear = thickness, materials.get(material), stress, shear
         self.xy, self._beams, self._plates, self._fixed = [], [], [], set()
+        self._coat = {}
 
     def node(self, x, y):
         """Number of the node at a point, a new one if there is none.
@@ -113,7 +121,7 @@ class Frame:
         self.xy.append((float(x), float(y)))
         return len(self.xy) - 1
 
-    def beam(self, points, width, n=4):
+    def beam(self, points, width, n=4, bending=1.0, mass=1.0):
         """Beams along a polyline.
 
         Parameters
@@ -125,11 +133,16 @@ class Frame:
         n : int
             Elements per straight piece (matters for the distributed mass
             and for residual stress).
+        bending, mass : float
+            Factors on the stiffness out of the plane and on the mass, for
+            beams that carry further films (see `plates.Laminate`).
         """
         points = np.asarray(points, float)
         for a, b in zip(points[:-1], points[1:]):
             nodes = [self.node(*(a + (b - a)*s)) for s in np.linspace(0, 1, n + 1)]
             self._beams += [(i, j, width) for i, j in zip(nodes[:-1], nodes[1:])]
+            if (bending, mass) != (1.0, 1.0):
+                self._coat.update({(i, j): (bending, mass) for i, j in zip(nodes[:-1], nodes[1:])})
 
     def fix(self, x, y):
         """Clamp the node at a point.
@@ -161,17 +174,20 @@ class Frame:
         a, b = np.array(self.xy[i]), np.array(self.xy[j])
         L = np.linalg.norm(b - a)
         ex = (b - a)/L
-        E, Gs = m.youngs_modulus((*ex, 0)), m.shear_modulus
+        E, Gp, Gv = m.youngs_modulus((*ex, 0)), *_shear(m, ex)
         A, Iz, Iy = w*t, t*w**3/12, w*t**3/12              # z: bending in the plane, y: out of the plane
-        J = torsion_constant(w, t)
+        # torsion of a section with two shear moduli: that of a stretched section with one
+        GJ = torsion_constant(w*np.sqrt(Gv), t*np.sqrt(Gp))/np.sqrt(Gv*Gp)
+        stiffer, heavier = self._coat.get((i, j), (1.0, 1.0))
+        Iy, GJ = Iy*stiffer, GJ*stiffer
         K, M = np.zeros((12, 12)), np.zeros((12, 12))
         K[np.ix_([0, 6], [0, 6])] = E*A/L*np.array([[1, -1], [-1, 1]])
-        K[np.ix_([3, 9], [3, 9])] = Gs*J/L*np.array([[1, -1], [-1, 1]])
-        mass = m.rho*A*L
+        K[np.ix_([3, 9], [3, 9])] = GJ/L*np.array([[1, -1], [-1, 1]])
+        mass = m.rho*A*L*heavier
         M[np.ix_([0, 6], [0, 6])] = mass/6*np.array([[2, 1], [1, 2]])
-        M[np.ix_([3, 9], [3, 9])] = mass/6*(Iy + Iz)/A*np.array([[2, 1], [1, 2]])
+        M[np.ix_([3, 9], [3, 9])] = mass/6*(Iy/stiffer + Iz)/A*np.array([[2, 1], [1, 2]])
         Kg = np.zeros((12, 12))
-        for I, dof, s in ((Iz, [1, 5, 7, 11], 1), (Iy, [2, 4, 8, 10], -1)):
+        for I, dof, s, Gs in ((Iz, [1, 5, 7, 11], 1, Gp), (Iy, [2, 4, 8, 10], -1, Gv)):
             phi = 12*E*I/(Gs*A*5/6*L**2) if self.shear else 0.0
             S = np.diag([1, s, 1, s])
             k = np.array([[12, 6*L, -12, 6*L], [6*L, (4 + phi)*L*L, -6*L, (2 - phi)*L*L],
@@ -298,8 +314,8 @@ class Frame:
             Rq[a::6, a] = 1
         return Rq
 
-    def static(self, acceleration, prestress=True):
-        """Deflection under a uniform inertial load.
+    def static(self, acceleration=(0, 0, 0), prestress=True, forces=None, rotations=False):
+        """Deflection under a uniform inertial load and forces at nodes.
 
         Parameters
         ----------
@@ -307,15 +323,24 @@ class Frame:
             Load in units of g.
         prestress : bool
             Include the stiffness change by residual stress.
+        forces : dict of (float, float) to sequence of 6 floats, optional
+            Forces along x, y, z [µN] and moments about them [µN µm] at
+            nodes.
+        rotations : bool
+            Return the rotations as well.
 
         Returns
         -------
-        u : ndarray, shape (n, 3)
-            Displacement of the nodes [µm].
+        u : ndarray, shape (n, 3) or (n, 6)
+            Displacement of the nodes [µm], and their rotations [rad].
         """
         K, M, T, _ = self._build(prestress)
-        q = splu(K.tocsc()).solve(M @ (self._rigid(T.shape[1]) @ np.asarray(acceleration, float))*G)
-        return (T @ q).reshape(-1, 6)[:, :3]
+        f = np.zeros((len(self.xy), 6))
+        for p, q in (forces or {}).items():
+            f[self.node(*p)] += q
+        f = T.T @ f.ravel() + M @ (self._rigid(T.shape[1]) @ np.asarray(acceleration, float))*G
+        u = (T @ splu(K.tocsc()).solve(f)).reshape(-1, 6)
+        return u if rotations else u[:, :3]
 
     def stiffness(self, axis=None, point=None, prestress=True):
         """Stiffness of a plate or a point.

@@ -5,6 +5,7 @@
  "100": "beams and springs",
  "101": "folded-beam resonator",
  "110": "residual stress and buckling",
+ "120": "plates and membranes",
  "200": "process and cross sections",
  "201": "design rules and mask sets",
  "202": "deep etching of SOI",
@@ -12,11 +13,15 @@
  "300": "parallel plate and pull-in",
  "301": "comb drive",
  "310": "damping and thermal noise",
+ "320": "piezoresistors and bridge",
+ "330": "piezoelectric films",
  "400": "process scatter and influences",
  "401": "wafer maps and correlated scatter",
  "402": "surrogate models",
  "403": "influences with interactions",
  "500": "capacitive accelerometer",
  "501": "accelerometer with readout circuit",
- "502": "yield of the accelerometer"
+ "502": "yield of the accelerometer",
+ "510": "piezoresistive pressure sensor",
+ "520": "piezoelectric mirror"
 }

@@ -19,7 +19,7 @@
   {
    "number": "1",
    "title": "Mechanics",
-   "intro": "Springs, modes and residual stress, with a fast beam model and three-dimensional finite elements side by side.",
+   "intro": "Springs, modes, residual stress and plates, with fast models and three-dimensional finite elements side by side.",
    "chapters": [
     {
      "title": "Springs and modes",
@@ -34,6 +34,13 @@
      "intro": "What the stress of a film does after the release.",
      "notebooks": [
       "110_residual_stress_buckling"
+     ]
+    },
+    {
+     "title": "Plates",
+     "intro": "Membranes and stacks of films, compared with plate theory.",
+     "notebooks": [
+      "120_plates_and_membranes"
      ]
     }
    ]
@@ -64,7 +71,7 @@
   {
    "number": "3",
    "title": "Transducers",
-   "intro": "Electrostatic forces and capacitances, and the gas that damps the motion.",
+   "intro": "Electrostatic, piezoresistive and piezoelectric transducers, and the gas that damps the motion.",
    "chapters": [
     {
      "title": "Electrostatics",
@@ -79,6 +86,20 @@
      "intro": "Gas films, compared with measurements.",
      "notebooks": [
       "310_damping_and_thermal_noise"
+     ]
+    },
+    {
+     "title": "Piezoresistance",
+     "intro": "Stress becomes a voltage.",
+     "notebooks": [
+      "320_piezoresistors_and_bridge"
+     ]
+    },
+    {
+     "title": "Piezoelectricity",
+     "intro": "Voltage becomes motion, and motion becomes charge.",
+     "notebooks": [
+      "330_piezoelectric_films"
      ]
     }
    ]
@@ -103,7 +124,7 @@
   {
    "number": "5",
    "title": "Devices",
-   "intro": "Complete sensors.",
+   "intro": "Complete sensors and a mirror.",
    "chapters": [
     {
      "title": "Acceleration",
@@ -112,6 +133,20 @@
       "500_capacitive_accelerometer",
       "501_accelerometer_with_readout_circuit",
       "502_yield_of_the_accelerometer"
+     ]
+    },
+    {
+     "title": "Pressure",
+     "intro": "A membrane with four resistors.",
+     "notebooks": [
+      "510_piezoresistive_pressure_sensor"
+     ]
+    },
+    {
+     "title": "Mirrors",
+     "intro": "Tilting light with aluminium nitride.",
+     "notebooks": [
+      "520_piezoelectric_mirror"
      ]
     }
    ]

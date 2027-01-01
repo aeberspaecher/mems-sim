@@ -2,7 +2,7 @@
 
 mems-sim führt einen Parametersatz durch die ganze Kette: Layout, Masken, Prozess, FEM, Wandler, Sensor, Yield. Jedes Glied ist einzeln nutzbar und spricht Standardformate. Nach jeder Ausbaustufe gibt es ein fertiges Beispiel mit Notebooks.
 
-**Stand:** Die Stufen 0 bis 4 sind gebaut, siehe [README](../../README.md) und [Notebooks](../../notebooks/README.md). Abweichungen vom ursprünglichen Plan stehen jeweils als Nachtrag dabei.
+**Stand:** Die Stufen 0 bis 5 sind gebaut, siehe [README](../../README.md) und [Notebooks](../../notebooks/README.md). Abweichungen vom ursprünglichen Plan stehen jeweils als Nachtrag dabei.
 
 Inhalt: [Ausbaustufen](#1-ausbaustufen) · [Architektur](#2-architektur) · [Schnittstellen](#3-modular-und-offen-für-andere-tools) · [Elemente](#4-elementbibliothek) · [Prozess](#5-prozessmodell) · [FEM](#6-fem) · [Wandler](#7-wandler) · [Yield](#8-monte-carlo-yield-und-einflussstärken) · [Beispiele](#9-beispiel-designs) · [Lernmaterial](#10-notebooks-und-begleitbüchlein) · [Risiken](#11-risiken)
 
@@ -18,10 +18,11 @@ Inhalt: [Ausbaustufen](#1-ausbaustufen) · [Architektur](#2-architektur) · [Sch
 | **3 Elektrostatik** | Kapazität, Kammantrieb, Pull-in, Gasdämpfung, thermisches Rauschen, reduziertes Modell | Beschleunigungssensor: Empfindlichkeit, Bandbreite und Rauschen aus einem Parametersatz |
 | **4 Toleranzen und Yield** | Verteilungen, Korrelation auf dem Wafer, Ersatzmodelle, Einflussstärken | Yield mit Vertrauensbereich und Rangliste der Ursachen |
 | **5 Piezo-Effekte** | Piezowiderstände, Wheatstone-Brücke, gekoppelte Piezo-FEM, Platten | Drucksensor und AlN-Spiegel gegen veröffentlichte Werte geprüft |
+| **5b Festigkeit und Stabilität** (Nachtrag) | Hauptspannungen, Vergleichsspannung, Festigkeitswerte mit Quellen, Bruchwahrscheinlichkeit, Knicken | Berstdruck einer Siliziummembran gegen veröffentlichte Messwerte geprüft, Sicherheitsabstand als Karte und als Größe im Yield |
 | **6 Drehrate** | Coriolis-Kopplung, Modenabstand, Quadratur, Anisotropie | Quadratur aus Fertigungsfehlern gegen veröffentlichte Messwerte geprüft |
 | **7 Ausbau** | große Auslenkung, Kontakt, Optimierung, weitere Designs, Büchlein | nach Bedarf einzeln |
 
-Stufe 1 enthält schon eine kleine Streuungsrechnung. Der volle Umfang folgt in Stufe 4, sobald es mit dem Beschleunigungssensor ein Bauteil gibt, dessen Yield etwas aussagt. Die Stufen 5 und 6 sind voneinander unabhängig und lassen sich tauschen.
+Stufe 1 enthält schon eine kleine Streuungsrechnung. Der volle Umfang folgt in Stufe 4, sobald es mit dem Beschleunigungssensor ein Bauteil gibt, dessen Yield etwas aussagt. Stufe 5b kam auf Wunsch nachträglich dazu und baut auf den Platten aus Stufe 5 auf. Die Stufen 5 und 6 sind voneinander unabhängig und lassen sich tauschen.
 
 ## 2. Architektur
 
@@ -105,11 +106,35 @@ Bei geraden, beidseitig eingespannten Balken senken −20 MPa die Frequenz von 3
 
 > **Nachtrag aus Stufe 1:** Das Bild und die Probe setzen die volle Schichtspannung im Balken an. Ein schmaler, freigelegter Balken behält aber nur den Anteil (1 − ν), bei Polysilizium 78 %. Eine Platte zwischen den Balken erhöht ihn wieder, weil sie sich mit ausdehnt. Beides hebt sich bei diesem Beispiel fast auf, deshalb passte die einfache Rechnung. Das Paket rechnet beide Effekte richtig, geprüft gegen CalculiX.
 
+### Festigkeit und Stabilität (geplant als Stufe 5b)
+
+Die Frage lautet: Wie weit ist ein Bauteil vom Versagen entfernt, und an welcher Stelle?
+
+| Baustein | Stand |
+|---|---|
+| Vergleichsspannung nach von Mises | vorhanden (`fem.von_mises`) |
+| Knicken unter Eigenspannung | vorhanden (`ElasticModel.buckling`), geprüft gegen Euler und CalculiX |
+| Hauptspannungen mit Richtung, als Karte und als Pfeile | geplant |
+| Festigkeit in den Materialdaten: Streckgrenze für Metalle, Bruchfestigkeit für Silizium, Oxid, Nitrid und AlN, jeweils mit Quelle und Streuung | geplant |
+| Sicherheitsabstand je Schicht, mit dem passenden Kriterium | geplant |
+| Bruchwahrscheinlichkeit nach Weibull, als Größe für `yields` | geplant |
+| Durchschlagen und Knicken unter Last, mit großer Auslenkung | Stufe 7 |
+
+Das Kriterium hängt vom Werkstoff ab. Metalle fließen, dafür gilt die Vergleichsspannung nach von Mises und die Streckgrenze. Silizium, Oxid und Nitrid brechen bei Raumtemperatur spröde, dort zählt die größte Hauptspannung. Ihre Festigkeit streut stark und hängt von Oberfläche, Ätzung und Größe ab, deshalb gehört sie als Verteilung in die Yield-Rechnung und nicht als fester Grenzwert.
+
+An scharfen Ecken wächst die berechnete Spannung mit jedem feineren Netz. Ausrundungen gehören deshalb in Layout und Netz, sonst ist ein Sicherheitsabstand dort ohne Aussage. Zur Kontrolle dienen Formeln: Biegespannung im Balken und in der Platte, Kerbfaktoren, Euler.
+
 ## 7. Wandler
 
 ![Elektrostatisch, piezoresistiv, piezoelektrisch, Pull-in](bilder/08_wandler.png)
 
 Jeder Wandler bekommt zwei Modelle: eine schnelle Formel für Entwurf und Monte Carlo und eine Feldrechnung zur Kontrolle. Später passen thermische und resonante Wandler in dasselbe Schema.
+
+> **Nachtrag aus Stufe 5:** Piezowiderstände, Brücke, Platten aus Schichtstapeln und gekoppelte Piezo-FEM sind gebaut (`piezoresistive`, `plates`, `piezo`).
+>
+> - **Drucksensor:** Die Randspannung trifft eine veröffentlichte Simulation (140 statt 138 MPa). Das Ausgangssignal des Motorola MPX100 liegt mit 43 mV unter dem Datenblatt (60 mV), ohne Dotierungsverlust mit 69 mV darüber. Die Dotierung ist die größte Unsicherheit.
+> - **Abweichung vom Plan:** Die ursprünglich vorgesehene Druckreferenz (Tran et al. 2018, [PMC6069098](https://pmc.ncbi.nlm.nih.gov/articles/PMC6069098/)) passt nicht: 5,21 µm dort gegen 7,6 µm nach linearer Plattentheorie. Große Auslenkung erklärt nur einen Teil davon, der Rest ist offen. Deshalb dienen andere Veröffentlichungen als Vergleich.
+> - **AlN-Spiegel:** Meinel et al. 2020 nennen die Maße von Aktoren und Federn nicht. Drei Maße sind an Design 1 angepasst, Design 2 folgt daraus mit höchstens 2 % Fehler in fünf Frequenzen. Der Aktor bewegt sich mit 40 statt gemessenen 29 nm/V zu stark, der Spiegelrand passt (10 gegen 10,6 nm/V).
 
 ## 8. Monte Carlo, Yield und Einflussstärken
 

@@ -26,3 +26,5 @@ this. Notebooks are committed with their outputs.
 - GPL and AGPL programs (KLayout, gmsh, CalculiX) stay optional.
 - Numbers carry their source. An assumption is called an assumption.
 - Show results as figures where possible.
+- Notebooks compare with a calculation by hand wherever one exists: beam and
+  plate theory, masses on springs, coupled oscillators, energy methods.

@@ -10,5 +10,10 @@
   "Al": {"E_gpa": 70, "nu": 0.35, "density": 2700, "cte": 23.1e-6, "eps_r": 1, "color": "#c2c2c2",
          "source": "Typical textbook values of bulk aluminium."},
   "Au": {"E_gpa": 78, "nu": 0.44, "density": 19300, "cte": 14.2e-6, "eps_r": 1, "color": "#f2a600",
-         "source": "Typical textbook values of bulk gold."}
+         "source": "Typical textbook values of bulk gold."},
+  "Pt": {"E_gpa": 168, "nu": 0.38, "density": 21450, "cte": 8.8e-6, "eps_r": 1, "color": "#9aa7b5",
+         "source": "Typical textbook values of bulk platinum."},
+  "AlN": {"hexagonal_gpa": [345, 125, 120, 395, 118], "density": 3260, "cte": 4.2e-6, "eps_r": 11, "color": "#00b894",
+          "e31_e33_e15": [-0.45, 1.55, -0.48], "eps": [9, 9, 11],
+          "source": "Stiffness, piezoelectric constants, permittivity, density: Table 2 of Acta Acustica, article aacus210072 (2022). They give d31 = -2.3 pm/V; films of 0.1 µm reached -1.9 pm/V (Sinha et al., Transducers 2009). Expansion: typical textbook value."}
 }

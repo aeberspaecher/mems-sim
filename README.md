@@ -33,14 +33,22 @@ fast model, and that one makes whole lots:
 The limits and tolerances behind this picture are assumptions, see notebook
 [502 (yield of the accelerometer)](notebooks/502_yield_of_the_accelerometer.ipynb).
 
+Sensors and actuators can also be piezoresistive or piezoelectric. Results are
+compared with formulas and with published values:
+
+![Pressure sensor and piezoelectric mirror: stress and resistors, output, tilted mirror, frequencies against published values](docs/images/piezo.png)
+
+See notebooks [510 (piezoresistive pressure sensor)](notebooks/510_piezoresistive_pressure_sensor.ipynb)
+and [520 (piezoelectric mirror)](notebooks/520_piezoelectric_mirror.ipynb).
+
 ## Modules
 
 | | Modules | What they do |
 |---|---|---|
 | Design | `layout`, `elements`, `devices` | polygons on named layers, GDSII and OASIS; springs, combs, plates, anchors, marks; complete devices and test structures |
 | Making | `process`, `drc`, `masks` | deposit, etch, release, tolerances; design rules; wafer, alignment marks, one file per mask |
-| Mechanics | `geometry`, `mesh`, `fem`, `frames`, `materials` | solids and STEP; bricks and tetrahedra; deflection, stress, residual stress, modes, buckling; fast beam model |
-| Transducers | `electrostatics`, `damping`, `rom` | capacitance and force, field solution, pull-in; gas films and noise; reduced model in time and frequency |
+| Mechanics | `geometry`, `mesh`, `fem`, `frames`, `plates`, `materials` | solids and STEP; bricks and tetrahedra; deflection, stress, residual stress, modes, buckling; fast beam model; plates and stacks of films |
+| Transducers | `electrostatics`, `piezoresistive`, `piezo`, `damping`, `rom` | capacitance and force, field solution, pull-in; resistors and bridge; coupled finite elements for piezoelectric films; gas films and noise; reduced model in time and frequency |
 | Yield | `scatter`, `variation`, `surrogate`, `yields` | quick Monte Carlo; lots, wafers and correlations; fast models from a few runs; influences with interactions; yield with confidence limits |
 | Exchange | `calculix`, `plot` | CalculiX as a second solver; figures |
 
@@ -64,7 +72,7 @@ only numpy, scipy, gdstk and scikit-fem, all under permissive licenses.
 
 Start with the notebook
 [000 from parameters to a device](notebooks/000_from_parameters_to_a_device.ipynb),
-or pick one from the [list of 20 notebooks](notebooks/README.md). They are
+or pick one from the [list of 25 notebooks](notebooks/README.md). They are
 stored with their figures.
 
 ## How far to trust it
@@ -75,6 +83,11 @@ stored with their figures.
 | finite elements | beam theory, clamped beam | within 1 % |
 | finite elements with residual stress | CalculiX, same mesh | within 0.5 % |
 | beam model | finite elements, five springs | within 4 to 15 % in frequency |
+| plates | Timoshenko's series, clamped and hinged square | within 0.1 % with 16 elements per side |
+| piezoresistive element | data sheet of the MPX100, 60 mV | 43 mV, or 69 mV without the loss by doping |
+| pressure sensor | edge stress in a published simulation, 138 MPa | 140 MPa |
+| coupled piezoelectric elements | measured bimorph, 116 nm (Sinha et al. 2009) | 103 nm |
+| piezoelectric mirror | published simulation of a second design (Meinel et al. 2020) | five frequencies within 2 % |
 | electrostatics | plate formulas; fit of Sakurai and Tamaru for a strip | exact; within 6 % |
 | gas damping | six measured perforated plates (arXiv:0802.3076) | 6 to 21 % too low |
 | accelerometer | published ADXL50 figures | 5.55 N/m (5.6), 60 fF without fringing (60) |
@@ -83,7 +96,11 @@ stored with their figures.
 | files | KLayout, OpenCascade, meshio, CalculiX, ngspice | same numbers |
 
 The dimensions of the accelerometer were chosen to meet the two published
-figures, so that row is a check of consistency, not a prediction.
+figures, so that row is a check of consistency, not a prediction. The paper on the
+mirror does not give the size of actuators and springs. Three dimensions were
+fitted to design 1 for an assumed fourth; design 2 followed from that. With
+other values of the fourth the errors reach 6 %. The tip of the actuator moves
+by 40 nm/V, against 29 measured.
 
 Limits: linear mechanics (no large deflection, no contact), electrostatics in
 two dimensions, rigid plates in the beam model. The process descriptions are
@@ -95,9 +112,10 @@ real masks.
 
 ## Plan
 
-Stages 0 to 4 of the [concept (in German)](docs/konzept/README.md) are built:
-foundation, mechanics, process and masks, electrostatics, yield. Next come
-piezoresistive and piezoelectric sensors (5) and gyroscopes (6).
+Stages 0 to 5 of the [concept (in German)](docs/konzept/README.md) are built:
+foundation, mechanics, process and masks, electrostatics, yield, piezoresistive
+and piezoelectric devices. Next come strength and stability (5b) and
+gyroscopes (6).
 
 ## License
 

@@ -16,16 +16,21 @@ last digit the place in the chapter. The parts and chapters are listed in
 - **1xx Mechanics** (100–199)
   - Springs and modes: [100 beams and springs](100_beams_and_springs.ipynb), [101 folded-beam resonator](101_folded_beam_resonator.ipynb)
   - Residual stress: [110 residual stress and buckling](110_residual_stress_buckling.ipynb)
+  - Plates: [120 plates and membranes](120_plates_and_membranes.ipynb)
 - **2xx Process and masks** (200–299)
   - Making structures: [200 process and cross sections](200_process_and_cross_sections.ipynb), [201 design rules and mask sets](201_design_rules_and_mask_sets.ipynb), [202 deep etching of SOI](202_deep_etching_of_soi.ipynb)
   - Measuring the process: [210 test structures for stress](210_test_structures_for_stress.ipynb)
 - **3xx Transducers** (300–399)
   - Electrostatics: [300 parallel plate and pull-in](300_parallel_plate_and_pull_in.ipynb), [301 comb drive](301_comb_drive.ipynb)
   - Damping and noise: [310 damping and thermal noise](310_damping_and_thermal_noise.ipynb)
+  - Piezoresistance: [320 piezoresistors and bridge](320_piezoresistors_and_bridge.ipynb)
+  - Piezoelectricity: [330 piezoelectric films](330_piezoelectric_films.ipynb)
 - **4xx Variation and yield** (400–499)
   - Scatter and influences: [400 process scatter and influences](400_process_scatter_influences.ipynb), [401 wafer maps and correlated scatter](401_wafer_maps_correlated_scatter.ipynb), [402 surrogate models](402_surrogate_models.ipynb), [403 influences with interactions](403_influences_with_interactions.ipynb)
 - **5xx Devices** (500–599)
   - Acceleration: [500 capacitive accelerometer](500_capacitive_accelerometer.ipynb), [501 accelerometer with readout circuit](501_accelerometer_with_readout_circuit.ipynb), [502 yield of the accelerometer](502_yield_of_the_accelerometer.ipynb)
+  - Pressure: [510 piezoresistive pressure sensor](510_piezoresistive_pressure_sensor.ipynb)
+  - Mirrors: [520 piezoelectric mirror](520_piezoelectric_mirror.ipynb)
 <!-- toc:overview-end -->
 
 ## All notebooks
@@ -46,6 +51,7 @@ last digit the place in the chapter. The parts and chapters are listed in
 | [100 beams and springs](100_beams_and_springs.ipynb) | `elements`, `frames`, `fem` | cantilever against theory; crab legs, folded flexures and serpentines compared |
 | [101 folded-beam resonator](101_folded_beam_resonator.ipynb) | `devices`, `fem`, `calculix` | design for 30 kHz, modes, convergence, second solver |
 | [110 residual stress and buckling](110_residual_stress_buckling.ipynb) | `fem`, `frames` | frequency under stress, buckling, folded springs |
+| [120 plates and membranes](120_plates_and_membranes.ipynb) | `plates`, `fem` | square membranes against plate theory, tension, stacks of films |
 
 ### 2xx Process and masks
 
@@ -63,6 +69,8 @@ last digit the place in the chapter. The parts and chapters are listed in
 | [300 parallel plate and pull-in](300_parallel_plate_and_pull_in.ipynb) | `electrostatics`, `rom` | balance, pull-in, motion in time, spring softening, fringing fields |
 | [301 comb drive](301_comb_drive.ipynb) | `electrostatics`, `devices` | field between fingers, linear drive, sideways stability |
 | [310 damping and thermal noise](310_damping_and_thermal_noise.ipynb) | `damping` | squeeze and slide films, six measured plates, pressure, noise |
+| [320 piezoresistors and bridge](320_piezoresistors_and_bridge.ipynb) | `piezoresistive`, `plates` | directions, doping, bridge, the element of the MPX100 against data sheet and COMSOL |
+| [330 piezoelectric films](330_piezoelectric_films.ipynb) | `piezo`, `plates` | a measured bimorph, best thickness and electrode, coupling against beam theory |
 
 ### 4xx Variation and yield
 
@@ -80,6 +88,8 @@ last digit the place in the chapter. The parts and chapters are listed in
 | [500 capacitive accelerometer](500_capacitive_accelerometer.ipynb) | `devices`, `rom`, `fem`, `scatter` | a complete sensor in the style of US 5,345,824 |
 | [501 accelerometer with readout circuit](501_accelerometer_with_readout_circuit.ipynb) | `rom` | the sensor in a half bridge, solved by ngspice |
 | [502 yield of the accelerometer](502_yield_of_the_accelerometer.ipynb) | `variation`, `surrogate`, `yields`, `devices` | specification, yield of 750 wafers, causes of loss, better process or better design |
+| [510 piezoresistive pressure sensor](510_piezoresistive_pressure_sensor.ipynb) | `devices`, `plates`, `piezoresistive`, `yields` | masks, stress, output by hand and in three dimensions, tolerances |
+| [520 piezoelectric mirror](520_piezoelectric_mirror.ipynb) | `devices`, `piezo`, `frames` | a published mirror, two coupled masses by hand, resonance, steering |
 <!-- toc:table-end -->
 
 ## Running the notebooks

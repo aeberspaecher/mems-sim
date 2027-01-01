@@ -19,9 +19,18 @@ wherever a file format fits.
 `frames` describes beams and rigid plates and answers in milliseconds: use it
 to choose dimensions and for Monte Carlo. `fem` resolves the structure in
 three dimensions: use it to check, for stress, and wherever a plate bends.
+In between, `plates` handles membranes and stacks of films with few unknowns.
 
 Meshes of bricks (`Mesh.from_solid()`) fit outlines along x and y. Round and
 slanted outlines need tetrahedra (`Mesh.from_gmsh()`).
+
+## From stress to voltage and back
+
+`piezoresistive` takes the stress as a function of the position,
+``stress(xy)``. It comes from `plates.Plate.stress()`, from `fem` through
+`surface_stress()`, or from any other program. `piezo` extends the finite
+elements by the electric potential; its modes fit `rom` and its charges a
+circuit.
 
 ## From tolerances to yield
 
@@ -40,4 +49,5 @@ measured chips can enter anywhere:
 
 Save a process with `Process.save()`, change the numbers in the JSON file and
 read it with `Process.read()`. Film names, mask names and layer numbers are
-free; `devices` expects the names of `surface_poly`.
+free; `devices` expects the names of `surface_poly`, and the pressure
+sensor and the mirror those of `piezo_soi`.

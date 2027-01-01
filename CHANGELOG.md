@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.5.0
+
+Stage 5 of the concept: piezoresistive and piezoelectric devices.
+
+- `plates`: thin plates of stacked films, static, modes, stress, charge
+- `piezoresistive`: coefficients of silicon, resistors, bridge, four-terminal
+  elements
+- `piezo`: finite elements with displacement and potential, charges, modes with
+  open and shorted electrodes
+- `PressureSensor` and `PiezoMirror`; process `piezo_soi`; aluminium nitride and
+  platinum
+- 5 notebooks; formulas by hand also in notebooks 202 (deep etching of SOI) and
+  500 (capacitive accelerometer)
+- fixed: `Frame` took the shear modulus of the wafer plane for the torsion of
+  silicon beams. Tall silicon beams came out too soft, a folded spring of the
+  mirror by 22 %; polysilicon was not affected
+
 ## 0.4.0
 
 Stage 4 of the concept: tolerances and yield.

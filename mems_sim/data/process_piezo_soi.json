@@ -1,0 +1,241 @@
+{
+ "name": "piezo_soi",
+ "steps": [
+  {
+   "step": "deposit",
+   "film": "handle",
+   "material": "Si",
+   "thickness": 400.0,
+   "conformal": false,
+   "tol_thickness": 5.0
+  },
+  {
+   "step": "deposit",
+   "film": "box",
+   "material": "SiO2",
+   "thickness": 1.0,
+   "stress": -300,
+   "conformal": false,
+   "tol_thickness": 0.05,
+   "tol_stress": 30
+  },
+  {
+   "step": "deposit",
+   "film": "device",
+   "material": "Si",
+   "thickness": 10.0,
+   "conformal": false,
+   "tol_thickness": 0.5
+  },
+  {
+   "step": "deposit",
+   "film": "padoxide",
+   "material": "SiO2",
+   "thickness": 0.2,
+   "stress": -300,
+   "conformal": false,
+   "tol_thickness": 0.02,
+   "tol_stress": 30
+  },
+  {
+   "step": "etch",
+   "films": [
+    "padoxide"
+   ],
+   "mask": "PADOXIDE",
+   "tol_loss": 0.5
+  },
+  {
+   "step": "deposit",
+   "film": "aln",
+   "material": "AlN",
+   "thickness": 0.5,
+   "conformal": false,
+   "tol_thickness": 0.03,
+   "tol_stress": 100
+  },
+  {
+   "step": "etch",
+   "films": [
+    "aln"
+   ],
+   "mask": "PZFILM",
+   "tol_loss": 1.0
+  },
+  {
+   "step": "deposit",
+   "film": "metal",
+   "material": "Al",
+   "thickness": 1.0,
+   "stress": 50,
+   "conformal": false,
+   "tol_thickness": 0.1,
+   "tol_stress": 50
+  },
+  {
+   "step": "etch",
+   "films": [
+    "metal"
+   ],
+   "mask": "PADMETAL",
+   "tol_loss": 1.0
+  },
+  {
+   "step": "etch",
+   "films": [
+    "device"
+   ],
+   "mask": "SOI",
+   "tol_loss": 0.3
+  },
+  {
+   "step": "etch",
+   "films": [
+    "handle"
+   ],
+   "mask": "TRENCH",
+   "keep": false,
+   "side": "back",
+   "tol_loss": 10.0
+  },
+  {
+   "step": "release",
+   "film": "box",
+   "undercut": 2.0
+  }
+ ],
+ "layermap": {
+  "RESISTOR": [
+   5,
+   0
+  ],
+  "LEAD": [
+   6,
+   0
+  ],
+  "PADOXIDE": [
+   10,
+   0
+  ],
+  "PZFILM": [
+   20,
+   0
+  ],
+  "PADMETAL": [
+   30,
+   0
+  ],
+  "SOI": [
+   40,
+   0
+  ],
+  "TRENCH": [
+   50,
+   0
+  ]
+ },
+ "rules": [
+  {
+   "rule": "width",
+   "layer": "RESISTOR",
+   "min": 5.0
+  },
+  {
+   "rule": "space",
+   "layer": "RESISTOR",
+   "min": 5.0
+  },
+  {
+   "rule": "width",
+   "layer": "LEAD",
+   "min": 5.0
+  },
+  {
+   "rule": "space",
+   "layer": "LEAD",
+   "min": 5.0
+  },
+  {
+   "rule": "width",
+   "layer": "PADOXIDE",
+   "min": 5.0
+  },
+  {
+   "rule": "space",
+   "layer": "PADOXIDE",
+   "min": 5.0
+  },
+  {
+   "rule": "width",
+   "layer": "PZFILM",
+   "min": 10.0
+  },
+  {
+   "rule": "space",
+   "layer": "PZFILM",
+   "min": 10.0
+  },
+  {
+   "rule": "width",
+   "layer": "PADMETAL",
+   "min": 5.0
+  },
+  {
+   "rule": "space",
+   "layer": "PADMETAL",
+   "min": 5.0
+  },
+  {
+   "rule": "width",
+   "layer": "SOI",
+   "min": 2.0
+  },
+  {
+   "rule": "space",
+   "layer": "SOI",
+   "min": 2.0
+  },
+  {
+   "rule": "width",
+   "layer": "TRENCH",
+   "min": 200.0
+  },
+  {
+   "rule": "space",
+   "layer": "TRENCH",
+   "min": 200.0
+  },
+  {
+   "rule": "enclosure",
+   "outer": "SOI",
+   "inner": "PZFILM",
+   "min": 5.0
+  },
+  {
+   "rule": "enclosure",
+   "outer": "SOI",
+   "inner": "PADMETAL",
+   "min": 3.0
+  },
+  {
+   "rule": "enclosure",
+   "outer": "SOI",
+   "inner": "PADOXIDE",
+   "min": 3.0
+  },
+  {
+   "rule": "enclosure",
+   "outer": "PZFILM",
+   "inner": "PADMETAL",
+   "min": 4.0
+  }
+ ],
+ "dark": [
+  "RESISTOR",
+  "LEAD",
+  "TRENCH"
+ ],
+ "substrate": "Si",
+ "wafer": 0.0,
+ "source": "Generic piezoelectric process on a silicon-on-insulator wafer, in the manner of PiezoMUMPs. From its published rules (science.xyz/docs/d/mems-piezo): the order of the steps, 10 µm of silicon, 0.2 µm of pad oxide, mask names and numbers, design rules. All other thicknesses, all stresses and all tolerances are assumptions. RESISTOR and LEAD are implants added by mems-sim: they change no thickness and have no step."
+}
