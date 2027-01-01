@@ -1,4 +1,4 @@
-"""Chapter 13: finite elements of a bar, and stress in a corner."""
+"""Chapter 13: finite elements of a bar, projection on a basis, and stress in a corner."""
 import numpy as np
 from bookstyle import BLUE, FULL, GREY, ORANGE, plt, save, title
 from scipy.linalg import eigh
@@ -41,6 +41,51 @@ b.text(.14, .9, r"$\sigma A/qL$", color=ORANGE, fontsize=8)
 b.text(.06, .05, "dashed: exact", color=GREY, fontsize=7)
 b.set(xlabel="$x/L$", xlim=(0, 1), ylim=(0, 1.08))
 title(b, "b")
+
+# projection: elongations of two springs, two bases of the continuous bar, and the response of its end
+proj, panel = plt.subplots(1, 3, figsize=(FULL, 2.3), constrained_layout=True, width_ratios=[1.15, 1, 1.15])
+a = panel[0]
+exact, shadow = np.array([3, 1])/8, np.array([1, 1])/4
+turn = np.linspace(0, 2*np.pi, 200)
+for r in np.hypot(*(exact - shadow))*np.array([.5, 1, 1.5]):
+    a.plot(exact[0] + r*np.cos(turn), exact[1] + r*np.sin(turn), color=GREY, lw=.5)
+a.plot([0, .5], [0, .5], color=BLUE)
+a.plot(*np.transpose([exact, shadow]), color=ORANGE, ls="--")
+corner = shadow + .03*np.array([[1, -1], [2, 0], [1, 1]])/np.sqrt(2)
+a.plot(*corner.T, color=GREY, lw=.7)
+a.plot(*exact, "o", color=ORANGE, ms=4)
+a.plot(*shadow, "o", color=BLUE, ms=4)
+a.text(exact[0] + .015, exact[1] - .035, "true", color=ORANGE, fontsize=8)
+a.text(shadow[0] - .02, shadow[1] + .015, "reduced", color=BLUE, fontsize=8, ha="right")
+a.text(.33, .42, r"$q\,\vert v\rangle$", color=BLUE, fontsize=8, ha="right")
+a.set(xlabel="$e_1$", ylabel="$e_2$", xlim=(0, .52), ylim=(-.06, .46), aspect="equal")
+title(a, "a")
+b = panel[1]
+x = np.linspace(0, 1, 100)
+second = x/2 - x**3/6                                     # answer to the inertia of x ...
+second -= x*3*(1/6 - 1/30)                                # ... without its share of x
+for i, (mode, krylov) in enumerate(((np.sin(np.pi*x/2), x), (-np.sin(3*np.pi*x/2), -second/np.abs(second).max()))):
+    b.plot(x, mode, color=ORANGE, label=None if i else "eigenmodes")
+    b.plot(x, krylov, color=BLUE, label=None if i else "Krylov")
+b.axhline(0, color=GREY, lw=.5)
+b.set(xlabel="$x/L$", xlim=(0, 1), ylim=(-1.1, 1.9))
+b.legend(loc="upper left")
+title(b, "b")
+c = panel[2]
+z = np.linspace(.02, 3.2, 1200)
+true = np.tan(z)/z
+modal = sum(2/(((i - .5)*np.pi)**2 - z**2) for i in (1, 2))
+krylov = 1/(1 - z**2/(3 - z**2/(5 - z**2/7)))
+for y, col in ((modal, ORANGE), (krylov, BLUE)):
+    e = 100*np.abs(y/true - 1)
+    e[np.abs(z - np.pi/2) < .02] = np.nan                 # the resonance itself
+    c.semilogy(2*z/np.pi, e, color=col)
+c.axvline(1, color=GREY, lw=.7, ls=":")
+c.text(.1, 20, "two modes", color=ORANGE, fontsize=8)
+c.text(1.08, 2e-3, "two Krylov\nshapes", color=BLUE, fontsize=8, va="center")
+c.set(xlabel="$f/f_1$", ylabel=r"error at the end [\%]", xlim=(0, 1.9), ylim=(1e-5, 1e3))
+title(c, "c")
+save(proj, "ch13_projection")
 
 from mems_sim import materials, strength  # noqa: E402
 from mems_sim.fem import ElasticModel  # noqa: E402
