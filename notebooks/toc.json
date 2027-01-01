@@ -87,7 +87,8 @@
      "notebooks": [
       "200_process_and_cross_sections",
       "201_design_rules_and_mask_sets",
-      "202_deep_etching_of_soi"
+      "202_deep_etching_of_soi",
+      "203_processes_at_a_glance"
      ]
     },
     {
