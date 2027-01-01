@@ -7,7 +7,8 @@
    "material": "Si",
    "thickness": 400.0,
    "conformal": false,
-   "tol_thickness": 5.0
+   "tol_thickness": 5.0,
+   "resistivity": 10000.0
   },
   {
    "step": "deposit",
@@ -25,7 +26,8 @@
    "material": "Si",
    "thickness": 10.0,
    "conformal": false,
-   "tol_thickness": 0.5
+   "tol_thickness": 0.5,
+   "resistivity": 200
   },
   {
    "step": "deposit",
@@ -70,7 +72,8 @@
    "stress": 50,
    "conformal": false,
    "tol_thickness": 0.1,
-   "tol_stress": 50
+   "tol_stress": 50,
+   "resistivity": 0.03
   },
   {
    "step": "etch",
@@ -237,5 +240,5 @@
  ],
  "substrate": "Si",
  "wafer": 0.0,
- "source": "Generic piezoelectric process on a silicon-on-insulator wafer, in the manner of PiezoMUMPs. From its published rules (science.xyz/docs/d/mems-piezo): the order of the steps, 10 µm of silicon, 0.2 µm of pad oxide, mask names and numbers, design rules. All other thicknesses, all stresses and all tolerances are assumptions. RESISTOR and LEAD are implants added by mems-sim: they change no thickness and have no step."
+ "source": "Generic piezoelectric process on a silicon-on-insulator wafer, in the manner of PiezoMUMPs. From its published rules (science.xyz/docs/d/mems-piezo): the order of the steps, 10 µm of silicon, 0.2 µm of pad oxide, mask names and numbers, design rules. All other thicknesses, all stresses and all tolerances are assumptions. RESISTOR and LEAD are implants added by mems-sim: they change no thickness and have no step. Resistivities are assumptions too: 20 ohm per square for the doped silicon, 1 ohm cm for the handle, 0.03 ohm um for aluminium."
 }

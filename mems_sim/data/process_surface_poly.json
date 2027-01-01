@@ -17,7 +17,8 @@
    "thickness": 0.5,
    "stress": -25,
    "tol_thickness": 0.03,
-   "tol_stress": 25
+   "tol_stress": 25,
+   "resistivity": 15
   },
   {
    "step": "etch",
@@ -60,7 +61,8 @@
    "thickness": 2.0,
    "stress": -10,
    "tol_thickness": 0.15,
-   "tol_stress": 10
+   "tol_stress": 10,
+   "resistivity": 20
   },
   {
    "step": "etch",
@@ -104,7 +106,8 @@
    "thickness": 1.5,
    "stress": -10,
    "tol_thickness": 0.1,
-   "tol_stress": 10
+   "tol_stress": 10,
+   "resistivity": 30
   },
   {
    "step": "etch",
@@ -123,7 +126,8 @@
    "stress": 50,
    "conformal": false,
    "tol_thickness": 0.06,
-   "tol_stress": 50
+   "tol_stress": 50,
+   "resistivity": 0.03
   },
   {
    "step": "etch",
@@ -327,5 +331,5 @@
  ],
  "substrate": "Si",
  "wafer": 500.0,
- "source": "Generic three-layer polysilicon process. Film order, thickness and residual stress (typical, min, max), layer numbers, minimum width and space: MUMPs Design Handbook, revision 6.0 (2001), tables 2.3 and 2.8. Gold is 0.5 um here (0.52 um with its chromium layer in the handbook). Dimple depth, enclosures, line width tolerance (0.15 um) and undercut are assumptions of mems-sim. Use the current design kit of the foundry for a real mask."
+ "source": "Generic three-layer polysilicon process. Film order, thickness and residual stress (typical, min, max), layer numbers, minimum width and space: MUMPs Design Handbook, revision 6.0 (2001), tables 2.3 and 2.8. Gold is 0.5 um here (0.52 um with its chromium layer in the handbook). Dimple depth, enclosures, line width tolerance (0.15 um) and undercut are assumptions of mems-sim. Use the current design kit of the foundry for a real mask. Resistivities follow from the typical sheet resistances of table 2.8 (30, 10, 20 and 0.06 ohm) and the thicknesses."
 }

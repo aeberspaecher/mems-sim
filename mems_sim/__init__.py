@@ -12,7 +12,7 @@ __version__ = "0.7.0"
 
 from . import units, materials, layout, elements, geometry, mesh, fem, frames  # noqa: E402
 from . import process, drc, masks, electrostatics, damping, rom, scatter, calculix, devices  # noqa: E402
-from . import variation, surrogate, yields, plates, piezo, piezoresistive, strength, gyro  # noqa: E402
+from . import variation, surrogate, yields, plates, piezo, piezoresistive, strength, gyro, circuit  # noqa: E402
 from .layout import Layout
 from .geometry import Solid
 from .mesh import Mesh

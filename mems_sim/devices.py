@@ -27,7 +27,7 @@ from functools import cached_property
 
 import numpy as np
 
-from . import damping, elements as el, electrostatics as es, materials, piezoresistive as pr
+from . import circuit as ci, damping, elements as el, electrostatics as es, materials, piezoresistive as pr
 from .fem import ElasticModel
 from .frames import Frame
 from .geometry import Solid
@@ -136,6 +136,24 @@ class Device:
         f = process.film(self.film)
         return self.element.frame(f.thickness, f.material, f.stress, process.etch_of(self.mask).loss, **options)
 
+    def circuit(self, process, **options):
+        """Equivalent circuit with the parasitics of the layout.
+
+        Parameters
+        ----------
+        process : Process
+            The process.
+        **options
+            Further arguments of `circuit.extract()`.
+
+        Returns
+        -------
+        circuit : circuit.Circuit
+            Resistors and capacitors, with the mechanics if the device has
+            a reduced model.
+        """
+        return ci.extract(self.layout, process, **options).circuit(name=self.layout.name.lower())
+
 
 @dataclass
 class FoldedBeamResonator(Device):
@@ -240,6 +258,27 @@ class FoldedBeamResonator(Device):
                 electrodes[name] = es.CombDrive(self.fingers, t, g, self.overlap, d, factor=factor)
             b += damping.slide_film(4*self.fingers*t*self.overlap, g, **gas)
         return ReducedModel.from_modes(modes, "x", points=points, damping=b, electrodes=electrodes, name="resonator")
+
+    def circuit(self, process, rom=None, **options):
+        """Equivalent circuit with the parasitics of the layout.
+
+        Parameters
+        ----------
+        process : Process
+            The process.
+        rom : ReducedModel, optional
+            Another mechanical model than `rom()`.
+        **options
+            Further arguments of `circuit.extract()`.
+
+        Returns
+        -------
+        circuit : circuit.Circuit
+            With one pin per bond pad and one for the substrate.
+        """
+        x = ci.extract(self.layout, process, **options)
+        names = {"right": "Right comb", "left": "Left comb"} if self.fingers else {}
+        return x.circuit(rom or self.rom(process), names, name="resonator")
 
 
 @dataclass
@@ -408,6 +447,28 @@ class Accelerometer(Device):
         """Area of the plate with its fingers [µm²]."""
         return polygon_area(self.element.plates[0][0])
 
+    def circuit(self, process, rom=None, **options):
+        """Equivalent circuit with the parasitics of the layout.
+
+        Parameters
+        ----------
+        process : Process
+            The process.
+        rom : ReducedModel, optional
+            Another mechanical model than `rom()`.
+        **options
+            Further arguments of `circuit.extract()`.
+
+        Returns
+        -------
+        circuit : circuit.Circuit
+            With one pin per bond pad and one for the substrate.
+        """
+        x = ci.extract(self.layout, process, **options)
+        names = {("test_" if g == "Self-test" else "") + k: [f"{g} {k} {s}" for s in ("right", "left")]
+                 for g, n in (("Sense", self.cells), ("Self-test", self.test_cells)) if n for k in ("upper", "lower")}
+        return x.circuit(rom or self.rom(process), names, name="accelerometer")
+
 
 @dataclass
 class PressureSensor(Device):
@@ -490,11 +551,12 @@ class PressureSensor(Device):
                 metal += el._strip([(d*(out + 2), q), (d*(out + 2), k*far), (d*far, k*far)], 12)
             edge = d*(x0 - w/2)
             for q in (-1, 1):
-                lead += el._strip([(q*(L - 2), edge), (q*(L + 10), edge), (q*(L + 10), d*(out + 4))], w)
+                lead += el._strip([(q*(L - 2), edge), (q*(L + 10), edge), (q*(L + 10), d*(out + 7))], w)
                 metal += el._strip([(q*(L + 10), d*(out + 2)), (q*far, d*(out + 2)), (q*far, d*far)], 12)
         metal += [rect(x*far, y*far, pad, pad) for x in (-1, 1) for y in (-1, 1)]
-        oxide = [rect(q*(a + self.frame_width/2 + 12), 0, self.frame_width - 36, 2*chip - 12) for q in (-1, 1)]
-        oxide += [rect(0, q*(a + self.frame_width/2 + 12), 2*chip - 12, self.frame_width - 36) for q in (-1, 1)]
+        # below all metal, so that it touches nothing but the leads
+        oxide = [rect(q*(a + self.frame_width/2 + 7), 0, self.frame_width - 26, 2*chip - 12) for q in (-1, 1)]
+        oxide += [rect(0, q*(a + self.frame_width/2 + 7), 2*chip - 12, self.frame_width - 26) for q in (-1, 1)]
         # contact windows: metal touches the leads
         windows = [rect(d*(out + 2), q, 8, 8) for d in (-1, 1) for q in (s, -s)]
         windows += [rect(q*(L + 10), d*(out + 2), 8, 8) for d in (-1, 1) for q in (-1, 1)]
@@ -577,6 +639,30 @@ class PressureSensor(Device):
         """
         a = self.side/2
         return model.pressure_load(pressure, lambda x, n: (n[:, 2] > .5) & (np.abs(x[:, :2]).max(1) < a))
+
+    def circuit(self, process, lead=10.0, junction=0.0, **options):
+        """Equivalent circuit: the bridge with its leads and the capacitance to the silicon.
+
+        Parameters
+        ----------
+        process : Process
+            The process.
+        lead : float
+            Sheet resistance of the highly doped leads [Ω], an assumption.
+        junction : float
+            Capacitance of the implants to the silicon per area [pF/µm²].
+        **options
+            Further arguments of `circuit.extract()`.
+
+        Returns
+        -------
+        circuit : circuit.Circuit
+            Without pressure. The silicon is the pin ``silicon``.
+        """
+        implants = {"RESISTOR": ci.Implant("RESISTOR", self.sheet, self.film, junction),
+                    "LEAD": ci.Implant("LEAD", lead, self.film, junction)}
+        x = ci.extract(self.layout, process, names={"Silicon": (0.0, 0.0)}, implants=implants, **options)
+        return x.circuit(name="pressure")
 
 
 @dataclass
@@ -1109,6 +1195,31 @@ class Gyroscope(Device):
         loss = process.etch_of(self.mask).loss
         area = (self.proof - 24)*process.film(self.film).thickness
         return {n: es.ParallelPlate(area, self.sense_gap + loss, d) for n, d in (("top", 1), ("bottom", -1))}
+
+    def circuit(self, process, sensor=None, **options):
+        """Equivalent circuit of the sense mode with the parasitics of the layout.
+
+        Parameters
+        ----------
+        process : Process
+            The process.
+        sensor : gyro.RateSensor, optional
+            Another model than `sensor()`.
+        **options
+            Further arguments of `circuit.extract()`.
+
+        Returns
+        -------
+        circuit : circuit.Circuit
+            The input ``acc`` is an acceleration of the sense plates: put
+            the Coriolis acceleration 2 Ω v there, times the coupling.
+        """
+        s = sensor or self.sensor(process)
+        w = 2*np.pi*s.sense_frequency
+        rom = ReducedModel(s.mass, s.mass*w**2, s.mass*w/s.sense_quality, self.electrodes(process), name="gyroscope")
+        x = ci.extract(self.layout, process, **options)
+        names = {"top": "Sense electrode +", "bottom": "Sense electrode −"}
+        return x.circuit(rom, names, name="gyroscope")
 
 
 def cantilevers(lengths, width=10.0, pitch=None, size=40.0, layer="POLY1", anchor="ANCHOR1"):
